@@ -63,9 +63,11 @@ Para la prueba privada, observá el primer cambio de táctica después de la car
 
 ## Cambios de balance previstos
 
-El importe de 61.800 y el acceso a todas las compras durante N10 describen el Atlas actual. **Con el árbol actualizado, vencer los veinte blancos debe dejar mejoras por comprar.** Se van a reasignar vértices repetidos de daño, cadencia y taller, conservando el efecto del daño plano antes de aplicar multiplicadores. Revisar precio y potencia de +1 suelta/s, arcos y caricia a Pipo. La racha pasará a mejorar daño una vez por suelta y tendrá un techo mucho más alto en el tramo tardío. Reembolsar los hijos que dependan de un padre devuelto es la preferencia nueva por probar. [Modelo de precios y de ingreso de savia](curvas-de-costes-incrementales.md)
+El importe de 61.800 y el acceso a todas las compras durante N10 describen el Atlas actual. **Con el árbol actualizado, vencer los veinte blancos debe dejar mejoras por comprar.** Se van a reasignar vértices repetidos de daño, cadencia y taller, conservando el efecto del daño plano antes de aplicar multiplicadores. La nueva curva prevé compras individuales de varios millones en las ramas profundas y más savia ganada por segundo a esa altura. Revisar precio y potencia de +1 suelta/s, arcos y caricia a Pipo. La racha pasará a mejorar daño una vez por suelta y tendrá un techo mucho más alto en el tramo tardío. Reembolsar los hijos que dependan de un padre devuelto es la preferencia nueva por probar. [Modelo de precios y de ingreso de savia](curvas-de-costes-incrementales.md)
 
 **Triple en Daño 10** significa llegar al décimo nivel de la compra, aunque estés en otro blanco. Si cada flecha hace 20 y aciertan tres sobre madera con vida suficiente, suman 60. La tarea visual es mostrar una sola cifra con la suma de los impactos. La futura compra de prestigio sobre el coste de los tiros múltiples también podría cambiar cuántas flechas se gastan. [Decisiones de combate y pendientes](decisiones-pendientes.md)
+
+**Otras diferencias de diseño con la build de esta guía.** La diana temporal pasa a premiar únicamente con daño. Cosecha doble, que hoy da 16 flechas como carta de rotura, pasa a una compra con un botín mayor por árbol completo. Para cargar una ballesta se probará llenar el hueco disponible con hasta la mitad del carcaj por interacción. El [índice para revisar todas las mejoras](lista-de-mejoras.md) indica qué se puede probar hoy y qué sigue en diseño.
 
 ## Mejoras de prestigio y Atlas extendido
 

@@ -1,11 +1,12 @@
 # Sistemas de mejoras, economía y cartas
 
-## Qué rige a partir del 27 de noviembre de 2026
+## Diseño revisado el 28 de noviembre de 2026
 
 **Build jugable** describe el código de `654bd1f`. **Acordado** describe qué se quiere construir. **Prueba** señala una alternativa o cifra que necesita juego real. **En revisión** conserva una idea sobre la que todavía falta una decisión. **Retirado** la saca de la planificación activa y conserva su motivo. Los IDs remiten a las respuestas del grill. Las 24 cartas de la tabla son diseños individuales con estados distintos.
 
 | Para encontrar | Documento |
 |---|---|
+| Lista corta para revisar con el autor: nombre, qué hace y estado | [Lista de todas las mejoras y prestigios](lista-de-mejoras.md) |
 | Precios, efectos, requisitos y cartas que podés probar hoy | [Árbol de la demo](arbol-de-la-demo.md) |
 | Las 65 fichas, sus antecedentes y las decisiones de arco, fuego, precisión, taller y movimiento | [Catálogo editable](catalogo-de-mejoras-potenciales.md) |
 | Modelo numérico de precios, vida, ingreso, logística y pruebas por ruta | [Rebalanceo económico](curvas-de-costes-incrementales.md) |
@@ -23,9 +24,9 @@ Las flechas se producen, caen al suelo, se llevan en el carcaj y se pueden trans
 | Grill | Decisión de diseño | Ejemplo o comprobación |
 |---|---|---|
 | C01–C03, C0X | Buena racha se compra. Contar una vez por suelta y usar el mejor acierto. La racha futura aumenta **daño**, con un techo tardío mucho mayor que ×6. | Tres flechas acertadas del mismo clic cuentan una suelta. Con un pago proporcional a vida efectiva, más daño acelera el ingreso hasta llegar a la siguiente fase. La build actual usa prima de savia; falta fijar la nueva curva y el techo. |
-| C04–C06, M08 | Prolongar la gracia por sí solo tiene baja prioridad. Probar una compra que sostenga el combo al recoger un lote nuevo (ejemplo, un segundo). Aceptada una gracia por entregar munición real a un puesto. | En el diseño anterior se proponían 2,5 s al cargar y 8 s de espera entre activaciones. Pisar el mismo resto o apretar E con el depósito lleno no debería mantener la racha. La posible racha entre dos recogidas se refiere al combo de combate y sigue en revisión. |
-| C07–C09 | La diana difícil debe premiar **daño** en esta revisión. Definir si lo hace sobre ese impacto o en una ventana posterior, y cómo convive con las hasta tres flechas de la build. Se descartan por ahora la prima al primer golpe de cada mitad y los encargos de llevar flechas por savia. | Una oportunidad paga una vez. Una bonificación de precisión compra una decisión diferente del reembolso de munición. Ver O03 antes de tocar las dos cosas juntas. |
-| C10–C14 | Evaluar un presupuesto repartido, por ejemplo **90 % por daño y 10 % por rotura**. De aquí depende Veta madre. Aplazar descuentos por rama. Precios fijos definidos con la curva del proyecto, incluyendo arcos, triple y lluvia. Comparar modelos para repetibles y momento de acceso al triple. | Contrastar ahorro, taller primero y precisión con la misma tabla. Evaluar cuánto tarda en pagarse sola una mejora y cuánto dura su ventana de uso. |
+| C04–C06, M08 | **Relevo tras recoger** da 1 s de gracia antes de la caída del combo de aciertos al levantar flechas. Puede activarse una vez por sector cada X segundos. Cada sector lleva su propia espera. La gracia al entregar flechas a una ballesta es una mecánica separada. | Si levantás dos porciones en el mismo sector antes de X, solo la primera otorga la gracia. Otro sector habilitado puede activarla. Medir X y qué pasa si recogés de nuevo mientras el segundo anterior todavía corre. |
+| C07–C09, O03 | **Diana de veta** es la oportunidad temporal sobre el tronco. Su único premio en el diseño acordado es daño. La devolución de hasta tres flechas sigue siendo la regla de la build de referencia. Tampoco se añade savia por el primer golpe a una mitad ni por llevar munición a los puestos. | Una oportunidad paga una vez. Queda elegir cuánto daño aporta y si se aplica al acierto o en una breve ventana posterior. Distinguir esta diana temporal de la grieta visible en la madera. |
+| C10–C14 | Probar el reparto 90 % por daño y 10 % por rotura. El precio fijo de las mejoras crece con la profundidad de la rama y alcanza varios millones de savia por compra en los extremos tardíos. Los ingresos del tramo acompañan para conservar tiempos de ahorro jugables. | Comparar dos rutas a igual tabla y cuánto se tarda en pagar el triple o un arco. En la familia de cartas económicas probar también +X % al ingreso total. [Precios, flujo de savia y rutas](curvas-de-costes-incrementales.md). |
 | C15–C17 | Conservar licencia barata, clic derecho por un nivel y reintegro de lo realmente pagado. **Preferencia a validar:** devolver automáticamente las compras que pierden sus requisitos al reembolsar al padre. | Previsualizar nodos, niveles y suma a devolver. Decidir el caso con dos caminos válidos. Preservar exceso de carcaj, atados en vuelo/suelo y flechas de un puesto desmontado. En la build actual se conservan los hijos. |
 | C18 | Medir por separado ahorro, saldo suficiente y viaje a Pipo. Primera calibración con el autor, luego con jugadores de itch. | Distinguir una espera impuesta por el precio de un jugador que posterga una compra porque eligió seguir disparando. |
 
@@ -33,9 +34,9 @@ Las flechas se producen, caen al suelo, se llevan en el carcaj y se pueden trans
 
 | Grill | Qué se diseña y qué sigue abierto |
 |---|---|
-| B01 | En la build, E transfiere hasta ocho flechas a la ballesta, dejando cuatro propias y respetando espacio libre. Con doce en el carcaj y depósito vacío podés dejar ocho o seguir con doce. El diseño busca una decisión simple de abastecimiento. Revisar si los valores 8 y 4 producen una decisión que se sienta. |
-| B02, B05 | Probar una ballesta lenta de golpes fuertes junto a la actual de una flecha cada dos segundos. Tomar dos puestos fijos como prueba inicial. Aclarar si «prefiero 2» señalaba dos puestos o la segunda opción de B05, duplicar daño. Una compra fuerte de daño tendría además un cambio de aspecto visible. |
-| B03, B04 | Probar el primer aumento propuesto de depósito, +8 plazas. La reserva personal regulable queda en revisión. La ficha muestra cuántas flechas entran y qué autonomía compran. |
+| B01 | **Cargar la ballesta** intenta llenar el depósito en una interacción usando como máximo la mitad de las flechas que llevás al empezar. Con 100 flechas y 20 plazas libres dejás 20. Con 100 y 60 plazas dejás 50. En la prueba se redondea la mitad hacia abajo cuando la cantidad es impar. Observar si esta regla invita a pulsar E varias veces por obligación. La build de referencia transfiere hasta ocho por toque y reserva cuatro. |
+| B02, B05 | Probar dos puestos fijos, tiro lento y fuerte y una compra que aumente mucho el daño y cambie el aspecto de la ballesta. Aclarar si «prefiero 2» en B05 se refería a dos puestos o a la alternativa de duplicar el daño. |
+| B03, B04 | Probar el primer aumento de depósito de +8 plazas y la carta aceptada de +12 por puesto. La capacidad ampliada aumenta la autonomía entre visitas. Usar primero el tope del 50 % al cargar y revisar con la prueba si hace falta ajustar manualmente la reserva. |
 | B06–B07 | Sin necesidad actual de repartir entre vecinos. Se retira la ráfaga tras cargar. Comparar en su lugar daño que crece con la proporción de depósito **vacío** o **lleno**. Un caso invita a apurar el depósito, el otro premia mantenerlo abastecido. |
 | B08–B11 | Apuntado automático al centro del árbol o de la parte viva más cercana. Simplificar selección de lado y órdenes. Priorizar dos ballestas, máximo cuatro mejorables y con ubicación fija. Conservar como candidata de prestigio el abastecimiento automático y definir su fuente de flechas. |
 | B12 | Depósito vacío legible a distancia con banderita roja y/o brillo. Comprobarlo con destellos reducidos y durante fuego rápido. |
@@ -44,11 +45,11 @@ Las flechas se producen, caen al suelo, se llevan en el carcaj y se pueden trans
 
 | Grill | Tratamiento acordado o propuesto |
 |---|---|
-| O01–O03 | La mejora de frecuencia acorta la espera de los blancos opcionales. Primera aparición garantizada por tipo; ensayar 15–25 s entre oportunidades y 45–75 s entre sucesos elegibles. La Diana de veta actual es una zona temporal del mismo árbol. Desde N6 en los tramos habilitados un tiro manual recupera hasta tres flechas, una vez por aparición. Revisar su premio junto a C07. |
+| O01–O03 | La mejora de frecuencia acorta la espera de blancos opcionales. Primera aparición garantizada por tipo; ensayar 15–25 s entre oportunidades y 45–75 s entre sucesos elegibles. En la diana temporal del tronco aplicar únicamente el premio de daño de C07. |
 | O04–O06 | Semillas aladas requiere compra. Rediseñar modelo, animación, recompensas y cantidad. Empezar por trayectoria y altura de caída. Probar por separado mejorar el premio de cada acierto y el multiplicador por completar todas. Base actual para comparar: tres semillas de 8, 9 y 10 s, premios totales 4, 8 o 24 según cuántas acertás. |
-| O07–O08 | Blanco dorado en revisión integral. El alijo proviene de los suministros del diseño de campaña. El cajón colgado fue una variante posterior: cortar la soga, dejarlo caer y elegir cuándo acercarse. Decidir si añade algo sobre las semillas. |
-| O09–O11 | Una secuencia de marcas podría devolver flechas por acierto. Atado al viento en revisión: el momento del corte decide dónde cae. Una hilera de brotes sería una oportunidad lateral para acertar uno o alinear varios; faltan interés y encaje con un solo árbol. |
-| O12–O14 | Transformar la tormenta en una **mejora de rayo solar que cae del cielo**, posible prestigio. Floración dorada significaba dos opcionales dorados en lados opuestos; depende de resolver el blanco dorado. Caravana de alijos retirada. |
+| O07–O08 | **Nudo áureo** es el blanco lateral dorado: debe existir y cada acierto válido da savia una vez por aparición. En revisión queda el **alijo o cajón colgado**, un suministro que se abre con un tiro o cae al cortar su soga. |
+| O09–O11 | Una secuencia de marcas podría devolver flechas por acierto. En revisión quedan el atado al viento, que podés soltar sobre tu recorrido, y la hilera de brotes, objetivos laterales que se podrían alinear de un tiro. La hilera es independiente del jefe con brotes aprobado en J05. |
+| O12–O14 | **Floración dorada** es la prueba de dos apariciones del blanco que paga savia, originalmente a lados opuestos. Calibrar el pago total del par y cuánto compensa dejar de disparar al tronco. La tormenta se rediseña como un rayo solar que cae del cielo, posible prestigio. La caravana de alijos se retira. |
 | O15–O16 | Base con una aparición manejable a la vez y avance posible ignorando las opcionales. Para la prueba inicial, evitar repetición inmediata cuando haya alternativas y suspender nuevas apariciones en fases delicadas del jefe. Mejora muy tardía para superponer muchos eventos y llevar el claro al caos deliberadamente. Probar si se sigue viendo el tronco y dónde vale la pena apuntar. |
 
 ## Chispa, estados y reloj de efectos
@@ -57,7 +58,7 @@ Las flechas se producen, caen al suelo, se llevan en el carcaj y se pueden trans
 |---|---|
 | E01 | Rediseñar Chispa. Un rayo pequeño viaja a un **atado en el suelo** y encanta esas flechas con probabilidad de disparar un rayo al usarlas. Poder dejar un lote para que se cargue introduce una decisión de ruta. Falta definir disparador, selección, duración, probabilidad y conservación al recoger solo parte. |
 | E02–E03 | Probar cadena de rayos a partir de las flechas encantadas. Retirar la antigua Tormenta de copas que añadía tres rayos por contador. Para un único tronco entero hay que definir a qué puede saltar una cadena. |
-| E04–E06, E08 | Bellotas era daño automático descendente; semillas son objetivos a los que disparás para recuperar munición. Hojas en hoz y daño de área recaían sobre cada objetivo diferente alcanzable. La inmensa mayoría de árboles tienen **una** parte: con uno presente solo habría un golpe. Revisar su utilidad antes de especificar áreas, meteorito o ciclón. Se descarta Remolino de raíces. |
+| E04–E06, E08 | **Lluvia de bellotas** queda aprobada para prototipo: cuatro impactos descendentes de daño, agrupados en una ventana breve aleatoria de 0,5 a 1,5 s. Candidata a habilidad activable con tiempo de recarga. **Semillas aladas** son objetivos para derribar y recoger munición. Se archivan Hojas en hoz (barrido de partes), meteorito (impacto de área) y ciclón (barrido de área) por la escasez de blancos simultáneos. Remolino de raíces continúa en descarte. |
 | E07, E09–E10 | Unificar el gran rayo del cielo y Sol del claro en el rayo solar. Reevaluar azar frente a carga según la Chispa nueva. Repetir un ataque especial depende de que primero se diseñe uno que se pueda repetir. |
 | E11–E13 | Admitir compras de potencia e intervalo individuales por efecto y algunas globales, por ejemplo daño de todos los efectos. Los relojes avanzan en combate y al recoger aunque no haya habido acierto reciente. Se detienen en menús, cartas y tramos sin blanco. Dejar al menos un encuentro para reconocer cada fenómeno nuevo. |
 | F, H, Y | Fuego acumulable por parte, probablemente habilitado con prestigio; eco fantasmal y eventual marca necrótica; congelación experimental que acumula daño y lo libera multiplicado al terminar. El dato de daño efectivo se registra al quitar vida. Contabilizar por origen para comparar rutas y evitar acreditar el mismo daño dos veces. [Detalles y descartes](catalogo-de-mejoras-potenciales.md) |
@@ -69,7 +70,7 @@ Todas las cifras propuestas pasan por balance. La primera oferta de la build tie
 | ID y carta | Efecto de referencia | Decisión y criterio para revisarlo |
 |---|---|---|
 | D01 Pulso de liebre | ×1,5 a la cadencia de los arcos | Aceptada. Comparar la presión adicional sobre el carcaj con el tiempo realmente ganado. |
-| D02 Veta madre | +25 % al **pago de rotura** del diseño anterior | Explicar y revisar con C10. Si un árbol paga 100 con reparto 90/10, +25 % sobre sus 10 de rotura agrega 2,5 antes de acumular fracciones. No se puede dar por útil con la economía vigente. |
+| D02 Veta madre | Diseño anterior: +25 % solo a la porción de savia que paga la rotura | **Cartas de economía en revisión.** Sobre un árbol de 100 con reparto 90/10, +25 % sobre rotura añade 2,5 antes del redondeo. Como alternativa, +25 % general sobre ambas porciones añade 25. Definir X, fuentes elegibles y cuántas cartas económicas hacen falta. |
 | D03 Manantial | +30 % a producción por taller | Aceptada. Probar su aporte sobre uno y dos talleres, incluida la capacidad de transportarlo. |
 | D04 Corteza viva | +20 % a cada flecha manual | Aceptada como referencia constante. Con tres impactos base de 1 hace 3,6 antes de redondeos. |
 | D05 Ojo de búho | Hoy añade 0,5 al multiplicador del punto débil | Aceptada con revisión de identidad y texto. «Sube el máximo de combo en X» sería otro efecto real, que compite con especialización en precisión. Decidir cuál se implementa. |
@@ -79,19 +80,19 @@ Todas las cifras propuestas pasan por balance. La primera oferta de la build tie
 | D09 Hojas imantadas | +2 m de radio de recogida | Descartada en el diseño objetivo por escaso cambio de dinámica. Distinguirla de la carta que todavía existe en la build. |
 | D10 Paso ligero | +15 % en la build | Nuevo objetivo +25 % siempre, con y sin flechas; se combina con los demás bonos de movimiento. |
 | D11 Brote de recambio | Recupera una flecha cada cinco **sueltas** que gastan munición, incluso fallidas | Una procedencia principal. Un clic triple avanza una de las cinco sueltas. Definir si esta carta es su única procedencia. |
-| D12 Cosecha doble | En la build, cada árbol roto deja 16 flechas en vez de ocho con esta carta | Explicar y decidir encaje con la mejora normal de rotura, incluida la que lanza el haz hacia la zona de aparición. |
-| D13 Guarda de savia | Históricamente añadía 10 % al pago de daño manual al alcanzar combo ×3 | En revisión. Ejemplo antiguo: 10 de ingreso elegible añadirían 1. El combo rediseñado da daño; decidir si tiene sentido una excepción monetaria. |
+| D12 Cosecha doble | En la build, esta carta lleva de 8 a 16 el haz de flechas al romper un árbol | **Pasa a compra del Atlas.** Las 16 flechas resultan escasas. Probar un botín que escale con el progreso y comparar cuánto reabastece con el carcaj equipado. Cada árbol completo entrega una sola rotura aunque tenga varias partes. |
+| D13 Guarda de savia | Aumenta la savia elegible cuando se sostiene un combo alto; la propuesta inicial era +10 % al pago de daño manual desde ×3 | **Conservar la carta.** Además del daño que da el combo, una prima explícita recompensa sostenerlo. Medir por separado la aceleración del cobro por daño y la savia adicional de la carta. |
 | D14 Aliento largo | Dos segundos adicionales antes de decaer el combo | Poco impacto. Apartada para posible sustitución, contrastar con sostenerlo al recoger. |
-| D15 Rastro dorado | +50 % al premio de un blanco dorado | Poco impacto y objetivo en revisión. Apartar hasta decidir si el blanco permanece. |
+| D15 Rastro dorado | +50 % a la savia del blanco dorado opcional | La carta sigue apartada por bajo impacto. El blanco que paga savia está confirmado: primero medir dos apariciones y luego si merece una carta propia. |
 | D16 Hoja ancha | Diana temporal de diámetro 25 % mayor | Revisar identidad, aspecto y borde interactivo junto al punto débil y la propuesta de ampliar su ventana. |
 | D17 Provisiones del claro | El alijo abierto entrega 24 flechas | Se conserva para balance. Depende de definir el alijo individual; la caravana está descartada. |
-| D18 Reserva del vigía | +12 plazas por depósito | En revisión. En una ballesta base de doce permite guardar 24 y pasar más tiempo sin recargar. Comparar con la compra regular de capacidad. |
-| D19 Ronda veloz | Una entrega aceleraba el puesto 50 % durante seis segundos | Explicar el diseño anterior; B07 retira esa ráfaga. Posible reemplazo por daño según la fracción de carga. |
-| D20 Ojo compañero | Una veta manual daba +35 % de daño a la ballesta durante cuatro segundos | En revisión. El efecto anterior era un bono de daño. La puntería objetivo del puesto sigue automática al centro; revisar si el bono agrega una decisión deseada. |
+| D18 Reserva del vigía | Aumenta 12 plazas el depósito de cada ballesta | **Aceptada.** Un puesto base de 12 pasa a 24. Probar cuánto tiempo más funciona antes de otra visita con la nueva regla de transferencia. |
+| D19 Ronda veloz | La forma anterior aceleraba el puesto tras cargarlo | **Reemplazar por potencia según el porcentaje de carga del depósito.** Probar las dos direcciones: más daño al estar lleno o al quedar pocas flechas. |
+| D20 Ojo compañero | Un acierto manual en la veta potenciaba la ballesta durante unos segundos | **A la pila de descarte.** El puesto mantiene su apuntado automático al centro o a la parte viva más cercana. |
 | D21 Rayo mellizo | Cada segunda Chispa añadía un rayo de igual potencia | Rediseñar para las flechas de suelo encantadas y la posible cadena de rayos. |
-| D22 Larga estación | Bajaba el intervalo de bellotas de 15 a 11 s | Aceptada con valores a ajustar. Si se retiran las bellotas, decidir qué efecto concreto gana frecuencia. |
+| D22 Larga estación | Acortaba de 15 a 11 s la espera entre lluvias de bellotas | Aceptada con valores a ajustar. Probar reducción del intervalo o del tiempo de recarga según se elija activación automática o manual de los cuatro impactos. |
 | D23 Pleno sol | +40 % al daño de los fenómenos comprados | Aceptada. Fijar la lista efectiva de fenómenos y probar bono y combinaciones antes de fijar el porcentaje. |
-| D24 Trama de ramas | Un disparo en abanico devuelve una flecha si alcanza **dos blancos distintos** | Explicar y revisar. Tres impactos en el mismo tronco no cumplen esa condición. Hace falta decidir si las dos mitades de un jefe cuentan y si sucede con suficiente frecuencia. |
+| D24 Trama de ramas | Devuelve una flecha si un abanico alcanza dos blancos diferentes | **Apartada por ahora.** Frente al único tronco habitual la condición rara vez se cumple. |
 
 ## Antecedente de campaña
 

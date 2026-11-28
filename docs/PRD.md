@@ -12,6 +12,7 @@ Juego incremental activo de arquería en primera persona para Windows. Una perso
 
 | Documento | Uso |
 |---|---|
+| [Lista de mejoras y prestigios](lista-de-mejoras.md) | Índice para revisar cada nombre junto a su efecto, procedencia y estado. |
 | [Catálogo de propuestas](catalogo-de-mejoras-potenciales.md) | Las 65 fichas, sus antecedentes, el estado de las familias y las propuestas descartadas. |
 | [Sistemas y cartas](mejoras-y-economia.md) | Reglas de combo, puestos, sucesos, fenómenos y decisión individual sobre las 24 cartas. |
 | [Curvas de costes e ingresos](curvas-de-costes-incrementales.md) | Cómo calcular y medir precios, vida, daño efectivo, producción, transporte y savia por tiempo de vuelta. |
@@ -24,20 +25,20 @@ Juego incremental activo de arquería en primera persona para Windows. Una perso
 
 1. **Disparar.** La madera, la grieta, las cifras y el sonido responden al impacto. El jugador puede apuntar o mantener el tiro. Daño por flecha y cadencia iniciales conservan sus diez niveles. El daño plano anterior a los multiplicadores sigue teniendo valor. El tiempo exacto de soltar la cuerda queda descartado como mecánica a alta cadencia.
 2. **Abastecerse.** Se empieza con 24 flechas. El taller catapulta atados; al recoger parte de uno, el sobrante queda en el suelo. La rama permite recuperar flechas estando vacío. En el diseño objetivo la rama puede mejorar alcance y extracción; romper un blanco avanzado solo con ella sería técnicamente posible y muy lento. La máxima combinación de producción, cartas y prestigio debe acercarse a abastecer casi todo el consumo; primer ensayo de 70–80 flechas/s. También importa poder llevarlas.
-3. **Invertir.** E cerca de Pipo abre el Atlas. A medida que comprás se revelan los vértices que dibujan arco y carcaj. Los nodos pequeños de daño, velocidad y taller eran relleno provisional. Consolidarlos en menos nodos con niveles o en compras más significativas y volver a medir el costo de una ruta completa. Se considera un segundo dibujo de mejoras al terminar el primero y obtener el prestigio pertinente.
+3. **Invertir.** E cerca de Pipo abre el Atlas. A medida que comprás se revelan los vértices que dibujan arco y carcaj. Los nodos pequeños de daño, velocidad y taller eran relleno provisional. Consolidarlos en menos nodos con niveles o en compras más significativas y volver a medir el costo de una ruta completa. Se considera un segundo dibujo de mejoras al terminar el primero y obtener el prestigio pertinente. Los precios de las ramas profundas y la savia que entra por segundo crecen de forma que una mejora individual pueda costar varios millones. Ajustar el ritmo con el tiempo real hasta poder pagarla.
 4. **Elegir.** Entre apuntar, buscar el próximo atado y dejar flechas en un puesto se forma el recorrido. Los opcionales pueden ignorarse. Cartas y árboles específicos ofrecen oportunidades para especializar; apuntar al árbol principal sigue siendo viable. Se esperan pausas en el crecimiento y momentos en que algunos árboles se derriten.
 5. **Prestigiar.** Brizno explica la primera oportunidad con un salto y giro. Se ven medallas pendientes, cobro disponible, siguiente hito y consecuencias del reinicio. El jugador decide si espera otra medalla o empieza una vuelta con capacidades acumulables que le permiten cruzar una barrera antes prohibitiva. N20 es el primer banco de prueba interno. [Definición y dudas del prestigio](prestigio.md)
 
 ## Encuentros y barreras
 
-La altura del árbol comunica importancia e intimidación. La maqueta de escala conserva una piedra de referencia; el objetivo histórico para N10 era cerca del doble de ancho y cinco veces la altura del primero. Hay un solo árbol principal y habitualmente una sola parte golpeable. Un efecto que necesita tres blancos distintos requiere contenido que los presente.
+La altura del árbol comunica importancia e intimidación. La sensación buscada para un árbol tardío es que la copa quede fuera del encuadre al mirarlo desde la posición habitual de tiro. La piedra fija ayuda a leer la escala; el objetivo histórico para N10 rondaba el doble de ancho y cinco veces la altura del primero. Las implicaciones jugables de crecer en altura siguen abiertas. Hay un solo árbol principal, normalmente con una única parte golpeable.
 
 | Referencia | Build y decisión para la siguiente versión |
 |---|---|
 | J01 · N5, árbol partido | Mantener las dos mitades con vida propia y quitar las dianas centrales dibujadas en ambas. Comparar apuntar a una sola mitad con alternar lados o acumular fuego en cada una. |
 | J02–J03 · N10, tres cavidades | Conservar el orden en la presentación inicial. Guardar el orden libre o el punto móvil como posibles variantes de desafío. Representar huecos reales; al agotar una cavidad se desprende ese trozo o queda inequívocamente agotado. El término «abanico» describe tres flechas que se separan desde el arco. El aumento de escala tiene prioridad estética. |
 | J04, J10 · vida y barreras | Los anteriores ×100 de N11–19 y ×1.000 de N20 fueron experimentos de daño. Diseñar una función de vida por número de árbol con factor adicional por jefe o barrera; ×10 en N10 es un ejemplo del autor, pendiente de calibrar. Usar corteza resistente si se puede reconocer y contrarrestar. Probar un blanco que se derrite tras una gran compra y otro que permita usarla varias veces. |
-| J05 · Semillero fugitivo, antiguo N15 | Propuesta histórica: brotes cruzan carriles y al acertarles transfieren daño al árbol central. Revisar si merece ese encuentro. Hoy N15 entrega carta. |
+| J05 · Semillero fugitivo (jefe de brotes que escapan) | Aprobado para prototipo, con N15 como punto de prueba. Tiros a los brotes que cruzan los carriles dañan al tronco principal; si se escapan, se pierde esa oportunidad. Comparar apuntar al tronco con desviar una suelta. En la build actual N15 entrega carta. |
 | J06 · Corona acorazada, antiguo N20 | Prototipo por evaluar: placas que los puestos desgastan y broches que el arquero puede abrir. Hoy N20 cierra la vuelta. La idea debe funcionar con pocos puestos fijos. |
 | J07 · Dos cauces, antiguo N25 | Propuesta por testear: interrumpir un pulso de una raíz abriría una veta; si pasa, aparece una cubierta temporal con tope. Conserva el daño ya hecho. |
 | J08 · Sol hueco, antiguo N30 | Propuesta por testear: abrir dos mitades, elegir una carta a media vida y alternar veta y brotes al cerrar. Evaluar utilidad de las tres cartas durante el combate restante, incluida producción si quedan viajes. |
@@ -66,7 +67,7 @@ La versión jugable permite equipar tres arcos. Probar el cuarto y revisar los a
 | Atlas completo (I06) | La imagen de arco y carcaj aparece gradualmente, luego desaparece gradualmente y vuelve el árbol interactivo. Definir comportamiento tras reembolso. |
 | Ayudas, Pipo y Brizno (I10–I12) | Sin reactivar las pistas tutoriales al prestigiar. Conservar la caricia a Pipo como compra tardía, previsiblemente mucho más cara tras rebalancear. Brizno es tienda de prestigio y vehículo narrativo, con muy pocas reacciones al fuego o a hitos. El autor escribe y cura su texto; el material actual es provisional. |
 | Guardado | Conservar vida por fase, inventarios, cartera, compras y su costo pagado, arcos, ofertas y reloj. Hacer recuperables medallas y compras permanentes. Al confirmar un reinicio se muestran los bienes que se entregan y los que se conservan. |
-| Lectura y comodidad | Retícula, sensibilidad, campo de visión, números agrupables, cámara y destellos reducibles. Probar con audio apagado. El golpe, la acción disponible y el objetivo golpeable deben poder reconocerse aun sin números. |
+| Lectura y comodidad | Retícula, sensibilidad, campo de visión, números agrupables, cámara y destellos reducibles. Probar con audio apagado. Ojo de veta aumenta el daño al acertar en la zona vulnerable. Hacer visible la apertura de la grieta, todavía más después de la compra, y comprobar que conviene apuntar también a otras partes mientras no haya un objetivo temporal. El golpe, la acción disponible y el objetivo golpeable deben poder reconocerse aun sin números. |
 
 ## Narrativa, demo y edición final
 

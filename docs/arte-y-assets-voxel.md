@@ -9,7 +9,7 @@ Una explanada despejada concentra la actividad. Los árboles altos forman el bor
 | Elemento | Forma y material dominantes | Señal al jugar |
 | --- | --- | --- |
 | Nudo | Cuerpo compacto de corteza oscura, madera expuesta en placas grandes. Crece sumando placas, raíces y anillos de igual grosor aparente. | Una grieta cambia de anchura al perder vida. El desprendimiento final descubre el siguiente cuerpo. |
-| Punto débil | Probar un punto redondo o círculo luminoso que surja de la madera. | El borde visible coincide con el área interactiva y persiste sobre corteza clara u oscura. N5 pierde las dianas pintadas en ambas mitades. N10 muestra cavidades que quedan agotadas o vacías al romperse. |
+| Veta, grieta que se abre en la madera | Usar profundidad, apertura y contraste para que se vea desde la posición habitual de tiro; al comprar Ojo de veta (más daño al acertar en la zona vulnerable), acentuar la apertura. La diana temporal conserva una señal propia. | Comparar con y sin mejora frente al mismo tronco. Se debe reconocer cuándo se abrió la grieta y seguir viendo razones para apuntar a otros puntos. En N5 se quitan las dianas centrales; N10 muestra cavidades agotadas o vacías al romperse. |
 | Flechas en el suelo | Vástagos agrupados en abanico, ligadura y plumas claras. | Una recogida reduce el volumen del montón inmediatamente. Tres modelos representan acumulación pequeña, mediana y grande. |
 | Savia | Gota ámbar con extremo superior en punta, repetida junto al saldo y a los precios. | El contador pulsa al acreditar una ganancia. La pluma clara identifica el recurso que hace falta recoger del suelo. |
 | Taller de flechas | Base cuadrada, techo bajo y bandeja que se mueve verticalmente. | Cada tanda sale catapultada a una zona alcanzable. Se distingue el vuelo de un atado encantado y su lugar de caída. |
@@ -30,7 +30,7 @@ Una explanada despejada concentra la actividad. Los árboles altos forman el bor
 
 **Entrega por hito.** En el prototipo de los nudos 1–3 se usan el arco de rama, el nudo con respuesta al impacto, el atado, el taller, el suelo a escala y un pino editable mediante panel. En el corte vertical 1–5 se entrega la columna central de la tabla. En el MVP 1–10 se incorporan el segundo jefe y los modelos de logística activos en ese tramo. La maqueta del centinela permite probar espacio y lectura antes de su aparición en campaña.
 
-**Crecimiento del nudo.** Una primera maqueta combina un cuerpo del tamaño del arquero y una piedra fija de un metro. Al crecer, se agranda el cuerpo y se repiten las placas exteriores. La piedra conserva sus dimensiones. Comprobar que el punto débil se mantiene visible desde las posiciones válidas de tiro corto y largo, incluso cuando el cuerpo ocupa todo el fondo. Probar un nudo del último acto desde el prototipo, aunque todavía se represente con cubos grises.
+**Crecimiento del nudo.** Una primera maqueta combina un cuerpo del tamaño del arquero y una piedra fija de un metro. Al crecer, se agranda el cuerpo y se repiten las placas exteriores. La piedra conserva sus dimensiones. Comprobar que el punto débil se mantiene visible desde las posiciones válidas de tiro corto y largo, incluso cuando el cuerpo ocupa todo el fondo. Probar un nudo del último acto desde el prototipo, aunque todavía se represente con cubos grises. Una toma tardía desde el corredor normal de tiro debería dejar la copa por encima del encuadre: la escala intimida antes de atribuirle reglas de combate.
 
 ## Receta reproducible de assets
 

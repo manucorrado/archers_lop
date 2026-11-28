@@ -1,6 +1,6 @@
 # Catálogo de mejoras del arquero
 
-El catálogo reúne las decisiones de diseño del 27 de noviembre de 2026, las 65 fichas del documento de trabajo original y la evaluación de las 40 propuestas ofensivas. Los códigos permiten volver a la respuesta que cambió cada idea. **Acordado** describe el diseño elegido. **A probar** identifica una variante que necesita partida y balance. **Abierto** indica qué falta explicar o elegir. **Deprecado** conserva una propuesta retirada.
+La [lista de mejoras para revisar](lista-de-mejoras.md) reúne cada efecto con sus nombres, procedencia y estado. Este catálogo conserva las decisiones de los días **27 y 28 de noviembre de 2026**, las 65 fichas originales y las 40 propuestas ofensivas. **Acordado** describe el diseño elegido. **A probar** identifica una variante para medir en partida. **Abierto** señala la decisión pendiente y **deprecado** conserva la propuesta retirada.
 
 - [Arcos, daño y proyectiles](#arcos-daño-y-proyectiles)
 - [Quemadura](#quemadura)
@@ -30,7 +30,7 @@ Las cifras de la versión jugable se consultan en [el árbol de la demo](arbol-d
 | T11 | Arco de tejo repetidor | **A probar.** Partir de cuatro sueltas/s y medir la ráfaga con un suministro real. Diez por segundo parece excesivo como cadencia base. |
 | T12 | Cadencia alta | **Acordado.** Buscar varios segundos de ráfaga sostenida y reconocible. Distinguir sueltas, proyectiles que salen del carcaj e impactos de lluvia al medirla. |
 | T13 | Secuencia de arcos | **Acordado.** Cada desbloqueo debe sentirse poderoso en su estreno. Volver al anterior puede surgir por eficiencia o gusto, sin convertirlo en requisito de diseño. |
-| T14 | Triple al alcanzar daño 10 | **Aclaración pendiente.** «Triple» describe hasta tres flechas de una suelta, al comprar **el nivel 10 de Daño**. Cada flecha conserva su daño individual; la build consume hasta tres flechas y dispara la central si queda una. Probar apertura a distintas distancias. **Candidato de prestigio:** reducir el gasto de los tiros múltiples, posiblemente hasta una sola flecha. |
+| T14 | Triple al alcanzar daño 10 | **Confirmado.** Comprar el décimo nivel de Daño habilita hasta tres flechas con daño individual completo. Con una sola sale la central. Si cada una pega 20, tres aciertos se leen como un único 60. La escala del árbol busca intimidar, incluso crecer más allá de lo que entra en la vista. La relación entre anchura, altura y ventaja real del abanico queda por probar (J03). El posible prestigio para gastar hasta una sola flecha en toda la suelta sigue abierto. |
 | T15 | Lluvia de flechas | **Acordado.** Disponible para cualquier arco. Cada flecha gastada llama otras tres al mismo punto. Con triple y tres de munición hay tres primarias y nueve de lluvia. El tiro dirigido abre cavidades y cobra dianas. Para el triple, sumar el daño de sus tres primarias en **un único número**. |
 | T16 | Tiro sostenido | **Abierto.** La build premia con +20 % la cuarta suelta seguida incluso si las anteriores fallaron. Comparar mantener cadencia y exigir aciertos, distinguiéndolo de Tercera hoja, que ya premia una secuencia de aciertos. |
 | T17 | Primer tiro después de recargar | **A probar.** Una mejora prepara una sola flecha al salir del estado vacío, también tras recoger parte de un atado. Falta lograr que el beneficio se sienta en combate. |
@@ -75,7 +75,7 @@ Una flecha puede prender la parte alcanzada. Cada aplicación añade una carga q
 
 | Ref. | Mejora | Decisión de diseño |
 | --- | --- | --- |
-| H01 | Ojo de veta | **Por explicar y decidir.** En la build, con una flecha que quita 10 al cuerpo, la veta quita 15 antes de comprar y 20 después. El diseño histórico escalonaba el multiplicador hasta ×2,25. Resolver si se desea ese salto único, rangos tardíos, o trasladar parte de la especialización al combo. La propuesta de cambiar la carta Ojo de búho figura en D05. |
+| H01 | Ojo de veta | **Aceptada, con dos pruebas.** Si una flecha pega 10 al cuerpo, la veta pasa de 15 a 20 con la compra actual. Hacer claramente visible cómo se abre la grieta, aún más después de comprar la mejora. Probar si vale apuntarle sin que concentrarse siempre en ese punto domine todo el combate entre apariciones de blancos débiles temporales. Siguen abiertos el número de rangos y la identidad de la carta Ojo de búho (D05). |
 | H02 | Daño específico | **Acordado.** Especializarse contra partes vulnerables y objetivos laterales identificables. |
 | H03 | Anchura y ventana | **Acordado.** Dos compras distintas. Una amplía el área dibujada y la que acepta el impacto en igual medida. La otra mantiene el punto vulnerable visible más tiempo. El punto débil pasará a un círculo luminoso integrado en la madera. |
 | H04 | Cambio de lado | **A probar.** Tras acertar una parte viva, bonificar el primer impacto sobre otra dentro de una ventana corta. Comparar en un tronco dividido con concentrarse en un lado. |
@@ -107,9 +107,9 @@ Una flecha puede prender la parte alcanzada. Cada aplicación añade una carga q
 | L08 | Recogida de hojas | **Descartada para ampliar por ahora.** Durante la prueba, aumentar el radio de recogida resultó poco perceptible. La compra 1,5 → 2,25 m sigue documentada como comportamiento de la build. Hojas imantadas también está descartada en D09. |
 | L09 | Compartimento de reserva | **Abierto.** La idea de guardar flechas físicas en el taller y soltarlas cuando el carcaj queda vacío aún no convence. Compararla con la candidata de recarga de emergencia de prestigio antes de dedicarle un nodo. |
 | L10 | Flecha recuperada · Brote de recambio | **Acordado.** Devolver una flecha **cada cinco disparos** acertados o fallados. La unidad es la suelta: una suelta triple cuenta una vez. Aplicar el límite del carcaj. Elegir una procedencia principal para la mejora (D11). |
-| L11 | Rotura abundante · Cosecha doble | **Acordado.** Emitir un solo haz por árbol completo, incluso si se divide. Que la cantidad sea mejorable. Otra mejora podría lanzarlo hacia la zona aproximada de aparición del jugador. La posición instantánea del arquero no determina la caída. El valor de la carta histórica de 8 → 16 se revisa por separado en D12. |
+| L11 | Rotura abundante · Cosecha doble | **Una sola rotura por árbol completo**, también si se divide. Aumentar las flechas del haz pasa a ser una compra. La carta vigente eleva ocho a dieciséis, cantidad que el autor considera demasiado baja. Balancear el lote con el carcaj disponible y el consumo en ese momento. Una compra posterior podría enviarlo hacia la zona de aparición del jugador. |
 | L12 | Compra por adelantado | **A probar.** Pagar savia por un lote que se agrega a la tanda siguiente. Medir precio y frecuencia como gasto de emergencia frente al coste de invertir en producción permanente durante la vuelta. |
-| L13 | Abundancia física | **Acordado.** Los grupos grandes representan cantidades reales. La recogida parcial deja el sobrante en el mismo lugar. Poder reconocer visualmente una reserva grande, incluida una de 500 en el suelo. Decidir por separado si merece una hazaña (P14). |
+| L13 | Abundancia física | **Acordado.** Un atado guarda una cantidad real y la recogida parcial deja el sobrante en el mismo lugar. La cantidad en el suelo permite observar producción y transporte. **Descartado en P14:** acumular 500 flechas en el suelo como hito, hazaña o fuente de medallas. |
 | L14 | Máximo de producción | **Objetivo de prueba.** Arrancar por **70–80 flechas/s** al combinar el máximo de compras, prestigio y cartas. El objetivo es poder abastecer casi cualquier consumo en esa situación. Comparar producción bruta, recogida efectiva y consumo conjunto de arco y ballestas. |
 | L15 | Cuello de botella | **Acordado.** Tanto producir como transportar deben seguir importando en el tramo tardío. Un montón fuera de alcance cuenta en la producción bruta, pero llega al arquero o al puesto después del viaje. |
 | L16 | Reloj de producción | **Acordado.** Respetar la preferencia actual de seguir en segundo plano al cambiar de ventana. Parar producción al pausar manualmente o cerrar el juego. Identificar si cada reto usa tiempo activo, tiempo total o unidades producidas. |
@@ -125,12 +125,12 @@ Una flecha puede prender la parte alcanzada. Cada aplicación añade una carga q
 | M05 | Agarre en movimiento | **Deprecado.** Queda archivado disparar tras recoger conservando un bono de movimiento mientras se apunta. |
 | M06 | Recogida en el aire | **A probar.** Interceptar una tanda lanzada podría aportar sus flechas y una prima pequeña de savia, una vez por tanda. Si se la deja pasar, aterriza completa. Falta revisar si la recompensa justifica la jugada. |
 | M07 | Tiro tras aterrizar | **Deprecado.** Se retira el daño adicional a la flecha siguiente tras aterrizar cerca de un atado. |
-| M08 | Paso entre recogidas | **Por aclarar.** La «racha» propuesta era la de puntería de Buena racha. Levantar flechas en **dos sectores distintos** prolongaría su ventana. La alternativa de C05 consiste en que una compra sostenga el combo alrededor de un segundo al recoger un lote, sin pedir un circuito de dos sectores. Decidir si aporta algo la segunda condición. |
+| M08 | Paso entre recogidas · Relevo tras recoger | **Resuelto en C05.** Recoger flechas da **un segundo** de gracia antes de que caiga el combo de aciertos. Cada sector puede activarlo una vez cada X segundos. Volver a recoger allí antes de que se cumpla X no lo renueva. La variante histórica de completar dos sectores seguidos se sustituye por esta regla. Falta medir X. |
 | M09 | Tiro en el aire | **Acordado.** El bono se decide en el momento de soltar mientras el arquero está en el aire. Puede impactar después del aterrizaje. |
 | M10 | Giro de 360° | **Variante a probar.** Un giro completo en cualquiera de los sentidos durante el mismo salto y un tiro acertado dentro de una ventana breve. La respuesta admite la ejecución tardía y opcional; M11 condiciona qué premio conviene asignarle. |
 | M11 | Frecuencia y recompensa del giro | **Límite de diseño.** Dejarlo como adorno expresivo o hazaña. Excluir la repetición obligada de giros de la rutina central de daño. Definir si hay algún premio puntual compatible con ese criterio y con el confort. |
 | M12 | Eficacia y alcance de rama | **A probar.** Priorizar cuántas flechas se extraen con el carcaj vacío y desde qué distancia. El golpe seguirá siendo una fuente marginal de daño. La referencia de la build es una extracción de cuatro con cuatro segundos de espera. |
-| M13 | Golpear y retroceder | **Por aclarar.** La ficha proponía que, tras tocar madera con la rama, mantuvieras la tecla de retroceso para volver más rápido a distancia de tiro. El jugador controla dirección y momento. Decidir si hay una necesidad real, especialmente junto a una pared o un atado. |
+| M13 | Golpear y retroceder | **A probar.** Al dar con la rama, un empujón o aceleración hacia atrás permite regresar a distancia de tiro. Ajustar la fuerza y comprobar la comodidad junto a una pared o un atado. |
 
 ## Otros estados y apoyos
 
@@ -167,7 +167,7 @@ Se conserva la numeración de la lista aportada. Dos entradas describían daño 
 | 12 | Proyectiles rebotantes: cada rebote en superficies genera disparos adicionales que golpean otros blancos. | H11–H12 · Astilla por casi acierto deprecada. El rebote físico requiere una superficie que permita dirigirlo a un segundo blanco. |
 | 13 | Proyectiles encadenantes (chain lightning): los ataques saltan automáticamente a varios enemigos contiguos. | H13, E01–E02 · Posible cadena de la munición empoderada. Probar destinos diferentes, alcance corto y pérdida de daño por salto. |
 | 14 | Disparos penetrantes: los proyectiles atraviesan enemigos, dañando a los siguientes en línea. | H14 · Probar penetración en blancos alineados y verificar su utilidad con un único acierto. |
-| 15 | Invoca ataques de área masivos (por ejemplo, meteoritos o explosiones que dañan a todos los enemigos). | E04, E07–E08 · Meteorito y explosión quedan bajo revisión por la escasez de grupos. Se prefiere probar un rayo solar sobre el árbol. |
+| 15 | Invoca ataques de área masivos (por ejemplo, meteoritos o explosiones que dañan a todos los enemigos). | E04, E07–E08 · Meteoritos descartados por la escasez de blancos simultáneos. Conservar el rayo solar y probar las cuatro bellotas casi simultáneas como ataques sobre el árbol. |
 | 16 | Aplica veneno: el objetivo recibe daño continuo tras ser golpeado. | F17 · Veneno deprecado. |
 | 17 | Aplica quemadura: inflige daño progresivo adicional por un tiempo (efecto incendiario). | F00–F16 · Probar fuego acumulable, con probable acceso desde prestigio. La probabilidad inicial es 10 % por flecha elegible. |
 | 18 | Aturde al enemigo: tras el impacto, el enemigo queda paralizado brevemente y recibe daño extra durante ese aturdimiento. | Y06 · Queda por diseñar la ventana de vulnerabilidad de un blanco móvil. |
@@ -188,7 +188,7 @@ Se conserva la numeración de la lista aportada. Dos entradas describían daño 
 | 33 | Clan Mate: invocar un aliado temporal aumenta el daño global de los héroes mientras dura. | Y05 · Aliado temporal que potencia al grupo deprecado. |
 | 34 | Mejora el daño de ataques con proyectiles generados (por ejemplo, dagas arrojadizas automáticas). | H16 · Mejorar por separado el daño de cada familia de proyectiles generados. |
 | 35 | Aumenta el daño de estado infligido por armas especiales (por ejemplo, bonificación de daño de veneno). | F18 · El bono general de daño de estado de armas especiales queda deprecado. |
-| 36 | Habilidad de área especial: lanza un ataque masivo que daña múltiples objetivos (p. ej. Blade Stream/Blade Cyclone). | E05, E08 · Barrido de hojas y ciclón en revisión. Primero identificar qué blanco adicional alcanzaría la habilidad en este juego. |
+| 36 | Habilidad de área especial: lanza un ataque masivo que daña múltiples objetivos (p. ej. Blade Stream/Blade Cyclone). | E05, E08 · Hojas en arco u hoz y ciclón descartados. En la mayoría de encuentros solo habría un árbol recibiendo un golpe del barrido. |
 | 37 | Incrementa el daño y reduce el tiempo de espera de ráfagas rápidas (p. ej. más dagas por segundo en Blade Stream). | E11 · Proponer compras individuales de potencia y reducción de espera por efecto, junto a alguna mejora global de daño. |
 | 38 | Impacto frontal con probabilidad de aturdir: ciertos ataques tienen efecto de stun en el enemigo. | Y07 · Aturdimiento frontal deprecado. |
 | 39 | Desata un ataque relámpago poderoso tras cargarse (Thunder Ship con descarga final Thunder Volley). | O12, E07, E09 · La descarga grande evoluciona a rayo solar. La regla de carga y su relación con la Chispa requieren revisión. |
@@ -196,7 +196,19 @@ Se conserva la numeración de la lista aportada. Dos entradas describían daño 
 
 ## Archivo de las 65 fichas
 
-El documento original comparaba ideas para una demo de diez blancos. Se conservan los efectos, el origen, la prueba individual y los siete ensayos de familia. En estas tablas **Base** significa que la compra venía del prototipo, **Plan** que procedía del diseño de campaña, **Carta** que se había propuesto como recompensa de jefe e **Idea** que se incorporaba para discutirla. La última columna remite a la revisión del 27 de noviembre, también para las fichas retiradas.
+El documento original comparaba ideas para una demo de diez blancos. Se conservan sus 65 efectos, origen, prueba individual y los siete ensayos de familia. En estas tablas **Base** significa que la compra venía del prototipo, **Plan** que procedía del diseño de campaña, **Carta** que se había propuesto como recompensa de jefe e **Idea** que se incorporaba para discutirla. La última columna remite al diseño revisado. Las columnas históricas conservan su redacción incluso si la decisión cambió después.
+
+**Cambios del 28 de noviembre que afectan a las fichas históricas**
+
+| Fichas o sistema | Decisión posterior |
+| --- | --- |
+| Ballesta, reserva y depósitos (B01, D18) | Probar que cada entrega llene lo posible hasta la mitad de las flechas disponibles. Con 100 en el carcaj y 20 plazas libres entran 20. Con 60 plazas libres entran 50. Se acepta para balance la carta que amplía el depósito de la ballesta. |
+| Ráfaga y puntería de puestos (B07, D19, D20) | La potencia según porcentaje de depósito lleno o vacío reemplaza acelerar el puesto al cargarlo. Se descarta que acertar vos una veta potencie la ballesta. |
+| Blancos y sucesos (O03, O08, O11, O13, J05) | El premio objetivo de la diana temporal es solo daño (C07). El alijo y la hilera lateral de brotes quedan en revisión. La floración de blancos dorados debe existir, pagar savia y probarse con dos apariciones. El Semillero fugitivo, jefe cuyos brotes transfieren daño al árbol cuando les acertás, sí pasa a prueba. |
+| Fenómenos (E04, E05, E08) | Probar cuatro impactos de bellotas en una ventana aleatoria de **0,5 a 1,5 s**. Se considera activarlos con un botón y un tiempo de recarga. Hojas en arco, meteoritos y ciclón pasan al descarte. |
+| Economía y cartas (D02, D12, D13, D24) | Probar una carta de ingreso general, por ejemplo +25 %, como alternativa a premiar solo la rotura. Más flechas al romper un árbol pasa a compra, con recompensa superior a las 16 de referencia por ajustar. Guarda de savia, que premia sostener combo alto, se conserva para balance. Trama de ramas, que devolvía una flecha por acertar a dos blancos con el abanico, queda aplazada. |
+
+Para evaluar las compras, la curva propuesta admite precios tardíos de varios millones y un ingreso de savia que crezca en paralelo. [Curva y ejemplos por ruta](curvas-de-costes-incrementales.md) · [Sistemas y cartas](mejoras-y-economia.md) · [Lista de efectos con su estado](lista-de-mejoras.md)
 
 ### Qué se agotaba en el primer acto
 

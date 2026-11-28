@@ -70,4 +70,6 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/ElArq
 
 El [diseño de campaña](docs/PRD.md) sitúa los créditos en torno a dos horas y el 100 % en dos a cuatro, con prestigio necesario para completarlo. Las [reglas de la build](docs/arbol-de-la-demo.md), el [modelo de costes e ingreso de savia](docs/curvas-de-costes-incrementales.md), la [tienda de prestigio propuesta](docs/prestigio.md) y el [registro de decisiones pendientes](docs/decisiones-pendientes.md) documentan qué se juega hoy y qué está en diseño. Las [próximas tareas](docs/proximas-tareas.md) reúnen el corte de la demo, la build de práctica y la preparación de itch.io y Steam.
 
+Para revisar los nombres, el [índice de mejoras, cartas, prestigios y fenómenos](docs/lista-de-mejoras.md) explica en una línea qué hace cada uno y en qué estado está.
+
 El [flujo de integración del repositorio](AGENTS.md) se aplica a todas las contribuciones.
