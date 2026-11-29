@@ -1,18 +1,10 @@
 # Plan de producción del claro
 
-La build que se está equilibrando tiene veinte árboles. Los prototipos de tres, cinco y diez siguen sirviendo para observar problemas concretos. El plan del 27 de noviembre prioriza una demo publicable y permite probar el prestigio en paralelo con una herramienta de desarrollo. La cantidad total de árboles, los jefes posteriores y el número de vueltas de prestigio dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
+La build que se está equilibrando tiene veinte árboles. La primera demo pública debe incluir el prestigio, que permite reiniciar la vuelta con una mejora permanente. La cantidad total de árboles y los jefes posteriores de la campaña dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
 
 ## Conversación de corte de demo
 
-**Pregunta de apertura.** ¿Cuál es el recorrido más corto que le permite a alguien probar el arco, elegir entre dos compras que se sienten distintas, encontrarse con Brizno y cerrar la demo con ganas de seguir? La build de referencia termina en el árbol 20. Revisar ese cierre frente a un corte más corto y dejar por escrito qué experiencia se perdería o ganaría en cada caso.
-
-| Decisión para esta conversación | Evidencia para poder cerrarla |
-|---|---|
-| Último árbol y momento de cierre | Elegir qué árbol o encuentro cierra la demo, qué compra importante se alcanza antes y en cuántos blancos se puede disfrutar. Decidir por separado si el prestigio se anticipa, se prueba o se reserva para la campaña. |
-| Qué tiene que demostrar el balance | Dos vueltas completas con cartas distintas. Anotar tiempo total/activo, compras elegidas y asequibles, savia ganada y gastada, y esperas por flechas. Acordar cuánto tiempo de ahorro se acepta para una primera compra y una importante. La meta de millones pertenece a las ramas profundas del juego; decidir qué escala llega a mostrar la demo. |
-| Papel mínimo de Brizno | El autor elige los momentos y cuántas conversaciones propias caben. Identificar qué encuentro lleva la primera, cuál acompaña el cierre y qué texto necesita traducción ES/EN. |
-| Qué puede frenar la publicación | Para cada candidato, preguntar qué falla en esa primera vuelta si sale sin él. Separar los arreglos que bloquean comprensión, compra, guardado o final de los prototipos que se pueden probar después. |
-| Resultado del encuentro | Dejar anotados el corte elegido, los imprescindibles con una prueba por requisito, la lista pospuesta y la condición para pasar de prueba privada a preparar la página de itch.io. |
+El primer ensayo llega al árbol 20. Se comparan dos partidas desde cero, una dedicada a producir flechas y otra a aumentar el daño hasta poder encadenar sueltas de tres flechas. En la candidata pública también se debe poder reiniciar con Brizno, probar una compra permanente y encontrar su primera frase irreverente. El acuerdo y la regla para acortar la demo están en [decisiones pendientes](decisiones-pendientes.md#corte-de-demo).
 
 ## Entregas y dependencias
 
@@ -23,11 +15,11 @@ La build que se está equilibrando tiene veinte árboles. Los prototipos de tres
 | 3 · Armar build de práctica | Selector de árbol/fase, monedas y atributos ajustables y escenarios reproducibles. | Inventario de variables de combate, economía, logística y prestigio. | Repetir un tramo variando un parámetro; mostrar valores exactos. Probar N10, N20 y dos configuraciones posprestigio sin tocar el perfil de juego. [Especificación interna](proximas-tareas.md). |
 | 4 · Rebalancear | Curvas de precios, pago de savia, vida de árboles y multiplicadores de barrera, reducción de nodos repetidos, taller y salto. | Rutas y mediciones de base; herramientas para iterar o perfiles equivalentes. | Varias rutas llegan a un pico jugable; veinte árboles dejan parte del Atlas ampliado pendiente. Distinguir ahorro de tiempo sin suministro o transporte. [Modelo económico](curvas-de-costes-incrementales.md). |
 | 5 · Preparar prueba privada | Primera demo con los textos entregados por el autor y lectura suficiente para interpretar los resultados. | Corte decidido y ronda de balance. | El autor y jugadores en frío prueban en Windows. El triple se puede leer; comparar racha, vuelo del triple y llegada de lluvia. Registrar si hace falta señal de recuperación con rama. |
-| 6 · Preparar distribución | Cuentas, correos, fichas de itch.io y Steam, material y canales de prueba. | Alcance, nombre, capturas, textos ES/EN y build candidata. | Instalar, jugar y actualizar desde cada canal que se vaya a publicar. Refinar el balance con datos reales de itch. |
+| 6 · Preparar distribución | Cuenta y ficha de itch.io para Windows. | La cuenta y el borrador pueden prepararse mientras se implementa el corte. Para la descarga pública hace falta la candidata. | Descargar con acceso privado, jugar y continuar una partida tras actualizar. Steam tiene su propia entrega. |
 | 7 · Barreras y prestigio | Prototipo interno de Brizno/N20, medallas, primer reinicio y acceso a compras que cambian la barrera. | Un encuentro reproducible y el mismo presupuesto de prueba para las rutas. | Anotar medallas por hora en una ruta corta y otra profunda. Efectuar reset al borde de una transacción; comprobar saldo, inventarios, ayudas y guardado. |
 | 8 · Ampliar la campaña | Sumar árboles, mecánicas y tramos narrativos de acuerdo con el ritmo medido. | Probar las familias y resolver el encaje del prestigio con el 100 %. | Medir aproximadamente dos horas hasta créditos y dos a cuatro al 100 % incluyendo prestigio. Definir posibles desenlace verdadero y desafío de cierre. |
 
-Los pasos 3 y 7 se pueden prototipar antes de cerrar la demo. En el paso 1 se decide cuáles tienen que llegar a la build pública. Una persona cubre desarrollo, diseño, arte y pruebas en Godot para Windows. Las estimaciones antiguas de H0–H5 suponían seis actos terminados y doce puestos; reestimar el trabajo restante cuando estén definidos el corte de demo y el alcance del primer prestigio. [Plan histórico con T01–T33, dependencias y jornadas](https://github.com/manucorrado/archers_lop/blob/654bd1fc91f4c4d5e189df0ead6ed8831f91c9e7/docs/plan-de-produccion.md)
+El primer reinicio jugable del paso 7 forma parte de la candidata del paso 5. El ajuste de las barreras profundas y las medallas por hora puede continuar después de itch. Una persona cubre desarrollo, diseño, arte y pruebas en Godot para Windows. [Plan histórico con T01–T33, dependencias y jornadas](https://github.com/manucorrado/archers_lop/blob/654bd1fc91f4c4d5e189df0ead6ed8831f91c9e7/docs/plan-de-produccion.md)
 
 ## Validación de una entrega
 
@@ -45,6 +37,19 @@ Los pasos 3 y 7 se pueden prototipar antes de cerrar la demo. En el paso 1 se de
 
 ## Salidas públicas
 
-La demo pública pide alcance acotado, instalación de Windows comprobada y textos ES/EN. Para itch.io y Steam preparar los correos y las cuentas, identificar quién conserva acceso, reunir capturas, material de tienda, controles y una descripción fiel a la build. Probar actualizaciones con un guardado de la candidata previa. La hoja de ruta conserva la posibilidad de acceso anticipado y edición final; definir fechas y precio cuando corresponda. [Trabajo de tiendas y observación post-itch](proximas-tareas.md)
+### Cuenta y ficha de itch.io
+
+**Estado del 29 de noviembre.** Están preparados el texto bilingüe de abajo y un ZIP de la build Windows 0.13.0 con los créditos. El ejecutable extraído cargó la escena principal con un perfil de prueba. Quedan pendientes el acceso del titular al panel, guardar la ficha en itch.io y comprobar la descarga privada. Para el lanzamiento se reemplaza ese ZIP por la versión con el reinicio y la despedida.
+
+1. **Alta del titular.** Usar la cuenta del autor si ya existe. Para una nueva, elegir el usuario que se quiere mostrar en la dirección pública y un buzón que el autor controle. Completar el registro, confirmar el correo desde el mensaje de itch.io y comprobar que se puede volver a entrar al panel. El autor conserva el acceso y la recuperación en privado. Una cuenta gratuita permite crear la ficha. [Registro](https://itch.io/register) · [Panel de creador](https://itch.io/dashboard)
+2. **Borrador de la ficha.** Desde el panel, elegir **Create new game**. Usar el título «El arquero del claro» y probar la dirección `el-arquero-del-claro` en la cuenta. Elegir **Games**, **Downloadable** y dejar la visibilidad en **Draft**. Para esta demo se propone **No payments**, descarga gratuita sin donaciones. Incluir Windows de 64 bits, idiomas español e inglés, controles, una portada y capturas fieles a la versión. [Primera página](https://itch.io/docs/creators/getting-started) · [Opciones de precio](https://itch.io/docs/creators/pricing)
+3. **Prueba privada del canal.** Subir un ZIP con el ejecutable y los créditos de audio, marcar el archivo para Windows y pasar a **Restricted**. Usar una clave de descarga o acceso por contraseña para abrir la ficha desde otra sesión. Descargar, extraer, jugar, guardar y salir. Repetir con el ZIP de la candidata y comprobar que **Continuar** recupera esa partida. [Control de acceso](https://itch.io/docs/creators/access-control) · [Créditos de audio](../assets/audio/freesound/CREDITOS.md)
+4. **Lista para publicar.** El titular puede editar la ficha, la descarga privada funciona y la candidata supera los dos criterios del corte. En ese punto queda elegir **Public** el día del lanzamiento. Steam y la configuración de cobros pueden esperar. [Criterios de la demo](decisiones-pendientes.md#corte-de-demo)
+
+**Texto breve para el borrador**
+
+- **ES.** Empezás con un arco, un puñado de flechas y un árbol enfrente. Cada impacto te da savia. ¿La gastás en un taller que produzca más flechas o en hacer que cada tiro pegue más fuerte? Cuando vuelvas al sendero, acercate a hablar con Brizno.
+- **EN.** You start with a bow, a handful of arrows and a tree in front of you. Every hit earns sap. Will you spend it on a workshop to make more arrows, or make each shot hit harder? When you head back to the path, stop and talk to Brizno.
+- **Descarga.** Extraé el ZIP y abrí `ElArqueroDelClaro.exe`. WASD para moverte, mouse para mirar, clic izquierdo para disparar, E para interactuar y Esc para pausar o guardar. **Download.** Extract the ZIP and run `ElArqueroDelClaro.exe`. Move with WASD, look with the mouse, left-click to shoot, press E to interact and Esc to pause or save.
 
 El plan histórico incluía el kit voxel editable, exportación limpia, escritura atómica, guardado de elecciones y pruebas reproducibles. Los contratos técnicos y artísticos se conservan en sus fuentes, pruebas y guía de construcción. [Kit y presupuesto visual](arte-y-assets-voxel.md) · [Ejecutar pruebas y exportar](../README.md)

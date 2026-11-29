@@ -4,12 +4,39 @@ Revisión del **28 de noviembre de 2026**. Los códigos remiten a las preguntas 
 
 ## Orden propuesto para la próxima conversación
 
-1. **Corte de demo (A03–A04, I13–I16).** ¿Qué compra, qué situación económica y cuántas conversaciones de Brizno bastan para publicar una primera versión en itch? Tomar la lista de abajo como insumo para elegir, sin convertir todo el catálogo en requisitos.
+1. **Corte de demo (A03–A04, I13–I16).** Primera conversación del 29 de noviembre. El [corte de prueba y los criterios para publicar](#corte-de-demo) recogen el recorrido que quiere contar el autor.
 2. **Vida y savia (J04, C10–C18).** ¿Cuántos árboles o ciclos de disparo y recogida debería costar una mejora de varios millones de savia en una rama externa del Atlas? Ajustar juntos ingresos y precios, con más savia cobrada y gastada a medida que se abre el árbol. Medir la espera con el reparto de prueba de 90 % por daño y 10 % por rotura.
 3. **Prestigio (P02–P13, X07, I01).** ¿Qué árbol se vuelve demasiado lento, cuánto vale seguir una barrera más, y qué compra del primer reinicio cambia ese encuentro? Decidir luego qué habilita medallas, qué cuesta savia y qué relación tiene completar el dibujo con el Atlas extendido.
 4. **Munición y puestos (L02–L15, B01–B10).** ¿Cuántas de las 70–80 flechas/s máximas llegan realmente al arco y a los depósitos? Probar un puesto lento y fuerte, y aclarar si «prefiero 2» significaba dos puestos o la segunda opción de B05.
 5. **Identidad de las mejoras (H01, D05–D06, E01–E04).** ¿Se ve abrir la grieta, sigue teniendo sentido pegarle al cuerpo y se entiende el premio de daño por acertar una diana? Comparar Ojo de búho (bono de precisión o techo de combo por definir) y Tercera hoja (bono cada tercer acierto), y probar si se distinguen la cadena de rayos y los cuatro impactos de bellotas.
 6. **Relato y final (A07–A08, P26, X15).** Una vez acotados demo y primer prestigio, decidir qué representan los árboles restantes al reiniciar, qué cuenta Brizno y qué relación habría entre los créditos y el posible final blanco.
+
+## Corte de demo
+
+**Qué nos gustaría escuchar después de jugar.** «Al principio me faltaban flechas. Después pude elegir entre producir más o hacer que cada una pegara mucho más fuerte. Elegí una, sentí la diferencia contra el árbol siguiente y me quedé pensando en lo que dijo Brizno».
+
+| Decisión para la primera demo | Cómo se reconoce jugando |
+|---|---|
+| **Árbol 20 como primer corte de prueba.** Es el último árbol nuevo de la build actual. | Antes de fijarlo, jugar dos partidas desde cero. Si la compra llega con el golpe final, adelantar su acceso y repetir ese tramo. Si ambas rutas ya se distinguían varios árboles antes, probar el corte más corto que conserve ese momento, el reinicio y la despedida. |
+| **Una elección que se sienta en el árbol siguiente.** Invertir en el taller produce más flechas para recoger. Invertir en Daño hace que cada flecha quite más vida. | Quien eligió producción puede señalar cuándo volvió a disparar antes o sostuvo el tiro con menos esperas. Quien eligió daño puede señalar en qué árbol necesitó menos sueltas. Cada ruta debe poder llegar al cierre siguiendo su elección. |
+| **Un árbol entero con disparo triple a alta cadencia.** En Daño 10 salen hasta tres flechas del carcaj por suelta. La velocidad de ataque acorta la espera entre sueltas. | En la ruta de daño, entrar a un árbol con la combinación ya comprada y munición para encadenar varios abanicos hasta ver qué le hacen al tronco. La ruta de producción tiene su propio momento de poder. |
+| **Al menos un prestigio jugable.** Brizno permite volver al inicio, cobrar medallas y comprar una mejora que se conserva entre vueltas. Un segundo reinicio es deseable. | Ver qué se entrega y qué se conserva, elegir el reinicio, cobrar una sola vez y usar la compra contra un árbol conocido. Al cerrar y continuar, el saldo y el beneficio coinciden con lo comprado. |
+| **Brizno empieza afable y se despide con su primera irreverencia.** El autor escribe la frase. | Al principio ya te pide que le sostengas una carta para Pipo. En el último encuentro, una sola observación suya debería hacerte reconsiderar esa amabilidad. Preguntarle al jugador qué le llamó la atención. El texto definitivo sigue pendiente en español y después se adapta al inglés. |
+
+**Orden de los encuentros por confirmar con el autor.** Probar esta secuencia en el ensayo. Al romper el árbol 20, Brizno ofrece el reinicio. El jugador elige una mejora permanente y la prueba contra el primer árbol que ya conoce. Entonces llega la despedida. Si el autor prefiere que esa frase caiga al romper el 20, dejar accesible el reinicio desde ese cierre. Para quien quiera seguir jugando, se aspira a un segundo reinicio.
+
+**Qué anotar en las dos partidas.** Usar la misma versión y condiciones iniciales, con una partida por ruta. Registrar en cada una la primera compra pagada con savia, lo que se podía comprar al elegir rama, el árbol de la compra importante, el primer árbol donde cambió la manera de jugar, los segundos sin flechas y el tiempo activo y total. Guardar una observación concreta del jugador y comprobar el reinicio por separado. La vuelta histórica anterior al rebalanceo duró apenas tres segundos en el árbol 19 y cinco en el 20. Importa que haya tiempo para varias sueltas incluso si se dispone del árbol entero. [Registro histórico](pruebas/2026-11-25/registro.md) · [Mejoras que ya se pueden comprar](arbol-de-la-demo.md)
+
+La [prueba automática de recorrido](../tests/prototype_smoke.gd) ya comprueba que una ruta puede entrar al combate del 10 con el triple. La pregunta para el jugador es en qué árbol tuvo munición y cadencia para disfrutarlo, y qué pasó cuando invirtió esa misma savia en el taller.
+
+**Dos motivos para demorar itch.io**
+
+1. **La elección se pierde al jugar.** Por ejemplo, el taller produce más pero la misma espera impide disparar, o el triple llega tan tarde que el jugador nunca sostiene varios abanicos contra un árbol entero. Repetir el tramo afectado tras ajustar el acceso, el suministro o la vida del blanco.
+2. **El jugador pierde el recorrido o su desenlace.** Por ejemplo, la descarga de Windows falla al abrir, continuar borra la mejora permanente o la secuencia de cierre se salta la despedida de Brizno. Comprobar la corrección desde el ZIP distribuido, incluida una salida y vuelta al juego.
+
+**Pueden esperar.** Que una ruta tarde algo más aunque ambas funcionen, decidir el precio de las compras de millones de savia de la campaña, sumar otra animación de rotura, explicar el pasado de Brizno o preparar Steam. Para reabrir el corte, anotar qué le pasó a un jugador, en qué árbol y cuál de los dos criterios falló.
+
+La build de referencia termina al romper el 20. Su opción de volver a empezar conserva los récords. El prestigio con compra permanente, la despedida definitiva y las dos partidas comparativas siguen pendientes. La preparación de la cuenta y la ficha privada puede avanzar en paralelo. [Cuenta, borrador y prueba de descarga en itch.io](plan-de-produccion.md#cuenta-y-ficha-de-itchio)
 
 ## Aclaraciones del 28 de noviembre y parámetros por probar
 
@@ -48,7 +75,7 @@ Revisión del **28 de noviembre de 2026**. Los códigos remiten a las preguntas 
 | P17–P21, P25 | Probar rotura por cada fuente, exceso de daño, fase protegida y restauración del guardado. Comprobar que Brizno muestra lo ganado, lo comprable, el próximo hito y ambos inventarios. Interrumpir el juego durante el reinicio y redistribuir puntos entre vueltas cuando haya ramas extendidas. |
 | X01–X16 | Profundizar las familias sin imponer estilos. Definir compras de entrada con impacto, el momento de elegir la única herencia y cómo una permanente abre compras de savia. Ensayar botón o automatismo para recarga de emergencia, producción o segundo taller, movilidad, abastecimiento automático del puesto, reserva de carta conocida, resorteo y láser final. Evaluar cuántos bonos permanentes numéricos admite el balance y qué premios afectivos reciben Pipo o Brizno. [Decisiones por exclusiva](prestigio.md) |
 | Notas de prestigio e historia | Probar velocidad del juego, daño % de vida y compra automática del Atlas de menor a mayor precio. Cruzar con consumo reducido del triple, puntos por savia guardada, rayo solar, combo tardío, cargas necróticas y segundo Atlas. Pensar cuántos árboles quedan en el mundo (500 es un ejemplo), qué cuenta Brizno entre hitos y si el desenlace verdadero será una conversación larga en un espacio blanco. |
-| Demo y publicación | Hacer una conversación específica para acordar el alcance de la demo. El autor propone balance de mejoras, economía y algunas conversaciones de Brizno escritas a mano. Preparar como tarea posterior las cuentas, correos, páginas y configuración de itch.io y Steam. Ensayar distintas animaciones de destrucción del blanco. |
+| Demo y publicación | Aplicar los criterios del [corte de demo](#corte-de-demo) y preparar itch.io para la prueba privada. Las variantes de rotura y la ficha de Steam quedan para otra entrega. |
 
 ## Arco, estados y precisión
 
