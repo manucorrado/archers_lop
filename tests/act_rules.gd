@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_observed_session()
 	_test_empty_return()
 	_test_workshop_scatter()
+	_test_wheel_deliveries()
 	_test_tree_costs()
 	_test_refunds()
 	_test_volley_and_cadence()
@@ -125,7 +126,7 @@ func _test_encounters() -> void:
 	_expect(run.seeds.is_empty() and run.event_serial == 0, "Dianas alone never unlock the seed harvest")
 	run.sap = 150
 	_expect(run.buy("workshop") and run.buy("wheel") and run.buy(Run.Paths.SEED_NODE), "The workshop wheel unlocks the seed purchase")
-	_expect(is_equal_approx(run.production_rate(), 1.525), "Seed ownership retains the workshop gear's production")
+	_expect(is_equal_approx(run.production_rate(), 2.525), "Seed ownership retains the workshop gear's production")
 	run.tick(8)
 	_expect(run.seeds.size() == 3, "The first seed rain displays its targets")
 	_expect(run.seeds[0].duration != run.seeds[1].duration and run.seeds[1].duration != run.seeds[2].duration,
@@ -338,6 +339,49 @@ func _test_workshop_scatter() -> void:
 		"All arrows saved at an H2 tray transfer to a reachable landing zone")
 
 
+func _test_wheel_deliveries() -> void:
+	for size: int in [3, 6]:
+		var run := Run.new()
+		run.run_seed = 0
+		run.sap = 38
+		_expect(run.buy("damage") and run.buy("workshop"), "Reach the workshop with the starting bow")
+		if size == 6:
+			_expect(run.buy("wheel"), "The first workshop upgrade remains affordable for 21 sap")
+		run.arrows = 0
+		run.tick(10.5)
+		_expect(run.workshop_piles == [size, size, size, size], "Four deliveries with the purchased bundle size")
+		_expect(run.collect(true, 1) == size and run.arrows == size and run.workshop_stock == 3 * size,
+			"Visiting one landing transfers its whole bundle and leaves the other three on the ground")
+
+	var upgraded := Run.new()
+	upgraded.run_seed = 0
+	upgraded.sap = 44
+	upgraded.buy("damage")
+	upgraded.buy("workshop")
+	upgraded.buy("refund")
+	upgraded.tick(2.5)
+	upgraded.buy("wheel")
+	var resumed := Run.new()
+	_expect(resumed.restore_state(upgraded.save_state()), "A former three-arrow delivery with a wheel can resume")
+	resumed.tick(2.5)
+	_expect(resumed.workshop_piles == [3, 0, 0, 0] and resumed.workshop_flights.size() == 1
+		and resumed.workshop_flights[0].count == 6, "An old small delivery lands intact as the next larger one flies")
+	_expect(upgraded.restore_state(resumed.save_state()), "Six-arrow delivery survives a reload")
+	upgraded.tick(1.5)
+	_expect(upgraded.workshop_piles == [3, 6, 0, 0] and upgraded.workshop_buffer == 4, "Count larger landed and buffered stock")
+	_expect(upgraded.refund("wheel") and upgraded.refund("workshop") and resumed.restore_state(upgraded.save_state()),
+		"Refunds preserve more than one small bundle in storage across a save")
+	resumed.tick(5.0)
+	_expect(resumed.workshop_buffer == 4 and resumed.workshop_stock == 9, "A sold workshop holds its stored arrows")
+	_expect(resumed.buy("workshop"), "Rebuild the basic workshop")
+	resumed.tick(0.4)
+	_expect(resumed.workshop_stock == 9 and resumed.workshop_flights.size() == 1
+		and resumed.workshop_flights[0].count == 3, "Existing stock launches with a full flight after rebuilding")
+	resumed.tick(0.45)
+	_expect(resumed.workshop_piles == [3, 6, 3, 0] and resumed.workshop_buffer == 2
+		and is_equal_approx(resumed.workshop_fraction, 0.1875), "The smaller bundle lands once and all remaining production is accounted for")
+
+
 func _test_tree_costs() -> void:
 	var run := Run.new()
 	run.sap = 3000
@@ -454,7 +498,7 @@ func _test_volley_and_cadence() -> void:
 		"The outer multiplier scales all existing power")
 	for id in ["workshop", "wheel", "wheel_step_01"]:
 		_expect(run.buy(id), "The fletching reaches " + id)
-	_expect(is_equal_approx(run.production_rate(), 1.525), "A workshop connector improves physical arrow production")
+	_expect(is_equal_approx(run.production_rate(), 2.525), "A workshop connector improves physical arrow production")
 
 
 func _test_precise_and_steady() -> void:

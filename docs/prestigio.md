@@ -4,6 +4,8 @@
 
 ## Lugar en la campaña
 
+**Primera prueba jugable, 0.14.0.** Al romper el árbol 20, el resumen ofrece hablar con Brizno. Confirmar una de las tres compras acredita tres medallas y gasta dos en el mismo guardado. Con la compra de daño, una flecha del arco de rama quita 15 de vida al cuerpo del primer árbol. Con la de cadencia, suelta 1,5 flechas por segundo. Con la de ingreso, romper ese árbol paga 40 de savia. El saldo restante y la compra siguen disponibles al continuar o empezar otra vuelta. El registro local sigue mostrando el mejor tiempo personal de todas las vueltas del perfil. El precio, los efectos y el árbol de acceso son valores de ensayo.
+
 | Ref. | Criterio |
 | --- | --- |
 | A01–A02 | Se presupone que el jugador sabe apuntar. El taller y golpear con la rama cuando se agotan las flechas enseñan el abastecimiento. Si ese último recurso pasa inadvertido, probar una señal corta. Cualquier ruta razonable, incluida la de carcaj, debe llegar a sentir el poder tardío. |

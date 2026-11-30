@@ -1,6 +1,6 @@
 # Árbol de mejoras de la demo
 
-**Estado jugable de referencia: build `654bd1f`.** Esta guía da los precios que vas a encontrar al jugar. Más abajo están los cambios previstos y las compras que habilitaría el prestigio.
+**Prueba interna 0.14.0.** Esta guía da los precios que vas a encontrar al jugar y el primer prestigio, que permite reiniciar con una mejora permanente. La build 0.13.0 sigue siendo la referencia de las dos partidas de balance.
 
 La partida recorre veinte blancos. Elegís cartas en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
@@ -21,7 +21,7 @@ Pipo se sienta bajo el pino a la izquierda del taller. Acercate y apretá **E**.
 | Lluvia de flechas | Arco largo | 3.200 | Cada flecha que sale del carcaj llama otras tres al mismo lugar. Funciona con cualquiera de los arcos. |
 | Tiro sostenido | Buena racha | 26 | A partir de la cuarta suelta seguida, cada flecha hace un 20 % más de daño mientras mantengas el ritmo. |
 | Taller de flechas | Daño | 17 | El taller de la izquierda produce 1,25 flechas por segundo y lanza atados de tres a cuatro lugares del claro. |
-| Rueda de savia | Taller | 21 | El taller pasa a producir 1,5 flechas por segundo. |
+| Rueda de savia | Taller | 21 | El taller pasa de 1,25 a 2,5 flechas por segundo y envía atados de seis en los mismos cuatro sectores. Un atado entero ocupa seis plazas del carcaj. |
 | Carcaj de viaje | Taller | 7, 24 | Capacidad de 24 → 40 → 56 flechas antes de aplicar la recompensa de carcaj. |
 | Recogida de hojas | Carcaj | 11 | El radio de recolección pasa de 1,5 a 2,25 metros. |
 | Paso del porteador | Carcaj | 21 | Caminás un 6 % más rápido mientras llevás cuatro flechas o más. |
@@ -71,7 +71,7 @@ El importe de 61.800 y el acceso a todas las compras durante N10 describen el At
 
 ## Mejoras de prestigio y Atlas extendido
 
-Son diseños para probar. La build de referencia permite empezar otra vuelta y conservar récords; todavía no entrega medallas ni tiene tienda de prestigio. Para la prueba interna se usará N20. La profundidad definitiva de acceso y la tabla de medallas siguen abiertas. Brizno presentará la primera oportunidad con un salto y giro. Sus compras permanentes son acumulables y compatibles.
+En el resumen del árbol 20, **Hablar con Brizno** permite gastar dos de las tres medallas del primer prestigio. Elegís entre un 50 % más de daño del arco, un 50 % más de sueltas por segundo o el doble de savia por daño. Al confirmar volvés al árbol 1 con la compra y una medalla. En pausa podés consultar ambas. Los récords, los ajustes y los relatos escuchados se conservan. Estas son las líneas propuestas para ampliar la tienda en la campaña.
 
 | Línea | Qué cambiaría para quien abre el Atlas en la vuelta siguiente |
 |---|---|

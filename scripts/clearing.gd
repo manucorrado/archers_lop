@@ -724,7 +724,8 @@ func _update_workshop_delivery(state: Dictionary) -> void:
 		var serial: int = batch.serial
 		visible_serials[serial] = true
 		if not _flying_bundles.has(serial):
-			var model := KIT.haz_pequeno.instantiate() as Node3D
+			var scene: PackedScene = KIT.haz_mediano if batch.count >= 6 and KIT.haz_mediano else KIT.haz_pequeno
+			var model := scene.instantiate() as Node3D
 			add_child(model)
 			model.scale *= 0.83
 			_flying_bundles[serial] = {"node": model, "landing": workshop_landing_position(batch.slot)}

@@ -25,6 +25,8 @@ Orden recomendado el 30 de noviembre. Se puede empezar el primer reinicio y el b
 
 ## Entregas y dependencias
 
+Los puntos 2 y 3 ya se pueden jugar en la prueba interna 0.14.0. El resumen del árbol 20 permite confirmar el primer prestigio con Brizno. En el árbol 2, con el carcaj vacío, 10,5 s de producción y una visita al mismo sector, la Rueda de savia pasó de dejar tres tiros disponibles a seis. El taller básico siguió dando tres. Las dos partidas del punto 1 usan la referencia 0.13.0 para poder comparar después. [Reglas de las compras](arbol-de-la-demo.md)
+
 | Orden | Resultado | Qué tiene que estar resuelto | Evidencia de salida |
 |---|---|---|---|
 | 1 · Acordar el corte | Criterios breves de demo con el autor y un agente. | Build de veinte disponible, pendientes inventariados. | Separar los bloqueos para publicar de lo que mejora una futura campaña. Partir de balance de mejoras, balance económico y pocas charlas escritas por el autor. |

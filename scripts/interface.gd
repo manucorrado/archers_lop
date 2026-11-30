@@ -10,6 +10,7 @@ signal continue_requested
 signal next_act_requested
 signal save_requested
 signal gift_requested(id: String)
+signal prestige_requested(id: String)
 signal equip_requested(id: String)
 signal settings_changed(options: Dictionary)
 signal audio_preview_requested(pattern: String)
@@ -22,6 +23,7 @@ const AtlasDetail := preload("res://scripts/atlas_detail.gd")
 const AtlasFinish := preload("res://scripts/atlas_finish.gd")
 const Paths := preload("res://scripts/upgrade_paths.gd")
 const AmountFormat := preload("res://scripts/amount_format.gd")
+const Run := preload("res://scripts/run.gd")
 const REWARD_ART := preload("res://assets/cartas_pictogramas.svg")
 const REWARD_STAMPS := {
 	"D01": Vector2i(0, 0), "D04": Vector2i(1, 0), "D08": Vector2i(2, 0),
@@ -42,7 +44,7 @@ const UPGRADES := {
 	"rate_flat": ["Disparo adicional", "Extra shot", "Cada nivel agrega un disparo por segundo a cualquiera de tus arcos.", "Each level adds one shot per second to any bow."],
 	"weak": ["Ojo de veta", "Grain eye", "Duplicá el daño de tus flechas al acertar en el punto débil.", "Deal double arrow damage when you hit a weak point."],
 	"recurve": ["Arco rápido", "Recurve bow", "Desbloqueá un segundo arco de tiro rápido. Usa las flechas de tu carcaj.", "Unlock a second, faster-firing bow. It uses arrows from your quiver."],
-	"wheel": ["Rueda de savia", "Sap wheel", "Acelerá la producción del taller para que lance atados más seguido.", "Speed up workshop production so bundles launch more often."],
+	"wheel": ["Rueda de savia", "Sap wheel", "Duplicá la producción base del taller. Cada atado nuevo trae seis flechas en vez de tres.", "Double the workshop’s base output. Each new bundle carries six arrows instead of three."],
 	"pickup": ["Recogida de hojas", "Leaf gathering", "Juntá los atados desde más lejos al pasar cerca.", "Collect nearby bundles from farther away."],
 	"pace": ["Paso del porteador", "Carrier’s stride", "Caminá un 6 % más rápido mientras llevás al menos cuatro flechas.", "Walk 6% faster while carrying at least four arrows."],
 	"spark": ["Chispa de copa", "Canopy spark", "Cada ocho aciertos, una descarga le hace daño extra al blanco.", "Every eight hits, a spark deals extra damage to the target."],
@@ -173,6 +175,7 @@ var listening := ""
 var binding_buttons: Dictionary = {}
 var gift_buttons: Dictionary = {}
 var selected_gift := ""
+var selected_prestige := ""
 var confirm_gift: Button
 var start_continue: Button
 var start_new: Button
@@ -349,6 +352,7 @@ func set_view(view: String) -> void:
 	submenu = ""
 	listening = ""
 	selected_gift = ""
+	selected_prestige = ""
 	if is_instance_valid(layer_root):
 		_render_view()
 
@@ -417,6 +421,8 @@ func _build_overlay() -> void:
 	var card := _sheet(binding, 30, 18, "folio")
 	var wide := submenu in ["test_times", "run_log"] or (submenu.is_empty() and current_view == "gift")
 	card.custom_minimum_size.x = 880 if wide else 500
+	if submenu in ["prestige", "confirm_prestige"]:
+		card.custom_minimum_size.x = 640
 	var content := _stack(card, 10)
 	if submenu == "run_log":
 		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS)
@@ -424,12 +430,18 @@ func _build_overlay() -> void:
 		_build_test_times(content)
 	elif submenu == "confirm_new":
 		_build_confirmation(content)
+	elif submenu in ["prestige", "confirm_prestige"]:
+		_build_prestige(content)
 	elif current_view == "gift":
 		_build_gifts(content)
 	_rule(content)
 	var foot := _row(content, 16)
 	if submenu in ["run_log", "test_times"]:
 		_entry(foot, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back").grab_focus()
+	elif submenu == "prestige":
+		_entry(foot, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back")
+	elif submenu == "confirm_prestige":
+		_entry(foot, _t("Volver a las mejoras", "Back to upgrades"), _open_submenu.bind("prestige"), "back").grab_focus()
 	elif current_view == "gift" and submenu.is_empty():
 		_entry(foot, _t("Guardar", "Save"), save_requested.emit)
 		_entry(foot, _t("Ajustes", "Settings"), _open_submenu.bind("settings"))
@@ -530,6 +542,10 @@ func _pause_summary(page: Control) -> void:
 	_pause_datum(page, _t("Savia", "Sap"), str(values.get("sap", 0)))
 	_pause_datum(page, _t("Flechas en el carcaj", "Arrows in quiver"), "%d / %d" % [values.get("arrows", 24), values.get("capacity", 24)])
 	_pause_datum(page, _t("Arco equipado", "Equipped bow"), _bow_name(str(values.get("bow", "branch"))))
+	var perk := str(values.get("prestige_perk", ""))
+	if not perk.is_empty():
+		_pause_datum(page, _t("Mejora permanente", "Permanent upgrade"), _prestige_effect(perk))
+		_pause_datum(page, _t("Medallas de prestigio", "Prestige medals"), str(values.prestige_medals))
 
 func _pause_datum(page: Control, title: String, value: String) -> void:
 	var line := _row(page, 8)
@@ -575,10 +591,16 @@ func _build_start(parent: Control) -> void:
 func _build_confirmation(content: Control) -> void:
 	_label(content, _t("¿Empezar de nuevo?", "Start a new game?"), 33, INK, title_font)
 	var explanation := _label(content, _t(
-		"Empezar de nuevo reemplaza esta partida, incluidas las compras y las cartas que elegiste. Conservás tus récords y ajustes.",
-		"Starting over replaces this run, including your upgrades and chosen cards. You keep your records and settings."
+		"Empezar de nuevo reemplaza esta vuelta, incluidas las compras de savia y las cartas. Conservás tu prestigio, tus récords y tus ajustes.",
+		"Starting over replaces this run, including your sap upgrades and chosen cards. You keep your prestige, records and settings."
 	), 18, MUTED)
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if current_view == "start" or int(values.get("pending_prestige_medals", 0)) > 0:
+		var pending := _label(content, _t(
+			"Si te quedan medallas por cobrar, las perdés al empezar de nuevo. Podés cobrarlas con Brizno al completar la vuelta.",
+			"Starting over forfeits any unclaimed medals. You can claim them with Brizno at the end of the run."
+		), 18, INK)
+		pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_entry(content, _t("Conservar partida", "Keep this run"), _open_submenu.bind(""), "lead").grab_focus()
 	_entry(content, _t("Empezar de nuevo", "Start over"), restart_requested.emit, "action")
 
@@ -757,6 +779,52 @@ func _commit_gift() -> void:
 	confirm_gift.disabled = true
 	gift_requested.emit(selected_gift)
 
+func _prestige_effect(id: String) -> String:
+	match id:
+		"damage": return _t("Daño del arco +50 %", "Bow damage +50%")
+		"rate": return _t("Cadencia del arco +50 %", "Bow firing rate +50%")
+		"sap": return _t("Savia por daño ×2", "Sap from damage ×2")
+	return ""
+
+func _preview_prestige(id: String) -> void:
+	selected_prestige = id
+	_open_submenu("confirm_prestige")
+
+func _build_prestige(content: Control) -> void:
+	var pending := int(values.get("pending_prestige_medals", 0))
+	var balance := int(values.get("prestige_medals", 0))
+	_label(content, _t("Prestigio con Brizno", "Prestige with Brizno"), 37, INK, title_font)
+	if submenu == "prestige":
+		var invitation := _label(content, _t(
+			"Brizno te ofrece volver al primer árbol con una mejora permanente. Elegí cuál te gustaría llevar.",
+			"Brizno offers to take you back to the first tree with a permanent upgrade. Choose one to take with you."
+		), 20, INK)
+		invitation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_label(content, _t("Medallas en mano · %d     Por romper el árbol %d · +%d",
+			"Medals on hand · %d     For breaking tree %d · +%d") % [balance, values.stage, pending], 17, MUTED)
+		_rule(content)
+		_label(content, _t("Cada mejora cuesta %d medallas.", "Each upgrade costs %d medals.") % Run.PRESTIGE_PRICE, 18, INK)
+		for id: String in Run.PRESTIGE_PERKS:
+			var choice := _entry(content, _prestige_effect(id), _preview_prestige.bind(id), "action")
+			if id == selected_prestige or (selected_prestige.is_empty() and id == Run.PRESTIGE_PERKS[0]):
+				choice.grab_focus()
+		return
+	_label(content, _prestige_effect(selected_prestige), 26, INK, title_font)
+	_label(content, _t("Medallas al reiniciar · +%d     Compra · −%d     Saldo final · %d",
+		"Medals on reset · +%d     Cost · −%d     Balance after · %d") % [pending, Run.PRESTIGE_PRICE, balance + pending - Run.PRESTIGE_PRICE], 17, ACCENT)
+	_rule(content)
+	var reset := _label(content, _t(
+		"Volvés al árbol 1 con el arco de rama y 24 flechas. La savia, las compras del Atlas, los otros arcos, las cartas y los depósitos vuelven a su estado inicial.",
+		"You return to tree 1 with the branch bow and 24 arrows. Your sap, Atlas upgrades, other bows, cards and arrow stores reset."
+	), 18, INK)
+	reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var keep := _label(content, _t(
+		"Llevás la mejora elegida y las medallas restantes. Conservás tus récords, ajustes y los relatos que ya escuchaste.",
+		"You take your chosen upgrade and remaining medals with you. Your records, settings and the stories you’ve heard carry over."
+	), 18, MUTED)
+	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_entry(content, _t("Comprar y volver al árbol 1", "Buy and return to tree 1"), prestige_requested.emit.bind(selected_prestige), "confirm")
+
 func _act_name(stage: int) -> String:
 	var index := clampi(ceili(stage / 5.0) - 1, 0, 3)
 	return _t(["Primer acto", "Segundo acto", "Tercer acto", "Cuarto acto"][index],
@@ -768,6 +836,7 @@ func _stage_label(stage: int) -> String:
 func _build_end(summary: Control, actions: Control) -> void:
 	var stage := int(values.get("stage", 5))
 	var can_continue := bool(values.get("can_continue_act", false))
+	var prestige_available := int(values.get("pending_prestige_medals", 0)) > 0
 	var title := _t("%s completado", "%s complete") % _act_name(stage) if can_continue else _t("El claro es tuyo", "The clearing is yours")
 	_label(summary, title, 38, INK, title_font)
 	_label(summary, _t("%d blancos rotos", "%d targets broken") % stage, 20, MUTED)
@@ -779,11 +848,13 @@ func _build_end(summary: Control, actions: Control) -> void:
 	if can_continue:
 		var proceed := _entry(actions, _t("Continuar al blanco %d", "Continue to target %d") % (stage + 1), next_act_requested.emit, "lead")
 		proceed.grab_focus()
+	elif prestige_available:
+		_entry(actions, _t("Hablar con Brizno", "Talk to Brizno"), _open_submenu.bind("prestige"), "lead").grab_focus()
 	else:
 		_entry(actions, _t("Volver a jugar", "Play again"), _open_submenu.bind("confirm_new"), "lead").grab_focus()
 	_entry(actions, _t("Registro de la vuelta", "Run log"), _open_submenu.bind("run_log"), "action")
 	_entry(actions, _t("Ver tiempos de la prueba", "View playtest times"), _open_submenu.bind("test_times"), "action")
-	if can_continue:
+	if can_continue or prestige_available:
 		_entry(actions, _t("Volver a jugar", "Play again"), _open_submenu.bind("confirm_new"), "action")
 	_entry(actions, _t("Ajustes", "Settings"), _open_submenu.bind("settings"), "action")
 
@@ -1307,7 +1378,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		_open_submenu("")
+		_open_submenu("prestige" if submenu == "confirm_prestige" else "")
 
 func _reset_bindings() -> void:
 	preferences.bindings = Preferences.DEFAULT_BINDINGS.duplicate()

@@ -56,6 +56,7 @@ func _ready() -> void:
 	hud.save_requested.connect(_manual_save)
 	hud.resume_requested.connect(_resume_play)
 	hud.restart_requested.connect(_restart)
+	hud.prestige_requested.connect(_accept_prestige)
 	hud.quit_requested.connect(_quit)
 	hud.buy_requested.connect(_change_upgrade.bind(false))
 	hud.refund_requested.connect(_change_upgrade.bind(true))
@@ -74,7 +75,7 @@ func _ready() -> void:
 	var replay := get_tree().has_meta("archer_replay")
 	if replay:
 		get_tree().remove_meta("archer_replay")
-		_start_campaign()
+		_resume_campaign(true)
 	else:
 		_set_view("start")
 
@@ -626,7 +627,8 @@ func _sync() -> void:
 	var target := run.sentinel_target()
 	clearing.sentinel.sync_state(state.sentinel_owned, run.sentinel_ammo, not target.is_empty(), clearing.target_center(target))
 	state.near_sentinel = clearing.sentinel.is_within_reach(archer.position)
-	state.learning_supplies = run.elapsed < run.supply_hints.LEARNING_TIME
+	var hint_time := run.hint_elapsed()
+	state.learning_supplies = hint_time < run.supply_hints.LEARNING_TIME
 	state.early_pickup_glow = hud.options.first_steps and not run.fired_after_collect and state.learning_supplies
 	clearing.sync_encounter(state)
 	hud.refresh(state)
@@ -634,12 +636,12 @@ func _sync() -> void:
 	var needs_supply := run.arrows < run.capacity()
 	if state.learning_supplies and run.collected > 0:
 		needs_supply = run.arrows <= run.capacity() * 0.5
-	var pile := run.supply_hints.choose(piles, archer.position, run.elapsed,
+	var pile := run.supply_hints.choose(piles, archer.position, hint_time,
 			view == "play" and hud.options.first_steps, needs_supply)
 	var supply: Variant = null if pile.is_empty() else piles[pile] + Vector3.UP * 0.35
 	trail_marker.update_targets(view == "play", supply, state.near_dog, hud.language,
 			hud.preferences.binding_name("shop"), hud.preferences.binding_name("pet_dog") if run.rank_of("pet") > 0 else "",
-			hud.options.first_steps and run.elapsed < 90.0 and not run.observations.has("buy_damage"))
+			hud.options.first_steps and run.prestige_perk.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage"))
 
 
 func _save_campaign() -> bool:
@@ -649,6 +651,10 @@ func _save_campaign() -> bool:
 	var data := {"run": run.save_state(), "pose": archer.save_pose(), "brizno": dialogue.bookmark(),
 		"shot_wait": shot_wait, "branch_wait": branch_wait, "recovery_wait": recovery_wait,
 		"break_wait": break_wait, "in_flight": in_flight.duplicate(true)}
+	return _store_checkpoint(data)
+
+
+func _store_checkpoint(data: Dictionary) -> bool:
 	if not SaveData.store_campaign(data):
 		hud.notify("No se pudo guardar. Probá de nuevo desde pausa.", "Could not save. Try again from pause.")
 		return false
@@ -663,7 +669,7 @@ func _manual_save() -> void:
 		hud.notify("Partida guardada", "Game saved")
 
 
-func _resume_campaign() -> void:
+func _resume_campaign(start_playing := false) -> void:
 	var data := SaveData.load_campaign()
 	var restored := Run.new()
 	if not data.has_all(["run", "pose", "shot_wait", "branch_wait", "recovery_wait", "break_wait", "in_flight"]) or not restored.restore_state(data.run):
@@ -685,7 +691,7 @@ func _resume_campaign() -> void:
 			archer.restore_flight(flight.origin, flight.end, flight.duration, flight.remaining)
 	archer.draw_arrow_rain(in_flight)
 	_redraw_world()
-	if not run.gift_offer.is_empty() or run.at_act_summary():
+	if start_playing or not run.gift_offer.is_empty() or run.at_act_summary():
 		_resume_play()
 	elif story is Dictionary and story.get("open") == true and not dialogue.topic.is_empty() and clearing.is_near_brizno(archer.position):
 		_set_view("dialogue")
@@ -694,6 +700,37 @@ func _resume_campaign() -> void:
 
 
 func _restart() -> void:
+	var previous_run := run
+	var story := dialogue.bookmark()
+	if not campaign_started and has_save:
+		# Starting over from the title screen must also preserve earned medals.
+		var saved := SaveData.load_campaign()
+		previous_run = Run.new()
+		if not saved.get("run") is Dictionary or not previous_run.restore_state(saved.run):
+			hud.notify("No se pudo leer la partida.", "Could not read the saved game.")
+			return
+		story = saved.brizno if saved.get("brizno") is Dictionary else {}
+	var next_run: Run = previous_run.replay_successor()
+	_start_next_run(next_run, story if not next_run.prestige_perk.is_empty() else {})
+
+
+func _accept_prestige(perk: String) -> void:
+	if not campaign_started or view != "end" or hud.submenu != "confirm_prestige":
+		return
+	var next_run: Run = run.first_prestige_successor(perk)
+	if next_run != null:
+		_start_next_run(next_run, dialogue.bookmark())
+
+
+func _start_next_run(next_run: Run, story: Dictionary) -> void:
+	if get_tree().has_meta("archer_replay"):
+		return
+	var checkpoint := {"run": next_run.save_state(), "pose": {}, "brizno": {"heard": story.get("heard", {})},
+		"shot_wait": 0.0, "branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
+	# Commit the whole new run before dropping the old scene or accepting more saves.
+	if not _store_checkpoint(checkpoint):
+		return
+	campaign_started = false
 	get_tree().set_meta("archer_replay", true)
 	get_tree().paused = false
 	get_tree().call_deferred("reload_current_scene")

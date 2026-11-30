@@ -38,7 +38,7 @@ La [prueba automática de recorrido](../tests/prototype_smoke.gd) ya comprueba q
 
 **La caída del árbol queda en evaluación.** Hoy el tronco se inclina, se aplasta y suelta astillas. En la prueba observar si el jugador reconoce su último impacto, percibe que derribó el árbol y entiende qué viene después. Si pierde ese momento, probar una caída más clara y repetir el mismo tramo. Si se entiende, una variante más vistosa puede esperar.
 
-La build de referencia termina al romper el 20. Su opción de volver a empezar conserva los récords. El prestigio con compra permanente, la despedida definitiva y las dos partidas comparativas siguen pendientes. La cuenta de itch.io ya está creada y se puede preparar la ficha privada en paralelo. [Cuenta, borrador y prueba de descarga en itch.io](plan-de-produccion.md#cuenta-y-ficha-de-itchio)
+La referencia 0.13.0 sigue sirviendo para las dos partidas comparativas. En la prueba 0.14.0 ya se puede volver al árbol 1 con una compra permanente de Brizno y recoger atados mayores al mejorar el taller. Queda pendiente la frase de despedida. La cuenta de itch.io ya está creada. [Diez prioridades y estado de las pruebas](plan-de-produccion.md#diez-prioridades-para-la-demo)
 
 ## Aclaraciones del 28 de noviembre y parámetros por probar
 

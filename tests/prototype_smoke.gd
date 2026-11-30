@@ -325,6 +325,7 @@ func _run() -> void:
 			and not game.run.snapshot().can_continue_act, "The last tree opens the persistent twenty-target result"):
 		return
 	print("Smoke route (bulk wood fast-forwarded from target 11). Target 10 entered at ", game.run.observations.broke_9)
+	var completed := Save.load_campaign()
 	await _click(_button_named("Volver a jugar"))
 	await _click(_button_named("Empezar de nuevo"))
 	await _frames(6)
@@ -346,7 +347,9 @@ func _run() -> void:
 	if not _expect(corner.x > 10.6 and corner.z > 12.1 and corner.x < Clearing.ARENA_HALF_WIDTH
 			and corner.z < Clearing.ARENA_HALF_LENGTH, "The larger clearing opens both old limits and stops at the new fences"):
 		return
-	print("PASS: twenty targets, dog shop and refunds, directed jump, longbow, triple shots, supply, both bosses, three reward sets, save/resume and replay.")
+	if not await _check_first_prestige(completed):
+		return
+	print("PASS: twenty targets, purchases, supply, bosses, cards, replay and Brizno's first prestige through the journal.")
 	unload_current_scene()
 	# The audio mixer runs on a wall clock even when simulation uses fixed FPS.
 	# Let it retire queued voices from the replay transition before engine shutdown.
@@ -443,6 +446,61 @@ func _fight_until(done: Callable, target_id := "body") -> bool:
 		_mouse_left(false)
 		await _frames(10)
 	return _expect(done.call(), "Campaign milestone reached")
+
+
+func _check_first_prestige(completed: Dictionary) -> bool:
+	# Replay the same finished route through Brizno instead of ordinary replay.
+	completed.brizno.heard = {"arrival": 1}
+	if not _expect(Save.store_campaign(completed), "Finished route is ready to revisit"):
+		return false
+	await _reopen()
+	await _click(_button_named("Hablar con Brizno"))
+	await _click(_button_named("Daño del arco +50 %"))
+	await _tap(KEY_ESCAPE)
+	if not _expect(game.hud.submenu == "prestige" and Save.load_campaign() == completed,
+			"Backing out of the preview leaves the entire finished run intact"):
+		return false
+	await _click(_button_named("Daño del arco +50 %"))
+	# Block the temporary checkpoint in this isolated profile, then retry the same purchase.
+	for slot: String in Save.SLOTS:
+		if not _expect(DirAccess.make_dir_absolute(slot + ".tmp") == OK, "Isolated checkpoint fault is armed"):
+			return false
+	await _click(_button_named("Comprar y volver al árbol 1"))
+	var kept_result := game.view == "end" and game.hud.submenu == "confirm_prestige" and Save.load_campaign() == completed
+	for slot: String in Save.SLOTS:
+		DirAccess.remove_absolute(slot + ".tmp")
+	if not _expect(kept_result, "A failed prestige checkpoint preserves the old run and can be retried"):
+		return false
+	await _click(_button_named("Comprar y volver al árbol 1"))
+	game = current_scene
+	if not _expect(game.view == "play" and game.run.stage == 1 and game.run.sap == 0
+			and game.run.prestige_medals == 1 and game.run.prestige_perk == "damage"
+			and game.run.arrows == 24 and game.in_flight.is_empty() and game.dialogue.heard.get("arrival") == 1,
+			"The confirmed purchase starts one clean lap with one medal, the perk and Brizno's memories"):
+		return false
+	_aim_at("body")
+	_mouse_left(true)
+	if not await _until(func(): return game.run.hits == 1, 120, "First permanent bow shot lands"):
+		return false
+	_mouse_left(false)
+	if not _expect(game.run.hp == 145, "The first purchased perk deals 15 damage to the familiar tree"):
+		return false
+	await _tap(KEY_ESCAPE)
+	await _click(_button_named("Guardar partida"))
+	await _reopen()
+	if not _expect(game.run.hp == 145 and game.run.prestige_medals == 1 and game.run.damage() == 15,
+			"Continue restores the same progress and never pays a second time"):
+		return false
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	game = current_scene
+	await _frames(3)
+	await _click(_button_named("Nueva partida"))
+	await _click(_button_named("Empezar de nuevo"))
+	game = current_scene
+	return _expect(game.view == "play" and game.run.hp == 160 and game.run.prestige_medals == 1
+			and game.run.damage() == 15 and game.dialogue.heard.get("arrival") == 1,
+			"Starting over from the title preserves prestige and heard stories")
 
 
 func _button_named(caption: String) -> Button:

@@ -11,6 +11,7 @@ const SHOT_INTERVAL := 1.0
 const PICKUP_RADIUS := 1.5
 const WORKSHOP_RATE := 1.25
 const WORKSHOP_BATCH := 3
+const WHEEL_BATCH := 6
 const WORKSHOP_FLIGHT := 0.8
 const LANDING_COUNT := 4
 const SEED_LIFETIMES := [8.0, 9.0, 10.0]
@@ -25,6 +26,9 @@ const FIRST_GIFTS := ["D01", "D04", "D08"]
 const LATER_GIFTS := ["D09", "D14"]
 const THIRD_GIFTS := ["D05", "D10", "D12"]
 const GIFT_STAGES := [5, 10, 15]
+const FIRST_PRESTIGE_REWARD := 3
+const PRESTIGE_PRICE := 2
+const PRESTIGE_PERKS := ["damage", "rate", "sap"]
 const SAVE_FIELDS := [
 	"stage", "hp", "sap", "arrows", "ranks", "bow", "elapsed", "shots", "hits",
 	"collected", "workshop_stock", "workshop_fraction", "knot_stock", "seed_drops",
@@ -36,6 +40,9 @@ const SAVE_FIELDS := [
 
 var stage := 1
 var hp := 160
+var prestige_perk := ""
+var prestige_medals := 0
+var _prior_hint_seconds := 0.0
 var sap := 0
 var sap_remainder := 0
 var arrows := 24
@@ -162,6 +169,43 @@ func at_act_summary() -> bool:
 	return hp == 0 and (stage == HEALTH.size() or (stage in GIFT_STAGES and not chosen_gift.is_empty()))
 
 
+func pending_prestige_medals() -> int:
+	if stage == HEALTH.size() and hp == 0 and prestige_perk.is_empty():
+		return FIRST_PRESTIGE_REWARD
+	return 0
+
+
+func hint_elapsed() -> float:
+	return _prior_hint_seconds + elapsed
+
+
+func _new_lap_with_learned_hints() -> RefCounted:
+	var next_run = get_script().new()
+	next_run._prior_hint_seconds = minf(hint_elapsed(), supply_hints.LEARNING_TIME)
+	next_run.pickup_notices = pickup_notices
+	next_run.fired_after_collect = fired_after_collect
+	return next_run
+
+
+func replay_successor() -> RefCounted:
+	if prestige_perk.is_empty():
+		return get_script().new()
+	var next_run = _new_lap_with_learned_hints()
+	next_run.prestige_perk = prestige_perk
+	next_run.prestige_medals = prestige_medals
+	return next_run
+
+
+func first_prestige_successor(perk: String) -> RefCounted:
+	if pending_prestige_medals() == 0 or perk not in PRESTIGE_PERKS:
+		return null
+	# The caller stores this whole new lap before replacing the current one.
+	var next_run = _new_lap_with_learned_hints()
+	next_run.prestige_perk = perk
+	next_run.prestige_medals = FIRST_PRESTIGE_REWARD - PRESTIGE_PRICE
+	return next_run
+
+
 func has_gift(id: String) -> bool:
 	return chosen_gift == id or first_gift == id or id in later_gifts
 
@@ -171,14 +215,20 @@ func max_hp() -> int:
 
 
 func _arrow_power(weak_spot: bool) -> float:
+	return _bow_power(bow, damage_rank, weak_spot)
+
+
+func _bow_power(weapon: String, rank: int, weak_spot := false) -> float:
 	var base := 10.0
-	if bow == "longbow":
+	if weapon == "longbow":
 		base = 22.0
-	elif bow == "recurve":
+	elif weapon == "recurve":
 		base = 11.0
-	base *= 1.0 + 0.2 * damage_rank
+	base *= 1.0 + 0.2 * rank
 	base += _family_ranks("damage_step")
 	base *= pow(1.2, rank_of("damage_mult")) * POWER[stage - 1]
+	if prestige_perk == "damage":
+		base *= 1.5
 	if has_gift("D04"):
 		base *= 1.2
 	if weak_spot:
@@ -219,6 +269,8 @@ func shot_interval() -> float:
 		rate = 2.0
 	rate *= 1.0 + 0.12 * rank_of("rate") + 0.02 * _family_ranks("rate_step")
 	rate += rank_of("rate_flat")
+	if prestige_perk == "rate":
+		rate *= 1.5
 	if has_gift("D01"):
 		rate *= 1.5
 	return 1.0 / rate
@@ -234,7 +286,7 @@ func pickup_radius() -> float:
 
 func production_rate() -> float:
 	var gears := _family_ranks("wheel_step") + rank_of(Paths.SENTINEL_NODE) + rank_of(Paths.SEED_NODE)
-	var base := WORKSHOP_RATE * (1.0 + 0.2 * rank_of("wheel")) + 0.025 * gears
+	var base := WORKSHOP_RATE * (1 + rank_of("wheel")) + 0.025 * gears
 	return base * (1.3 if has_gift("D03") else 1.0)
 
 
@@ -256,7 +308,7 @@ func combo_delay() -> float:
 
 func _rank_value(id: String, rank: int) -> float:
 	match Paths.family(id):
-		"damage": return 10.0 * (1.0 + 0.2 * rank)
+		"damage": return roundi(_bow_power("branch", rank))
 		"rate": return 12 * rank
 		"damage_mult": return pow(1.2, rank)
 		"rate_flat", "damage_step": return rank
@@ -266,9 +318,9 @@ func _rank_value(id: String, rank: int) -> float:
 		"seeds": return ARROWS_PER_SEED * rank
 		"weak": return 1.5 + 0.5 * rank + (0.5 if has_gift("D05") else 0.0)
 		"recurve": return 1.0 if rank == 0 else 2.5
-		"workshop": return WORKSHOP_RATE * rank * (1.0 + 0.2 * rank_of("wheel"))
+		"workshop": return WORKSHOP_RATE * rank * (1 + rank_of("wheel"))
 		"capacity": return 24 + 16 * rank
-		"wheel": return WORKSHOP_RATE * (1.0 + 0.2 * rank)
+		"wheel": return WORKSHOP_RATE * (1 + rank)
 		"pickup": return PICKUP_RADIUS + 0.75 * rank
 		"pace": return 6 * rank
 		"spark": return 20 * rank
@@ -344,6 +396,11 @@ func refund(id: String) -> bool:
 	else:
 		ranks[id] = history.size()
 		paid_prices[id] = history
+	reconcile_removed_upgrade(id)
+	return true
+
+
+func reconcile_removed_upgrade(id: String) -> void:
 	if bow == id and rank_of(id) == 0:
 		equip("longbow" if rank_of("longbow") > 0 else ("recurve" if rank_of("recurve") > 0 else "branch"))
 	if id == "combo":
@@ -358,7 +415,6 @@ func refund(id: String) -> bool:
 		knot_stock += sentinel_ammo - carried
 		sentinel_ammo = 0
 		sentinel_wait = SENTINEL_INTERVAL
-	return true
 
 
 func sentinel_load_size() -> int:
@@ -472,7 +528,8 @@ func damage_part(amount: int, id: String, manual := false, source := "other") ->
 	if effective <= 0:
 		return 0
 	# Keep the unpaid damage across hits, targets and sessions.
-	sap_remainder += effective
+	var sap_damage := effective * (2 if prestige_perk == "sap" else 1)
+	sap_remainder += sap_damage
 	@warning_ignore("integer_division")
 	sap += sap_remainder / DAMAGE_PER_SAP
 	sap_remainder %= DAMAGE_PER_SAP
@@ -486,7 +543,7 @@ func damage_part(amount: int, id: String, manual := false, source := "other") ->
 		if hp > 0 and (left_hp == 0 or right_hp == 0):
 			mark("first_lobe_broken")
 	if manual and rank_of("combo") > 0:
-		bonus_fraction += float(effective) / DAMAGE_PER_SAP * 0.1 * (combo - 1.0)
+		bonus_fraction += float(sap_damage) / DAMAGE_PER_SAP * 0.1 * (combo - 1.0)
 		var whole := floori(bonus_fraction)
 		sap += whole
 		bonus_fraction -= whole
@@ -673,19 +730,21 @@ func tick(delta: float) -> void:
 
 func _tick_workshop(delta: float) -> void:
 	var rate := production_rate()
+	var batch_size := WHEEL_BATCH if rank_of("wheel") > 0 else WORKSHOP_BATCH
 	var ready_at_start := workshop_buffer + workshop_fraction
 	var made := ready_at_start + (delta * rate if workshop else 0.0)
-	var batches := floori(made / WORKSHOP_BATCH)
-	var remainder := made - batches * WORKSHOP_BATCH
+	var batches := floori(made / batch_size) if workshop else 0
+	var remainder := made - batches * batch_size
 	workshop_buffer = floori(remainder)
 	workshop_fraction = remainder - workshop_buffer
 	for flight: Dictionary in workshop_flights:
 		flight.remaining -= delta
 	for batch in batches:
-		var launch_offset := ((batch + 1) * WORKSHOP_BATCH - ready_at_start) / rate
+		# Refunding the wheel can leave a whole smaller bundle ready to launch.
+		var launch_offset := maxf(0.0, ((batch + 1) * batch_size - ready_at_start) / rate)
 		var lane := posmod(batches_launched + run_seed, LANDING_COUNT)
 		batches_launched += 1
-		workshop_flights.append({"slot": lane, "count": WORKSHOP_BATCH, "serial": batches_launched,
+		workshop_flights.append({"slot": lane, "count": batch_size, "serial": batches_launched,
 			"duration": WORKSHOP_FLIGHT, "remaining": WORKSHOP_FLIGHT - maxf(0.0, delta - launch_offset)})
 	for i in range(workshop_flights.size() - 1, -1, -1):
 		var flight: Dictionary = workshop_flights[i]
@@ -709,13 +768,13 @@ func collect(from_workshop: bool, slot: int = 0) -> int:
 	if from_workshop:
 		workshop_piles[slot] -= transfer
 		if transfer > 0:
-			supply_hints.picked_up(str(slot), workshop_piles[slot], elapsed)
+			supply_hints.picked_up(str(slot), workshop_piles[slot], hint_elapsed())
 			collected += transfer
 			mark("first_production_pickup")
 	else:
 		knot_stock -= transfer
 		if transfer > 0:
-			supply_hints.picked_up("knot", knot_stock, elapsed)
+			supply_hints.picked_up("knot", knot_stock, hint_elapsed())
 	return transfer
 
 
@@ -728,7 +787,7 @@ func collect_seeds(id: String) -> int:
 	else:
 		seed_drops[id] = stock - transfer
 	if transfer > 0:
-		supply_hints.picked_up(id, stock - transfer, elapsed)
+		supply_hints.picked_up(id, stock - transfer, hint_elapsed())
 	return transfer
 
 
@@ -765,6 +824,7 @@ func choose_gift(id: String) -> bool:
 
 func save_state() -> Dictionary:
 	var data := {"session_elapsed_us": session_elapsed_us, "sap_remainder": sap_remainder,
+		"prestige_perk": prestige_perk, "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
 		"target_max_hp": max_hp(), "pickup_notices": pickup_notices,
 		"purchased_rain_rule": true, "last_volley_size": last_volley_size,
 		"seed_hits": seed_hits, "last_seed_bonus": last_seed_bonus,
@@ -787,7 +847,8 @@ func _valid_workshop_state(data: Dictionary) -> bool:
 	var buffer = data.get("workshop_buffer", 0)
 	if not piles is Array or piles.size() != LANDING_COUNT or not flights is Array:
 		return false
-	if not buffer is int or buffer < 0 or buffer >= WORKSHOP_BATCH:
+	# Up to five arrows may still be waiting after a wheel or workshop refund.
+	if not buffer is int or buffer < 0 or buffer >= WHEEL_BATCH:
 		return false
 	var total := 0
 	for amount in piles:
@@ -890,6 +951,15 @@ func restore_state(data: Dictionary) -> bool:
 			return false
 	if data.stage < 1 or data.stage > HEALTH.size():
 		return false
+	var perk = data.get("prestige_perk", "")
+	var medals = data.get("prestige_medals", 0)
+	var prior_hint_seconds = data.get("prior_hint_seconds", 0.0)
+	if not perk is String or (not perk.is_empty() and perk not in PRESTIGE_PERKS):
+		return false
+	if not medals is int or medals < 0 or (perk.is_empty() and medals != 0):
+		return false
+	if not prior_hint_seconds is float or not is_finite(prior_hint_seconds) or prior_hint_seconds < 0 or prior_hint_seconds > supply_hints.LEARNING_TIME:
+		return false
 	var full_hp: int = HEALTH[int(data.stage) - 1]
 	var multiplier := 1000 if data.stage == 20 else 100 if data.stage >= 11 else 1
 	@warning_ignore("integer_division")
@@ -936,6 +1006,9 @@ func restore_state(data: Dictionary) -> bool:
 			set(field, data[field].duplicate(true))
 		else:
 			set(field, data[field])
+	prestige_perk = perk
+	prestige_medals = medals
+	_prior_hint_seconds = prior_hint_seconds
 	sap_remainder = saved_remainder
 	sentinel_ammo = saved_ammo
 	sentinel_wait = saved_wait
@@ -978,7 +1051,7 @@ func restore_state(data: Dictionary) -> bool:
 	steady_count = saved_streak
 	volley_critical = false
 	workshop_piles = data.get("workshop_piles", [workshop_stock, 0, 0, 0]).duplicate()
-	supply_hints.restore(data.get("supply_hints"), elapsed)
+	supply_hints.restore(data.get("supply_hints"), hint_elapsed())
 	workshop_flights = data.get("workshop_flights", []).duplicate(true)
 	workshop_buffer = data.get("workshop_buffer", 0)
 	batches_launched = data.get("batches_launched", 0)
@@ -1000,6 +1073,7 @@ func restore_state(data: Dictionary) -> bool:
 
 func snapshot() -> Dictionary:
 	return {"stage": stage, "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
+		"pending_prestige_medals": pending_prestige_medals(), "prestige_perk": prestige_perk, "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,
 		"sentinel_capacity": SENTINEL_CAPACITY, "sentinel_load_size": sentinel_load_size(),

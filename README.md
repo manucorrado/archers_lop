@@ -4,7 +4,7 @@ Juego de arquería en primera persona para Windows, con veinte blancos. Los impa
 
 ## Jugar en Windows
 
-Abrí [ElArqueroDelClaro.exe](build/windows/ElArqueroDelClaro.exe) y elegí **Entrar al claro**. El ejecutable local de 64 bits incluye el juego. También podés importar [project.godot](project.godot) en Godot 4.7.2 estándar y pulsar **F6** sobre la escena principal o **F5** desde el editor.
+Para jugar el primer prestigio y el taller actualizado, abrí la [prueba interna 0.14.0](build/itch/prestigio-taller-0.14.0/ElArqueroDelClaro.exe). La [referencia 0.13.0](build/windows/ElArqueroDelClaro.exe) sigue disponible para comparar las dos rutas originales. Los ejecutables locales de Windows son de 64 bits. También podés importar [project.godot](project.godot) en Godot 4.7.2 estándar y pulsar **F6** sobre la escena principal o **F5** desde el editor.
 
 | Control | Acción |
 |---|---|
@@ -24,11 +24,13 @@ Abrí [ElArqueroDelClaro.exe](build/windows/ElArqueroDelClaro.exe) y elegí **En
 
 **Primera vuelta.** Empezás con 24 flechas. Buscá a Pipo, el ovejero sentado a la izquierda del taller, entre el pino y el sendero. Acercate y apretá **E** para abrir el árbol de mejoras a pantalla completa. Comprá el primer nivel de daño gratis en el centro del mapa. El arco inicial pasa de 10 a 12 de daño. Cada 8 puntos de vida que le quitás al blanco ganás 1 de savia. Si un impacto le quita 12, cobrás 1 y los otros 4 puntos cuentan para la siguiente.
 
-El taller cuesta 17 de savia. Produce 1,25 flechas por segundo y lanza tandas de tres. Seguí el vuelo y acercate al atado para recogerlo. Si el carcaj se llena, el resto queda en el suelo.
+El taller cuesta 17 de savia. Produce 1,25 flechas por segundo y lanza tandas de tres. Seguí el vuelo y acercate al atado para recogerlo. Si el carcaj se llena, el resto queda en el suelo. En la prueba 0.14.0, **Rueda de savia** cuesta 21 y duplica la producción base a 2,5 flechas por segundo, en tandas de seis.
 
 La huella te guía a Pipo hasta la primera compra o hasta los 90 segundos de juego activo. Después, al acercarte y mirarlo, sigue apareciendo la tecla de interacción. Durante los primeros diez minutos la mira también puede señalar un atado cuando te hacen falta flechas. Después, un atado que lleva al menos 90 segundos sin recoger puede recibir un aviso de ocho segundos. Las primeras cinco recogidas muestran la cantidad obtenida. Todas actualizan el carcaj y suenan a flechas acomodándose.
 
 A la derecha del sendero está **Brizno**, el mensajero alado. Al acercarte aparece la opción de hablar. Sus relatos cambian con lo que pasa en el claro y podés seguir una charla al reabrir el juego. Para escribirle más diálogos, editá [sus charlas bilingües](assets/charlas_de_brizno.tres) en el Inspector.
+
+**Primer prestigio de la prueba 0.14.0.** Al romper el árbol 20, elegí **Hablar con Brizno** en el resumen. Podés volver al primer árbol con un 50 % más de daño del arco, un 50 % más de sueltas por segundo o el doble de savia por daño. Cobrás tres medallas al confirmar la compra de dos. Conservás la mejora, una medalla, los récords y los relatos que ya escuchaste.
 
 El Atlas de Pipo ocupa toda la pantalla y abre con **Nogal y latón (C)**. Podés cambiar a **Lino y tinta (A)** desde **Ajustes → Vista y lectura → Aspecto del Atlas**. La elección se guarda en este equipo. Pasá el mouse o enfocá un nodo con el teclado para ver su ficha. Cada compra revela los vecinos y otro tramo del dibujo. Al completar todos los niveles se destaca el dibujo del arco y el carcaj. **Buena racha** cuesta 190 de savia y habilita el combo. El décimo nivel de daño cuesta 1.250 y permite soltar hasta tres flechas a la vez. Después del arco largo podés comprar **Lluvia de flechas** por 3.200 para que caigan otras tres por cada flecha que sueltes.
 

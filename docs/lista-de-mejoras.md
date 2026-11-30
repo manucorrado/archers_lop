@@ -93,7 +93,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
 | **Taller de flechas · Primer taller** | Construye el taller que arroja munición a varios lugares del claro para que puedas ir a recogerla. | Jugable. Atlas y campaña L1 · Ficha 19 |
-| **Producción del taller · Rueda de savia · Engranaje del taller** | Aumentan las flechas fabricadas por segundo. La rueda lleva 1,25 a 1,5/s y los 24 engranajes suman 0,025/s cada uno. Probar menos compras con cambios mayores. | Jugable. Rebalancear. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
+| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y de tres a seis por atado. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.14.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
 | **Manantial** | La carta multiplica por 1,30 la producción de cada taller. | Jugable. Rebalancear con nuevos talleres. Carta D03 |
 | **Tandas más grandes** | El taller arroja más flechas en cada lote. La versión a probar también aumenta la cantidad producida por minuto. | A probar. Ficha 23 · L04 · Posible prestigio X09 |
 | **Selector de caída** | Permite elegir dónde cae la próxima tanda y, más adelante, fijar dos o tres sectores. | A probar. Ficha 24 · L05 · Posible prestigio X09 |
@@ -211,14 +211,14 @@ Las exclusivas de combate, logística y movimiento figuran en sus propias famili
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Medallas de prestigio** | La vuelta acumula medallas pendientes por profundidad y las acredita al elegir el reinicio. Probar N20 internamente y medir si conviene seguir hasta el próximo hito. | Diseño a probar. Umbrales abiertos. Prestigio P02–P10 |
+| **Medallas de prestigio** | Romper el árbol 20 habilita tres medallas pendientes. Confirmar el primer reinicio acredita las tres, paga dos por la compra elegida y deja una disponible. | Jugable en 0.14.0. Los hitos de campaña siguen en diseño. Prestigio P02–P10 |
 | **Prima por primer hito** | La primera vez que alcanzás un hito daría más medallas que sus repeticiones. | A probar. Prestigio P09–P10 |
 | **Hazañas con recompensa limitada** | Podrían premiar la primera rotura con rama, un combo alto, completar el Atlas, elegir cartas, lograr un tiempo o construir infraestructura. Se descarta reunir 500 flechas en el piso como hito. | En revisión. Prestigio P14–P15 |
 | **Medallas por savia conservada** | Una compra podría conceder medallas extra por cada X de savia que todavía tenés al reiniciar. | En revisión. Prestigio P06 |
 | **Herencia inicial** | Empezar la vuelta con un beneficio intercambiable, por ejemplo arco o taller. | A probar una sola herencia. Prestigio X06 |
-| **Daño permanente** | Aumentaría el daño desde el inicio de futuras vueltas. | Aceptado en principio. Falta balance. Prestigio X14 |
-| **Cadencia permanente** | Permitiría disparar más rápido desde la vuelta siguiente. | Aceptada en principio. Falta balance. Prestigio X14 |
-| **Ingreso permanente** | Aumentaría la savia que se cobra durante las vueltas siguientes. | Aceptado en principio. Falta balance. Prestigio X14 |
+| **Daño permanente** | Aumenta un 50 % el daño del arco. La primera flecha al cuerpo pasa de 10 a 15. | Jugable en 0.14.0. Prestigio X14 |
+| **Cadencia permanente** | Permite un 50 % más de sueltas por segundo. El arco inicial pasa de una a 1,5. | Jugable en 0.14.0. Prestigio X14 |
+| **Ingreso permanente** | Duplica la savia por daño. El primer árbol entrega 40 de savia en lugar de 20. | Jugable en 0.14.0. Prestigio X14 |
 | **Atlas extendido o segundo árbol** | Comprar una permanente puede habilitar ramas nuevas que después se pagan con savia. Se estudia otra lámina al completar el arco y el carcaj. | En revisión. Prestigio X07 · I01 |
 | **Reservar una carta** | Guarda una carta conocida para que se ofrezca en una elección posterior. | A probar. Prestigio X12 |
 | **Volver a sortear cartas** | Permite cambiar las opciones de una oferta mediante una facultad de prestigio. | En revisión. Prestigio D26 |
@@ -227,7 +227,7 @@ Las exclusivas de combate, logística y movimiento figuran en sus propias famili
 | **Redistribuir medallas** | Entre vueltas se podría cambiar gratis en qué compras permanentes se invirtieron. Mostrar las consecuencias antes de volver a empezar. | Acordado para probar. Prestigio P21 |
 | **Una caricia a Pipo** | Habilita acariciar al perro con R. Se mantiene como compra tardía y se revisará su precio con la nueva economía. | Jugable. Rebalancear. Atlas · I11 |
 | **Reacciones de Pipo** | Un hito de prestigio podría habilitar un gesto afectivo adicional del perro. | Acordadas como posibilidad. Prestigio X15 |
-| **Brizno y sus relatos** | El mensajero ofrece la tienda de prestigio, da un salto con giro al habilitarla y cuenta relatos del autor. Se reservan muy pocas reacciones para el fuego y otros hitos. | Personaje jugable. Tienda y relatos nuevos en diseño. Prestigio P03, X15 · I12 |
+| **Brizno y sus relatos** | El mensajero cuenta historias en el claro y ofrece el primer reinicio con una compra permanente desde el resumen del árbol 20. | Jugable en 0.14.0. El salto con giro y su despedida quedan pendientes. Prestigio P03, X15 · I12 |
 | **Estilos excluyentes de prestigio** | La propuesta de equipar un estilo y luego desbloquear otra ranura se retiró. Las inversiones permanentes se combinan libremente. | Descartados. Prestigio X01, X05, X16 |
 | **Puntos por destrezas concretas** | La precisión, los giros, un jefe sin fallar o una ruta de abastecimiento podían pagar medallas. El giro puede seguir como hazaña sin puntos. | Descartados por ahora. Prestigio P16 |
 | **Grupo de aliados y daño de equipo** | Aumentaría en bloque el daño de los héroes de un grupo. | Descartado. Y01 · Of. 02 y 31 |
