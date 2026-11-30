@@ -43,6 +43,7 @@ var hp := 160
 var prestige_perk := ""
 var prestige_medals := 0
 var _prior_hint_seconds := 0.0
+var _farewell_from_prior_lap := false
 var sap := 0
 var sap_remainder := 0
 var arrows := 24
@@ -175,6 +176,10 @@ func pending_prestige_medals() -> int:
 	return 0
 
 
+func prestige_farewell_unlocked() -> bool:
+	return not prestige_perk.is_empty() and (observations.has("broke_1") or _farewell_from_prior_lap)
+
+
 func hint_elapsed() -> float:
 	return _prior_hint_seconds + elapsed
 
@@ -193,6 +198,7 @@ func replay_successor() -> RefCounted:
 	var next_run = _new_lap_with_learned_hints()
 	next_run.prestige_perk = prestige_perk
 	next_run.prestige_medals = prestige_medals
+	next_run._farewell_from_prior_lap = prestige_farewell_unlocked()
 	return next_run
 
 
@@ -836,6 +842,8 @@ func save_state() -> Dictionary:
 		"workshop_piles": workshop_piles, "workshop_flights": workshop_flights, "workshop_buffer": workshop_buffer,
 		"batches_launched": batches_launched, "core_phase": core_phase, "core_hit": core_hit, "first_gift": first_gift,
 		"supply_hints": supply_hints.checkpoint(), "later_gifts": later_gifts}
+	if _farewell_from_prior_lap:
+		data["farewell_from_prior_lap"] = true
 	for field: String in SAVE_FIELDS:
 		data[field] = get(field)
 	return data.duplicate(true)
@@ -953,10 +961,13 @@ func restore_state(data: Dictionary) -> bool:
 		return false
 	var perk = data.get("prestige_perk", "")
 	var medals = data.get("prestige_medals", 0)
+	var prior_farewell = data.get("farewell_from_prior_lap", false)
 	var prior_hint_seconds = data.get("prior_hint_seconds", 0.0)
 	if not perk is String or (not perk.is_empty() and perk not in PRESTIGE_PERKS):
 		return false
 	if not medals is int or medals < 0 or (perk.is_empty() and medals != 0):
+		return false
+	if not prior_farewell is bool or (prior_farewell and perk.is_empty()):
 		return false
 	if not prior_hint_seconds is float or not is_finite(prior_hint_seconds) or prior_hint_seconds < 0 or prior_hint_seconds > supply_hints.LEARNING_TIME:
 		return false
@@ -1008,6 +1019,7 @@ func restore_state(data: Dictionary) -> bool:
 			set(field, data[field])
 	prestige_perk = perk
 	prestige_medals = medals
+	_farewell_from_prior_lap = prior_farewell
 	_prior_hint_seconds = prior_hint_seconds
 	sap_remainder = saved_remainder
 	sentinel_ammo = saved_ammo

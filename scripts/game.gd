@@ -176,7 +176,7 @@ func _input(event: InputEvent) -> void:
 		elif clearing.is_near_dog(archer.position):
 			_set_view("shop")
 		elif clearing.is_near_brizno(archer.position):
-			if dialogue.begin(run.stage, run.workshop, run.split):
+			if dialogue.begin(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked()):
 				_set_view("dialogue")
 				_save_campaign()
 		else:

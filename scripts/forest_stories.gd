@@ -4,7 +4,11 @@ extends Resource
 ## posición forma una página. Podés usar «from», «until», «workshop» o «split»
 ## para condicionarla, y «repeat» para que vuelva a aparecer al agotar las nuevas.
 ## Se respeta el orden de la lista al elegir entre las historias disponibles.
+## Reservá «prestige_farewell» para la despedida de Brizno. Con sus páginas
+## «es» y «en» completas, tiene prioridad tras romper el primer árbol con
+## una compra permanente y se puede terminar una sola vez.
 
+const PRESTIGE_FAREWELL := "prestige_farewell"
 @export var entries: Array[Dictionary] = []
 
 func readable_stories() -> Dictionary:
@@ -33,10 +37,14 @@ func _has_pages(pages: Variant) -> bool:
 func find_story(id: String) -> Dictionary:
 	return readable_stories().get(id, {})
 
-func choose(heard: Dictionary, stage: int, workshop: bool, split: bool) -> String:
+func choose(heard: Dictionary, stage: int, workshop: bool, split: bool, farewell_unlocked := false) -> String:
+	var catalog := readable_stories()
+	if farewell_unlocked and heard.get(PRESTIGE_FAREWELL, 0) == 0 and catalog.has(PRESTIGE_FAREWELL):
+		return PRESTIGE_FAREWELL
+	catalog.erase(PRESTIGE_FAREWELL)
 	var repeat := ""
 	var fewest := 2147483647
-	for entry: Dictionary in readable_stories().values():
+	for entry: Dictionary in catalog.values():
 		if stage < entry.get("from", 1) or (entry.has("until") and stage > entry.until):
 			continue
 		if (entry.get("workshop", false) and not workshop) or (entry.get("split", false) and not split):

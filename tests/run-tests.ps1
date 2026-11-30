@@ -1,4 +1,4 @@
-param([string]$Godot = 'godot')
+param([string]$Godot = 'godot', [switch]$PrestigeCheckpointsOnly)
 
 $ErrorActionPreference = 'Stop'
 $engine = (Get-Command $Godot -CommandType Application).Source
@@ -7,6 +7,26 @@ $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/')
 $qaRoot = Join-Path $tempRoot ('archer-qa-' + [Guid]::NewGuid().ToString('N'))
 $priorAppData = $env:APPDATA
 $priorQa = $env:ARCHER_QA_DIR
+
+function Invoke-GameTest([string]$suite, [string]$phase = '') {
+    $env:APPDATA = Join-Path $qaRoot $suite
+    New-Item -ItemType Directory -Path $env:APPDATA -Force | Out-Null
+    $name = $suite
+    $phaseArgs = @()
+    if ($phase) {
+        $name = "$suite-$phase"
+        $phaseArgs = @('--', $phase)
+    }
+    $log = Join-Path $qaRoot "$name.log"
+    & $engine --headless --path $project --log-file $log --fixed-fps 60 --script "res://tests/$suite.gd" @phaseArgs
+    if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR:|ERROR:|FAIL:' -Quiet)) {
+        throw "Falló $name. Revisá la salida de Godot."
+    }
+    if ($phase -and -not (Select-String -LiteralPath $log -SimpleMatch "PASS: $phase" -Quiet)) {
+        throw "El proceso terminó antes de verificar $phase."
+    }
+}
+
 New-Item -ItemType Directory -Path $qaRoot | Out-Null
 try {
     $env:APPDATA = $qaRoot
@@ -16,14 +36,14 @@ try {
     if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath $importLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet)) {
         throw 'Falló la importación de los recursos del juego.'
     }
-    foreach ($suite in 'save_recovery', 'act_rules', 'upgrade_map', 'first_steps_and_records', 'first_prestige', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'practice_room', 'prototype_smoke') {
-        $env:APPDATA = Join-Path $qaRoot $suite
-        New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
-        $log = Join-Path $qaRoot ($suite + '.log')
-        & $engine --headless --path $project --log-file $log --fixed-fps 60 --script "res://tests/$suite.gd"
-        if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR:|ERROR:|FAIL:' -Quiet)) {
-            throw "Falló $suite. Revisá la salida de Godot."
+    if (-not $PrestigeCheckpointsOnly) {
+        foreach ($suite in 'save_recovery', 'act_rules', 'upgrade_map', 'first_steps_and_records', 'first_prestige', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'practice_room', 'prototype_smoke') {
+            Invoke-GameTest $suite
         }
+    }
+    # Separate Godot processes resume the same isolated campaign through the start menu.
+    foreach ($phase in 'before_claim', 'after_purchase', 'pending_farewell', 'open_farewell', 'finish_farewell', 'after_farewell') {
+        Invoke-GameTest 'prestige_checkpoint_journey' $phase
     }
 }
 finally {

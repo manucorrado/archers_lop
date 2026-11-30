@@ -54,7 +54,35 @@ func _check_unfinished_stories() -> void:
 	_expect(not game.dialogue.advance() and game.dialogue.topic.is_empty(), "Removing a current story in the Inspector closes it safely")
 	Tales.entries.assign(original)
 
+func _check_farewell_eligibility() -> void:
+	var run := Game.Run.new()
+	run.apply_damage(run.hp)
+	_expect(not run.prestige_farewell_unlocked(), "Breaking a tree in the original lap keeps the farewell locked")
+	run = Game.Run.new()
+	run.prestige_perk = "damage"
+	run.prestige_medals = 1
+	_expect(not run.prestige_farewell_unlocked(), "The permanent purchase alone does not unlock the farewell")
+	run.apply_damage(run.hp)
+	run.next_knot()
+	var saved := Game.Run.new()
+	_expect(saved.restore_state(run.save_state()) and saved.prestige_farewell_unlocked(),
+			"A post-prestige save with the original broke_1 observation unlocks the farewell")
+	var replay: Game.Run = saved.replay_successor()
+	_expect(saved.restore_state(replay.save_state()) and saved.stage == 1 and saved.hp == saved.max_hp()
+			and saved.prestige_farewell_unlocked(), "Starting another lap preserves an earned farewell across a save")
+	var tales := preload("res://scripts/forest_stories.gd").new()
+	tales.entries.assign([{"id": "ordinary", "es": ["A"], "en": ["B"], "repeat": true},
+			{"id": "prestige_farewell", "es": ["C"], "en": []}])
+	_expect(tales.choose({}, 2, false, false, true) == "ordinary", "An incomplete farewell leaves other stories available")
+	tales.entries[1].en = ["D"]
+	_expect(tales.choose({"ordinary": 1}, 2, false, false) == "ordinary"
+			and tales.choose({}, 2, false, false, true) == "prestige_farewell",
+			"The completed bilingual resource is reserved for a player who earned it")
+	_expect(tales.choose({"prestige_farewell": 1}, 2, false, false, true) == "ordinary",
+			"The farewell stays heard when another story is available")
+
 func _run() -> void:
+	_check_farewell_eligibility()
 	_expect(Tales.readable_stories().size() == Tales.entries.size(), "Every shipped story has matching pages in both languages")
 	_expect(Tales.choose({"arrival": 1}, 5, true, true) == "twins", "A newly split tree prompts its own story")
 	_expect(Tales.choose({"arrival": 1}, 6, true, false) == "far_side", "The second act has an account of the changed clearing")

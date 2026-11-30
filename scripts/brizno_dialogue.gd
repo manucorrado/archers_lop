@@ -57,9 +57,9 @@ func _ready() -> void:
 	_next.pressed.connect(func(): advance_requested.emit())
 	_leave.pressed.connect(func(): leave_requested.emit())
 
-func begin(stage: int, workshop: bool, split: bool) -> bool:
+func begin(stage: int, workshop: bool, split: bool, farewell_unlocked := false) -> bool:
 	if topic.is_empty() or Stories.find_story(topic).is_empty():
-		topic = Stories.choose(heard, stage, workshop, split)
+		topic = Stories.choose(heard, stage, workshop, split, farewell_unlocked)
 		page = 0
 	return not topic.is_empty()
 
