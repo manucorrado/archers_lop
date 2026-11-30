@@ -5,6 +5,7 @@ config_version=5
 config/name="El arquero del claro"
 config/version="0.14.0"
 run/main_scene="res://main.tscn"
+run/main_scene.practice="res://practice/practice_room.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

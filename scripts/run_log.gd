@@ -58,7 +58,7 @@ static func _table(parent: Control, columns: int) -> GridContainer:
 	return table
 
 
-static func build(parent: Control, state: Dictionary, language: String, upgrades := {}, gifts := {}) -> void:
+static func build(parent: Control, state: Dictionary, language: String, upgrades := {}, gifts := {}, profile_directory := "user://") -> void:
 	var es := language == "es"
 	var serif := Journal.serif()
 	var sans := Journal.sans()
@@ -88,12 +88,12 @@ static func build(parent: Control, state: Dictionary, language: String, upgrades
 		page.add_theme_constant_override("separation", 6)
 		tabs.add_child(page)
 		pages.append(page)
-	_times(pages[0], state, es, sans, serif)
+	_times(pages[0], state, es, sans, serif, Save.best_times(profile_directory))
 	_damage(pages[1], state, es, sans)
 	_entry(pages[2], state, es, sans, upgrades, gifts)
 
 
-static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, serif: Font) -> void:
+static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, serif: Font, records: Dictionary) -> void:
 	var marks: Dictionary = state.get("observations", {})
 	var total_us := int(state.get("experience_us", -1))
 	var total := _clock(total_us / 1000000.0) if marks.has("broke_20") and total_us >= 0 else "—"
@@ -103,7 +103,6 @@ static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, ser
 	_line(parent, "El total suma el juego activo y los menús, charlas y pausas en primer plano." if es else
 		"The total includes active play plus menus, conversations and pauses while the window is in focus.", sans, 16, Journal.MUTED)
 	var times := splits(marks)
-	var records := Save.best_times()
 	var scroll := ScrollContainer.new()
 	Journal.scrollbar(scroll)
 	scroll.custom_minimum_size.y = 312

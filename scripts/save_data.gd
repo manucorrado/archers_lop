@@ -52,30 +52,37 @@ static func _latest(slots: Array = SLOTS) -> Dictionary:
 	return latest
 
 
-static func has_campaign() -> bool:
-	return not _latest().is_empty()
+static func _profile_slots(slots: Array, directory: String) -> Array:
+	var paths := []
+	for slot: String in slots:
+		paths.append(directory.path_join(slot.get_file()))
+	return paths
 
 
-static func load_campaign() -> Dictionary:
-	return _latest().get("campaign", {})
+static func has_campaign(directory := "user://") -> bool:
+	return not _latest(_profile_slots(SLOTS, directory)).is_empty()
 
 
-static func store_campaign(data: Dictionary) -> bool:
-	return _store(data, SLOTS)
+static func load_campaign(directory := "user://") -> Dictionary:
+	return _latest(_profile_slots(SLOTS, directory)).get("campaign", {})
 
 
-static func best_times() -> Dictionary:
-	return _latest(RECORD_SLOTS).get("campaign", {})
+static func store_campaign(data: Dictionary, directory := "user://") -> bool:
+	return _store(data, _profile_slots(SLOTS, directory))
 
 
-static func update_best_times(times: Dictionary) -> bool:
-	var prior := best_times()
+static func best_times(directory := "user://") -> Dictionary:
+	return _latest(_profile_slots(RECORD_SLOTS, directory)).get("campaign", {})
+
+
+static func update_best_times(times: Dictionary, directory := "user://") -> bool:
+	var prior := best_times(directory)
 	var updated := prior.duplicate()
 	for id: String in times:
 		var seconds := float(times[id])
 		if seconds > 0.0 and is_finite(seconds) and seconds < float(prior.get(id, INF)):
 			updated[id] = seconds
-	return updated == prior or _store(updated, RECORD_SLOTS)
+	return updated == prior or _store(updated, _profile_slots(RECORD_SLOTS, directory))
 
 
 static func _store(data: Dictionary, slots: Array) -> bool:

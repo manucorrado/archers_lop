@@ -27,6 +27,7 @@ var wants_shot := false
 var wants_branch := false
 var in_flight: Array = []
 var campaign_started := false
+var profile_directory := "user://"
 var _window_focused := true
 var has_save := false
 var hud_wait := 0.0
@@ -42,6 +43,7 @@ func _ready() -> void:
 	archer.position = Vector3(0, 0, 5)
 	add_child(clearing)
 	add_child(archer)
+	hud.profile_directory = profile_directory
 	add_child(hud)
 	add_child(dialogue)
 	dialogue.advance_requested.connect(_advance_dialogue)
@@ -69,7 +71,7 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_focus_lost)
 	get_window().focus_entered.connect(_focus_returned)
 	_apply_settings(hud.options)
-	has_save = SaveData.has_campaign()
+	has_save = SaveData.has_campaign(profile_directory)
 	hud.set_can_continue(has_save)
 	_redraw_world()
 	var replay := get_tree().has_meta("archer_replay")
@@ -121,7 +123,7 @@ func _set_view(next: String) -> void:
 	else:
 		dialogue.hide()
 	if view == "end" and run.at_act_summary():
-		if not SaveData.update_best_times(RunLog.splits(run.observations)):
+		if not SaveData.update_best_times(RunLog.splits(run.observations), profile_directory):
 			hud.notify("No se pudo guardar el récord local.", "Could not save the local best time.")
 
 
@@ -648,14 +650,17 @@ func _save_campaign() -> bool:
 	if not campaign_started:
 		return false
 	run.sample_session(Time.get_ticks_usec())
-	var data := {"run": run.save_state(), "pose": archer.save_pose(), "brizno": dialogue.bookmark(),
+	return _store_checkpoint(_campaign_data())
+
+
+func _campaign_data() -> Dictionary:
+	return {"run": run.save_state(), "pose": archer.save_pose(), "brizno": dialogue.bookmark(),
 		"shot_wait": shot_wait, "branch_wait": branch_wait, "recovery_wait": recovery_wait,
 		"break_wait": break_wait, "in_flight": in_flight.duplicate(true)}
-	return _store_checkpoint(data)
 
 
 func _store_checkpoint(data: Dictionary) -> bool:
-	if not SaveData.store_campaign(data):
+	if not SaveData.store_campaign(data, profile_directory):
 		hud.notify("No se pudo guardar. Probá de nuevo desde pausa.", "Could not save. Try again from pause.")
 		return false
 	if not has_save:
@@ -670,11 +675,22 @@ func _manual_save() -> void:
 
 
 func _resume_campaign(start_playing := false) -> void:
-	var data := SaveData.load_campaign()
+	var data := SaveData.load_campaign(profile_directory)
 	var restored := Run.new()
 	if not data.has_all(["run", "pose", "shot_wait", "branch_wait", "recovery_wait", "break_wait", "in_flight"]) or not restored.restore_state(data.run):
 		hud.notify("No se pudo leer la partida.", "Could not read the saved game.")
 		return
+	_restore_checkpoint(data, restored)
+	var story: Variant = data.get("brizno", {})
+	if start_playing or not run.gift_offer.is_empty() or run.at_act_summary():
+		_resume_play()
+	elif story is Dictionary and story.get("open") == true and not dialogue.topic.is_empty() and clearing.is_near_brizno(archer.position):
+		_set_view("dialogue")
+	else:
+		_set_view("pause")
+
+
+func _restore_checkpoint(data: Dictionary, restored: Run) -> void:
 	run = restored
 	campaign_started = true
 	run.sample_session(Time.get_ticks_usec())
@@ -684,19 +700,16 @@ func _resume_campaign(start_playing := false) -> void:
 	break_wait = data.break_wait
 	in_flight = data.in_flight
 	archer.restore_pose(data.pose)
-	var story: Variant = data.get("brizno", {})
-	dialogue.restore(story)
+	dialogue.restore(data.get("brizno", {}))
+	_draw_checkpoint_flights()
+	_redraw_world()
+
+
+func _draw_checkpoint_flights() -> void:
 	for flight: Dictionary in in_flight:
 		if flight.get("source") != "rain":
 			archer.restore_flight(flight.origin, flight.end, flight.duration, flight.remaining)
 	archer.draw_arrow_rain(in_flight)
-	_redraw_world()
-	if start_playing or not run.gift_offer.is_empty() or run.at_act_summary():
-		_resume_play()
-	elif story is Dictionary and story.get("open") == true and not dialogue.topic.is_empty() and clearing.is_near_brizno(archer.position):
-		_set_view("dialogue")
-	else:
-		_set_view("pause")
 
 
 func _restart() -> void:
@@ -704,7 +717,7 @@ func _restart() -> void:
 	var story := dialogue.bookmark()
 	if not campaign_started and has_save:
 		# Starting over from the title screen must also preserve earned medals.
-		var saved := SaveData.load_campaign()
+		var saved := SaveData.load_campaign(profile_directory)
 		previous_run = Run.new()
 		if not saved.get("run") is Dictionary or not previous_run.restore_state(saved.run):
 			hud.notify("No se pudo leer la partida.", "Could not read the saved game.")

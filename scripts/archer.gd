@@ -31,6 +31,7 @@ var _string_top: MeshInstance3D
 var _string_bottom: MeshInstance3D
 var _sound := BowAudio.new()
 var _rain := MultiMeshInstance3D.new()
+var _projectiles := Node3D.new()
 var _materials: Dictionary = {}
 var _active := false
 var _accepts_controls := false
@@ -80,6 +81,7 @@ func _ready() -> void:
 	_view.scale = Vector3.ONE * 0.25
 	_view.add_child(_bow)
 	add_child(_sound)
+	add_child(_projectiles)
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rain.top_level = true
 	_rain.multimesh = MultiMesh.new()
@@ -251,6 +253,13 @@ func restore_flight(start: Vector3, end: Vector3, total: float, remaining: float
 	_flight(start.lerp(end, progress), end, remaining, Callable())
 
 
+func clear_flights() -> void:
+	for arrow: Node3D in _projectiles.get_children():
+		arrow.hide()
+		arrow.queue_free()
+	_rain.multimesh.visible_instance_count = 0
+
+
 func draw_arrow_rain(flights: Array) -> void:
 	# One instanced mesh for every falling arrow. Saved flight times also drive their positions.
 	var mesh := _rain.multimesh
@@ -271,7 +280,7 @@ func draw_arrow_rain(flights: Array) -> void:
 func _flight(start: Vector3, end_point: Vector3, duration: float, on_landing: Callable) -> void:
 	# The independent projectile survives drawing the last arrow from the quiver.
 	var projectile := Node3D.new()
-	add_child(projectile)
+	_projectiles.add_child(projectile)
 	projectile.top_level = true
 	projectile.global_position = start
 	var distance := projectile.global_position.distance_to(end_point)

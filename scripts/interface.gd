@@ -159,6 +159,7 @@ var shop_sap: Label
 var shop_notice: Label
 var end_stats: Label
 var preferences := Preferences.new()
+var profile_directory := "user://"
 var options: Dictionary
 var combo_text: Label
 var combo_panel: PanelContainer
@@ -197,6 +198,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	title_font = Journal.serif()
 	mono_font.font_names = PackedStringArray(["IBM Plex Mono", "Consolas", "Courier New"])
+	preferences.settings_file = profile_directory.path_join(Preferences.FILE.get_file())
 	preferences.load_settings()
 	language = preferences.language
 	TranslationServer.set_locale("es_AR" if language == "es" else "en")
@@ -425,7 +427,7 @@ func _build_overlay() -> void:
 		card.custom_minimum_size.x = 640
 	var content := _stack(card, 10)
 	if submenu == "run_log":
-		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS)
+		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS, profile_directory)
 	elif submenu == "test_times":
 		_build_test_times(content)
 	elif submenu == "confirm_new":

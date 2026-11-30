@@ -54,6 +54,16 @@ En [la receta de la flecha](assets/flecha.tres) podés ajustar las plumas y la p
 
 Para pedir una corrección puntual, sacá una captura desde donde lo viste al jugar. Marcá la pieza y escribí el cambio que querés, por ejemplo «acortar esta punta» o «que se distinga esta mitad del tronco».
 
+## Comparar las rutas de taller y daño
+
+Abrí la [Sala de pruebas para Windows](build/practice/SalaDePruebas.exe), o abrí [la escena de práctica](practice/practice_room.tscn) en Godot y pulsá **F6**. Elegí **Ruta de taller** y pulsá **Jugar**. Con **F2** volvés al panel en cualquier momento. Elegí **Ruta de daño** para repetir el mismo encuentro con la otra partida. Al cargar una ruta recuperás su punto de partida original.
+
+En el taller invertiste en producir más flechas para recoger. En la ruta de daño ya tenés el disparo triple, que gasta hasta tres flechas del carcaj por suelta. Probá disparar hasta vaciarlo y volver a abastecerte. Compará cuántas sueltas necesitás para romper el árbol y cuánto tardás en volver a disparar.
+
+Desde el panel podés elegir un árbol, fijar savia y flechas, cambiar niveles de mejora o jugar a ×1 y ×10. **Capturar** guarda tu propio punto en el perfil de práctica. **Restaurar captura** lo recupera incluso después de cerrar la sala. Los dos escenarios incluidos y los récords de la campaña se guardan por separado.
+
+La [comparación por árbol](practice/results/comparacion.csv) recoge dos recorridos simulados desde el inicio hasta el árbol 20. Para comprobar que los datos siguen coincidiendo con las reglas del juego, ejecutá `godot --headless --path . --script res://practice/compare_routes.gd`. Añadí `-- --write` para regenerar la tabla y las dos partidas después de un cambio de balance.
+
 ## Verificar y exportar
 
 Con Godot 4.7.2 en el PATH, ejecutá las pruebas en PowerShell. Usan perfiles temporales para conservar la partida personal.
@@ -69,6 +79,8 @@ New-Item -ItemType Directory -Force build/windows
 godot --headless --path . --import
 godot --headless --path . --export-release "Windows Desktop" build/windows/ElArqueroDelClaro.exe
 ```
+
+Para generar el ejecutable privado de la sala, creá la carpeta `build/practice` y usá el preset **Sala de pruebas Windows**. La exportación de tienda excluye la sala y sus partidas.
 
 El [diseño de campaña](docs/PRD.md) sitúa los créditos en torno a dos horas y el 100 % en dos a cuatro, con prestigio necesario para completarlo. Las [reglas de la build](docs/arbol-de-la-demo.md), el [modelo de costes e ingreso de savia](docs/curvas-de-costes-incrementales.md), la [tienda de prestigio propuesta](docs/prestigio.md) y el [registro de decisiones pendientes](docs/decisiones-pendientes.md) documentan qué se juega hoy y qué está en diseño. Las [próximas tareas](docs/proximas-tareas.md) reúnen el corte de la demo, la build de práctica y la preparación de itch.io y Steam.
 

@@ -1,0 +1,2 @@
+scenarios/*.json text eol=lf
+results/comparacion.csv text eol=lf

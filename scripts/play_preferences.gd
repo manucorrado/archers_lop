@@ -49,13 +49,14 @@ const DEFAULTS := {
 }
 
 var language := "es"
+var settings_file := FILE
 var options := DEFAULTS.duplicate()
 var bindings := DEFAULT_BINDINGS.duplicate()
 
 func load_settings() -> void:
 	var config := ConfigFile.new()
-	if config.load(FILE) != OK:
-		config.load(FILE + ".bak")
+	if config.load(settings_file) != OK:
+		config.load(settings_file + ".bak")
 	language = "en" if config.get_value("interface", "language", "es") == "en" else "es"
 	for id in DEFAULTS:
 		var saved = config.get_value("comfort", id, DEFAULTS[id])
@@ -97,15 +98,15 @@ func persist() -> Error:
 		config.set_value("comfort", id, options[id])
 	for id in bindings:
 		config.set_value("bindings", id, bindings[id])
-	var temporary := FILE + ".tmp"
+	var temporary := settings_file + ".tmp"
 	var error := config.save(temporary)
 	if error != OK:
 		return error
-	if FileAccess.file_exists(FILE):
-		error = DirAccess.copy_absolute(FILE, FILE + ".bak")
+	if FileAccess.file_exists(settings_file):
+		error = DirAccess.copy_absolute(settings_file, settings_file + ".bak")
 		if error != OK:
 			return error
-	return DirAccess.rename_absolute(temporary, FILE)
+	return DirAccess.rename_absolute(temporary, settings_file)
 
 func apply_bindings() -> void:
 	for id in bindings:
