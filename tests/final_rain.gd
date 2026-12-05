@@ -39,10 +39,11 @@ func test() -> void:
 	game.run.sap = 20000
 	for id in ["damage", "rate", "recurve", "rate_step_01", "rate_step_02", "longbow"]:
 		check(game.run.buy(id), "Unlocking rain's parent via " + id)
+	game.run.sap = 6399
 	game._set_view("shop")
 	game._change_upgrade("rain", false)
 	check(game.run.rank_of("rain") == 0, "Rain must be paid for even with the bow equipped")
-	game.run.sap = 3200
+	game.run.sap = 6400
 	game._change_upgrade("rain", false)
 	check(game.run.rank_of("rain") == 1 and game.run.sap == 0 and game.hud.notice_es.contains("Lluvia") and game.hud.notice_en.contains("rain"),
 			"Buying arrow rain spends its advertised price and announces the unlock")
@@ -81,13 +82,13 @@ func test() -> void:
 	check(game.run.buy("weak"), "Precision opens the combo purchase")
 	var before_power := game.run.sap
 	game._change_upgrade("combo", false)
-	check(game.run.sap == before_power - 190 and game.hud.shop_notice.text.contains("Combo"), "The shop announces the purchased combo")
+	check(game.run.sap == before_power - 100 and game.hud.shop_notice.text.contains("Combo"), "The shop announces the purchased combo")
 	for i in 8:
 		game.run.buy("damage")
 	check(game.run.volley_size() == 1, "Nine damage ranks still release single arrows")
 	before_power = game.run.sap
 	game._change_upgrade("damage", false)
-	check(game.run.sap == before_power - 1250 and game.hud.notice_es.contains("Disparo triple") and game.hud.notice_en.contains("Triple shot"),
+	check(game.run.sap == before_power - 1600 and game.hud.notice_es.contains("Disparo triple") and game.hud.notice_en.contains("Triple shot"),
 			"The tenth damage rank unlocks and names triple shot in both languages")
 	game._resume_play()
 	check(game.hud.combo_panel.is_visible_in_tree() and game.hud.combo_hint.text == "Listo", "Combo is visible and ready before the first bought streak")
@@ -105,6 +106,9 @@ func test() -> void:
 	check(game.in_flight.size() == 8 and game.run.arrows == 0, "A partially filled triple shot only copies two paid arrows")
 	game._tick_flights(1.5)
 	check(game.run.hp == initial_hp, "A volley aimed away from the target misses with every copy")
+	pose.yaw -= PI
+	game.archer.restore_pose(pose)
+	check_volley_totals(game)
 
 	game.run.stage = 10
 	game.run.hp = game.run.max_hp()
@@ -117,6 +121,7 @@ func test() -> void:
 	check(game.run.core_phase == 1, "A player arrow at the active hollow still advances the boss")
 	var legacy := game.run.save_state()
 	legacy.erase("purchased_rain_rule")
+	legacy.erase("sap_budget_rule")
 	legacy.ranks.erase("rain")
 	legacy.ranks.combo = 1
 	legacy.ranks.refund = 1
@@ -137,3 +142,39 @@ func test() -> void:
 	if not failed:
 		print("PASS: final arrow rain, ammunition, saved flights, bow damage, aim and boss phases.")
 	quit(1 if failed else 0)
+
+
+func check_volley_totals(game: Game) -> void:
+	var numbers := game.hud.impact_numbers
+	numbers.stamps.clear()
+	game.hud.options.group_damage = false
+	game.run.arrows = 6
+	game._shoot()
+	# Stagger the direct arrivals and put their anchors farther apart than the
+	# optional nearby-hit grouping radius. Save after only the first has landed.
+	var direct := game.in_flight.filter(func(f): return f.has("volley"))
+	check(direct.size() == 3, "All three direct flights carry the release identity")
+	if direct.size() != 3:
+		return
+	var point: Vector3 = direct[0].end
+	var amount: int = direct[0].damage
+	for i in 3:
+		direct[i].remaining = 0.01 + i * 0.03
+		direct[i].end = point + Vector3.RIGHT * i
+	game._tick_flights(0.02)
+	check(numbers.stamps.size() == 1 and numbers.stamps[0].amount == amount, "First arrow starts the running total")
+	check(game._save_campaign(), "A partially landed triple can be saved")
+	numbers.stamps.clear()
+	game._resume_campaign()
+	game._resume_play()
+	game._tick_flights(0.06)
+	check(numbers.stamps.size() == 1 and numbers.stamps[0].amount == 3 * amount and numbers.stamps[0].point == point,
+		"Separated hits share one total at the first hit, including damage from before reload")
+	game.hud.options.group_damage = true
+	game._shoot()
+	game._tick_flights(1.0)
+	var volleys := numbers.stamps.filter(func(stamp): return stamp.volley_id != 0)
+	check(volleys.size() == 2 and volleys[0].amount == 3 * amount,
+		"Nearby releases stay distinct even with optional grouping enabled")
+	check(numbers.stamps.any(func(stamp): return stamp.source in ["rain", "rain_critical"] and stamp.volley_id == 0),
+		"Falling arrows keep a separate damage label")

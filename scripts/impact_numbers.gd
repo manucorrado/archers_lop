@@ -10,6 +10,7 @@ const PAPER := Color("#fff1cf")
 const CRITICAL_INK := Color("#51221c")
 const CRITICAL := Color("#ffaf63")
 const PREFIX := {"sentinel": ["Ballesta ", "Crossbow "], "spark": ["Chispa ", "Spark "],
+	"rain": ["Lluvia ", "Rain "], "rain_critical": ["Lluvia crítica ", "Critical rain "],
 	"critical": ["Crítico ", "Critical "], "weak": ["Punto débil ", "Weak spot "]}
 var stamps: Array[Dictionary] = []
 var typeface := Journal.sans()
@@ -25,12 +26,20 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	set_process(false)
 
-func add_hit(point: Vector3, amount: int, source: String, group: bool) -> void:
+func add_hit(point: Vector3, amount: int, source: String, group: bool, volley_id := 0) -> void:
 	if amount <= 0 or opacity <= 0:
 		return
-	if group:
+	if volley_id != 0 or group:
 		for i in range(stamps.size() - 1, -1, -1):
 			var stamp := stamps[i]
+			if stamp.volley_id != volley_id:
+				continue
+			if volley_id != 0:
+				stamp.amount = amount
+				stamp.source = source
+				stamp.remaining = LIFETIME
+				queue_redraw()
+				return
 			if stamp.source == source and point.distance_squared_to(stamp.point) <= 0.36:
 				stamp.amount += amount
 				stamp.point = point
@@ -39,7 +48,7 @@ func add_hit(point: Vector3, amount: int, source: String, group: bool) -> void:
 				return
 	if stamps.size() == MAX_LABELS:
 		stamps.pop_front()
-	stamps.append({"point": point, "amount": amount, "source": source, "remaining": LIFETIME, "age": 0.0})
+	stamps.append({"point": point, "amount": amount, "source": source, "volley_id": volley_id, "remaining": LIFETIME, "age": 0.0})
 	set_process(true)
 	queue_redraw()
 
@@ -65,7 +74,7 @@ func _draw() -> void:
 		if not Rect2(Vector2.ZERO, size).has_point(hit):
 			continue
 		var names: Array = PREFIX.get(stamp.source, ["", ""])
-		var critical: bool = stamp.source == "critical"
+		var critical: bool = stamp.source in ["critical", "rain_critical"]
 		var caption := "−" + AmountFormat.short(stamp.amount, language)
 		if not critical:
 			caption = str(names[1 if language == "en" else 0]) + caption

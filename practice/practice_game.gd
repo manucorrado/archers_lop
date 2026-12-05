@@ -116,6 +116,15 @@ func _decode_world(data: Dictionary) -> bool:
 			return false
 		if flight.get("source", "") == "" and (not flight.get("weak_damage") is int or not flight.get("serial") is int):
 			return false
+		if flight.has("volley"):
+			var volley: Variant = flight.volley
+			if not volley is Dictionary or not volley.get("id") is int or volley.id < 1:
+				return false
+			if not volley.get("amount") is int or volley.amount < 0:
+				return false
+			if volley.amount > 0 and (not volley.get("point") is Array or _point(volley.point) == null
+					or volley.get("source") not in ["manual", "weak", "critical"]):
+				return false
 		for field: String in ["origin", "end"]:
 			flight[field] = _point(flight.get(field))
 			if flight[field] == null:
@@ -176,6 +185,7 @@ func set_practice_stage(stage: int) -> bool:
 			"seeds", "seed_drops", "seed_hits", "last_seed_bonus"]:
 		state[field] = fresh[field]
 	state.stage = stage
+	state.erase("fork_wave")
 	state.hp = Run.HEALTH[stage - 1]
 	state.target_max_hp = state.hp
 	if stage <= 5:

@@ -79,7 +79,7 @@ func _build_panel() -> void:
 	page.add_child(content)
 	content.add_theme_constant_override("separation", 10)
 	var head := _row(content)
-	_text(head, "Sala de pruebas", 36, _serif).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text(head, "Sala de pruebas · " + str(ProjectSettings.get_setting("application/config/version")), 32, _serif).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_button = _button(head, "Jugar  ·  F2", _show_panel.bind(false), "confirm")
 	play_button.name = "Jugar"
 	_format_label(content, summary, 17, _sans)

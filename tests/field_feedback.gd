@@ -49,6 +49,7 @@ func exercise() -> void:
 	var legacy := run.save_state()
 	legacy.hp = 0
 	legacy.erase("target_max_hp")
+	legacy.erase("sap_budget_rule")
 	legacy.ranks = {"longbow": 1, "recurve": 1, "refund": 1}
 	legacy.paid_prices = {}
 	check(restored.restore_state(legacy) and restored.hp == 0 and restored.refund("longbow") and restored.refund("recurve")
@@ -56,8 +57,8 @@ func exercise() -> void:
 	run.stage = 20
 	run.hp = run.max_hp()
 	var balance := run.sap
-	check(run.damage_part(83825374000, "body") == 83825374000 and run.hp == 0 and run.sap == balance + 10478171750,
-			"Final tree pays full 64-bit damage")
+	check(run.damage_part(83825374000, "body") == 83825374000 and run.hp == 0 and run.sap == balance + 19_660_800,
+			"Final tree pays its fixed budget across 64-bit health")
 	var game := Game.new()
 	root.add_child(game)
 	await process_frame

@@ -55,7 +55,7 @@ func _run() -> void:
 		OS.delay_msec(30)
 	print("PASS: ", phase, " · pid=", OS.get_process_id(), " tree=", game.run.stage,
 			" hp=", game.run.hp, " pending=", game.run.pending_prestige_medals(), " medals=", game.run.prestige_medals,
-			" perk=", game.run.prestige_perk, " topic=", game.dialogue.topic, " page=", game.dialogue.page,
+			" perk=", game.run.prestige_perks, " topic=", game.dialogue.topic, " page=", game.dialogue.page,
 			" farewell_heard=", game.dialogue.heard.get(FAREWELL, 0))
 	# Use the same close handler as clicking X. The next phase must find its save.
 	root.close_requested.emit()
@@ -98,13 +98,13 @@ func _before_claim() -> bool:
 func _after_purchase() -> bool:
 	if game.view != "end" or not _awaiting_claim() or not await _preview_damage():
 		return _fail("Closing the purchase preview lost the unclaimed award")
-	if not await _press_button("Comprar y volver al árbol 1"):
+	if not await _press_button("Confirmar y volver al árbol 1"):
 		return false
 	game = current_scene
 	if game.view != "play" or game.run.stage != 1 or game.run.hp != 160 or not _retained_purchase():
 		return _fail("The confirmed purchase must pay three, spend two and restart once")
 	var saved: Dictionary = Save.load_campaign().get("run", {})
-	return (saved.get("prestige_medals") == 1 and saved.get("prestige_perk") == "damage"
+	return (saved.get("prestige_medals") == 1 and saved.get("prestige_perks") == ["damage"]
 		and saved.get("stage") == 1) or _fail("The purchase wasn't committed before closing")
 
 
@@ -178,18 +178,18 @@ func _after_farewell() -> bool:
 
 func _awaiting_claim() -> bool:
 	return (game.run.stage == 20 and game.run.hp == 0 and game.run.pending_prestige_medals() == 3
-		and game.run.prestige_medals == 0 and game.run.prestige_perk.is_empty())
+		and game.run.prestige_medals == 0 and game.run.prestige_perks.is_empty())
 
 
 func _retained_purchase() -> bool:
-	return (game.run.prestige_medals == 1 and game.run.prestige_perk == "damage"
+	return (game.run.prestige_medals == 1 and game.run.prestige_perks == ["damage"]
 		and game.run.pending_prestige_medals() == 0)
 
 
 func _preview_damage() -> bool:
 	if not await _press_button("Hablar con Brizno"):
 		return false
-	return await _press_button("Daño del arco +50 %") and game.hud.submenu == "confirm_prestige"
+	return await _press_button("Daño del arco +50 %") and await _press_button("Revisar reinicio") and game.hud.submenu == "confirm_prestige"
 
 
 func _visit_brizno() -> bool:

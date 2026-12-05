@@ -12,7 +12,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var run := Run.new()
-	_expect(run.first_prestige_successor("damage") == null, "The first tree cannot pay prestige")
+	_expect(run.prestige_successor(["damage"]) == null, "The first tree cannot pay prestige")
 	run.stage = Run.HEALTH.size()
 	run.hp = 10
 	run.sap = 130
@@ -24,10 +24,10 @@ func _initialize() -> void:
 	_expect(run.pending_prestige_medals() == 0, "Entering the last tree does not pay")
 	run.damage_part(40, "body", false, "sentinel")
 	_expect(run.snapshot().pending_prestige_medals == 3, "Breaking the last tree earns three pending medals")
-	_expect(run.first_prestige_successor("absent") == null, "An unknown choice cannot settle the award")
+	_expect(run.prestige_successor(["absent"]) == null, "An unknown choice cannot settle the award")
 
 	var old_save := run.save_state()
-	old_save.erase("prestige_perk")
+	old_save.erase("prestige_perks")
 	old_save.erase("prestige_medals")
 	old_save.erase("prior_hint_seconds")
 	var resumed := Run.new()
@@ -35,7 +35,7 @@ func _initialize() -> void:
 			"A completed campaign from before prestige can retire")
 	_expect(Save.store_campaign({"run": resumed.save_state()}), "The complete previous lap is on disk")
 	for perk: String in Run.PRESTIGE_PERKS:
-		var successor: Run = resumed.first_prestige_successor(perk)
+		var successor: Run = resumed.prestige_successor([perk])
 		if not _expect(successor != null, "A completed lap can purchase " + perk):
 			continue
 		var unchanged: Dictionary = Save.load_campaign().run
@@ -44,14 +44,14 @@ func _initialize() -> void:
 		_expect(successor.stage == 1 and successor.hp == 160 and successor.arrows == 24 and successor.sap == 0
 				and successor.ranks.is_empty() and not successor.workshop and successor.observations.is_empty(),
 				"The new lap starts clean")
-		_expect(successor.prestige_medals == 1 and successor.prestige_perk == perk
-				and successor.first_prestige_successor(perk) == null, "One purchase leaves one medal")
+		_expect(successor.prestige_medals == 1 and successor.prestige_perks == [perk]
+				and successor.prestige_successor([perk]) == null, "One purchase leaves one medal")
 		_expect(successor.hint_elapsed() == 600.0 and successor.elapsed == 0.0
 				and successor.pickup_notices == 4 and successor.fired_after_collect, "Learned hints survive the reset")
 		_expect(Save.store_campaign({"run": successor.save_state()}), "The new campaign checkpoint commits")
 		var played := Run.new()
 		_expect(played.restore_state(Save.load_campaign().run), "The committed lap reopens")
-		_expect(played.prestige_medals == 1 and played.prestige_perk == perk and played.hint_elapsed() == 600.0,
+		_expect(played.prestige_medals == 1 and played.prestige_perks == [perk] and played.hint_elapsed() == 600.0,
 				"Reload restores the same balance, choice and learning clock")
 		_expect(played.damage() == (15 if perk == "damage" else 10), "Only the damage choice increases arrow damage")
 		_expect(is_equal_approx(1.0 / played.shot_interval(), 1.5 if perk == "rate" else 1.0),
@@ -62,11 +62,23 @@ func _initialize() -> void:
 		played.manual_impact("body", played.damage(), played.damage(true), 0)
 		_expect(played.sap == (2 if perk == "sap" else 1), "The sap choice changes the first hit's earnings")
 		var replay: Run = played.replay_successor()
-		_expect(replay.stage == 1 and replay.hp == 160 and replay.prestige_perk == perk and replay.prestige_medals == 1,
+		_expect(replay.stage == 1 and replay.hp == 160 and replay.prestige_perks == [perk] and replay.prestige_medals == 1,
 				"Starting over after prestige keeps the permanent and the medal")
 		played.stage = 20
 		played.hp = 0
-		_expect(played.pending_prestige_medals() == 0, "Reaching the ending again cannot recredit the first award")
+		_expect(played.pending_prestige_medals() == 1, "Later clears earn only the repeat medal")
+		var legacy := played.save_state()
+		legacy.erase("prestige_perks")
+		legacy.prestige_perk = perk
+		_expect(played.restore_state(legacy) and played.prestige_perks == [perk], "Migrate a 0.14 permanent")
+		_expect(played.prestige_successor(["damage", "damage"]) == null and played.prestige_successor(Run.PRESTIGE_PERKS) == null,
+				"Reject duplicates and overspending even after reallocation")
+		var combined: Run = played.prestige_successor(["damage", "rate"])
+		_expect(combined.prestige_medals == 0 and combined.damage() == 15 and is_equal_approx(1.0 / combined.shot_interval(), 1.5),
+				"Reassign earlier medals for free and combine both effects")
+		var saved_pair := Run.new()
+		_expect(saved_pair.restore_state(combined.save_state()) and saved_pair.prestige_perks == ["damage", "rate"]
+				and saved_pair.pending_prestige_medals() == 0, "Combined effects persist without another award")
 		_expect(Save.store_campaign({"run": resumed.save_state()}), "Restore the eligible lap for the next choice")
 	var invalid := resumed.save_state()
 	invalid.prestige_medals = 3

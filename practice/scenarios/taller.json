@@ -1,46 +1,46 @@
 {
-	"label": "Taller · árbol 6",
+	"label": "Taller · árbol 8",
 	"pose": {
 		"pitch": 0.0,
-		"x": 0.0,
+		"x": 4.5,
 		"y": 0.0,
-		"yaw": 0.0,
-		"z": 5.0
+		"yaw": 0.7853981633974483,
+		"z": -0.5
 	},
 	"run": {
 		"arrows": 56,
-		"at_workshop": false,
-		"batches_launched": 239,
+		"at_workshop": true,
+		"batches_launched": 728,
 		"bonus_fraction": 0.0,
 		"bow": "branch",
 		"chosen_gift": "",
-		"collected": 578,
+		"collected": 1065,
 		"combo": 1.0,
 		"combo_grace": 0.0,
 		"core_hit": false,
 		"core_phase": 0,
 		"damage_by_source": {
-			"bow": 27547,
+			"bow": 89925,
 			"branch": 0,
 			"other": 0,
 			"sentinel": 0,
 			"spark": 0
 		},
 		"damage_history_complete": true,
-		"draw_counter": 28,
-		"elapsed": 574.4673004845869,
+		"draw_counter": 63,
+		"elapsed": 903.0250105873256,
 		"event_clock": 8.0,
 		"event_remaining": 0.0,
 		"event_serial": 0,
-		"experience_us": 590467300,
+		"experience_us": 914625011,
 		"fired_after_collect": true,
 		"first_gift": "D01",
 		"gift_offer": [],
-		"hits": 554,
-		"hp": 20446,
-		"knot_stock": 32,
+		"hits": 1041,
+		"hp": 74796,
+		"knot_stock": 48,
 		"last_seed_bonus": -10.0,
-		"last_volley": 569.3541329848471,
+		"last_volley": 902.2671468378377,
 		"last_volley_size": 1,
 		"later_gifts": [],
 		"left_hp": 0,
@@ -52,19 +52,16 @@
 			"broke_3": 140.21053252897516,
 			"broke_4": 262.33507209385505,
 			"broke_5": 569.461996734335,
-			"buy_capacity": 66.59614530621796,
+			"broke_6": 712.5895618923081,
+			"broke_7": 902.3750105873256,
+			"buy_capacity": 143.70931280595786,
 			"buy_damage": 1.5065233963339224,
-			"buy_pickup": 66.59614530621796,
+			"buy_pickup": 264.8476095115778,
 			"buy_wheel": 66.59614530621796,
-			"buy_wheel_step_01": 143.70931280595786,
-			"buy_wheel_step_02": 143.70931280595786,
-			"buy_wheel_step_03": 143.70931280595786,
-			"buy_wheel_step_04": 264.8476095115778,
-			"buy_wheel_step_05": 264.8476095115778,
-			"buy_wheel_step_06": 572.9607770113176,
-			"buy_wheel_step_07": 572.9607770113176,
-			"buy_wheel_step_08": 572.9607770113176,
-			"buy_wheel_step_09": 572.9607770113176,
+			"buy_wheel_step_01": 264.8476095115778,
+			"buy_wheel_step_02": 572.9607770113176,
+			"buy_wheel_step_03": 715.1020993100309,
+			"buy_wheel_step_04": 715.1020993100309,
 			"buy_workshop": 18.339061791360837,
 			"chosen_gift": 570.111996734335,
 			"fired_after_collection": 29.845585264630103,
@@ -82,48 +79,25 @@
 				24
 			],
 			"damage": [
-				0,
-				9,
-				9,
-				14,
-				21,
-				31,
-				46,
-				69,
-				103
+				0
 			],
 			"pickup": [
-				11
+				67
 			],
 			"wheel": [
 				21
 			],
 			"wheel_step_01": [
-				45
+				67
 			],
 			"wheel_step_02": [
-				78
+				134
 			],
 			"wheel_step_03": [
-				121
+				267
 			],
 			"wheel_step_04": [
-				173
-			],
-			"wheel_step_05": [
-				235
-			],
-			"wheel_step_06": [
-				306
-			],
-			"wheel_step_07": [
-				387
-			],
-			"wheel_step_08": [
-				477
-			],
-			"wheel_step_09": [
-				577
+				534
 			],
 			"workshop": [
 				17
@@ -131,96 +105,96 @@
 		},
 		"pickup_notices": 5,
 		"prestige_medals": 0,
-		"prestige_perk": "",
+		"prestige_perks": [],
 		"prior_hint_seconds": 0.0,
 		"purchased_rain_rule": true,
 		"ranks": {
 			"capacity": 2,
-			"damage": 9,
+			"damage": 1,
 			"pickup": 1,
 			"wheel": 1,
 			"wheel_step_01": 1,
 			"wheel_step_02": 1,
 			"wheel_step_03": 1,
 			"wheel_step_04": 1,
-			"wheel_step_05": 1,
-			"wheel_step_06": 1,
-			"wheel_step_07": 1,
-			"wheel_step_08": 1,
-			"wheel_step_09": 1,
 			"workshop": 1
 		},
 		"right_hp": 0,
 		"run_seed": 1129,
-		"sap": 662,
-		"sap_remainder": 3,
+		"sap": 1323,
+		"sap_budget_rule": true,
 		"seed_drops": {},
 		"seed_hits": 0,
 		"seeds": [],
 		"seen_target": true,
 		"sentinel_ammo": 0,
 		"sentinel_wait": 2.0,
-		"session_elapsed_us": 590467300,
+		"session_elapsed_us": 914625011,
 		"session_observations": {
-			"boss_split": 425.873369,
+			"boss_split": 424.273369,
 			"broke_1": 17.382538,
 			"broke_2": 66.364821,
-			"broke_3": 145.010533,
-			"broke_4": 269.135072,
-			"broke_5": 577.861997,
-			"buy_capacity": 70.196145,
+			"broke_3": 143.810533,
+			"broke_4": 267.535072,
+			"broke_5": 576.261997,
+			"broke_6": 722.589562,
+			"broke_7": 913.975011,
+			"buy_capacity": 148.109313,
 			"buy_damage": 2.306523,
-			"buy_pickup": 70.996145,
+			"buy_pickup": 270.84761,
 			"buy_wheel": 69.796145,
-			"buy_wheel_step_01": 149.309313,
-			"buy_wheel_step_02": 149.709313,
-			"buy_wheel_step_03": 150.109313,
-			"buy_wheel_step_04": 272.44761,
-			"buy_wheel_step_05": 272.84761,
-			"buy_wheel_step_06": 584.160777,
-			"buy_wheel_step_07": 584.560777,
-			"buy_wheel_step_08": 584.960777,
-			"buy_wheel_step_09": 585.360777,
+			"buy_wheel_step_01": 271.24761,
+			"buy_wheel_step_02": 582.560777,
+			"buy_wheel_step_03": 725.902099,
+			"buy_wheel_step_04": 726.302099,
 			"buy_workshop": 20.339062,
-			"chosen_gift": 580.511997,
+			"chosen_gift": 578.911997,
 			"fired_after_collection": 32.245585,
 			"first_hit": 4.382538,
-			"first_lobe_broken": 501.861997,
+			"first_lobe_broken": 500.261997,
 			"first_paid_purchase": 20.339062,
 			"first_production_pickup": 31.745585,
 			"first_purchase": 2.306523,
 			"first_target_hit": 22.415077,
 			"returned_empty_to_workshop": 37.995585
 		},
-		"shots": 554,
+		"shots": 1041,
 		"spark_hits": 0,
 		"split": false,
-		"stage": 6,
+		"stage": 8,
 		"steady_count": 4,
 		"supply_hints": {
 			"last_reminder": -90.0,
 			"reminder": "",
 			"since": {
-				"0": 263.985072093855,
-				"2": 569.461996734335
+				"0": 714.2395618923081,
+				"2": 902.3750105873256
 			}
 		},
-		"target_active": true,
-		"target_clock": 2.644696249748108,
-		"target_max_hp": 20446,
-		"target_serial": 13,
-		"target_side": 2,
+		"target_active": false,
+		"target_clock": 17.565250396728516,
+		"target_max_hp": 74796,
+		"target_serial": 29,
+		"target_side": 1,
 		"tenth_entry": {},
-		"workshop_buffer": 3,
-		"workshop_flights": [],
-		"workshop_fraction": 0.9377283113682533,
-		"workshop_piles": [
-			269,
-			96,
-			86,
-			345
+		"workshop_buffer": 0,
+		"workshop_flights": [
+			{
+				"count": 3,
+				"duration": 0.8,
+				"remaining": 0.41703691288494393,
+				"serial": 728,
+				"slot": 0
+			}
 		],
-		"workshop_stock": 796
+		"workshop_fraction": 0.9957040264991459,
+		"workshop_piles": [
+			445,
+			78,
+			47,
+			546
+		],
+		"workshop_stock": 1116
 	},
 	"shot_wait": 0.0,
 	"version": 1

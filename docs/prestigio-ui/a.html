@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta celeste · Prestigio con Brizno</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#fff8e4;--dim:#bed6e4;--gold:#ffda89;--mint:#97f6d6;--night:#101c39;--line:#95bbcf55;--node:clamp(54px,min(8vw,13vh),116px)}
+body{margin:0;background:#09142a;color:var(--ink);font:clamp(14px,1.28vw,20px)/1.4 "Segoe UI",sans-serif}
+h1,h2,p{margin:0}
+h1,h2,.name{font:normal clamp(29px,min(4vw,6.4vh),62px)/1.1 Georgia,serif}
+h2{font-size:1.9em}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:.52em .85em;border-radius:5px}
+button:hover:not(:disabled){color:white;background:#9fc6ec16}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+button:disabled{opacity:.5;cursor:default}
+.primary{font-weight:650;color:#172036;background:var(--gold);padding:.75em 1.6em}
+.primary:hover:not(:disabled){color:#101b35;background:#ffeba8}
+.quiet{border:1px solid var(--line);color:var(--dim)}
+.over{font-size:.76em;font-weight:650;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+main{height:100vh;height:100dvh;min-height:370px;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#387c81 0%,#243b61 36%,#131f44 64%,#0b152b 94%)}
+.world{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:clamp(12px,3vh,32px) 5vw}
+header{background:linear-gradient(#08142ccd,transparent)}
+h1{margin:.12em 0}
+header p{color:var(--dim);font-size:.95em}
+.bank{text-align:right;line-height:1.7}
+.bank strong{font:normal 1.6em Georgia;color:var(--gold)}
+.bank svg,.price svg{width:1.05em;height:1.05em;vertical-align:-.15em;color:var(--gold)}
+.bank p{font-size:.9em}
+.map{position:relative;width:min(100%,1460px);margin:auto;height:100%;min-height:0}
+.wires{position:absolute;width:100%;height:100%;pointer-events:none}
+.wire{fill:none;stroke:#95c4da99;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.wire.on{stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 6px #ffd580)}
+.node,.root{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;width:var(--node);height:var(--node);text-align:center;padding:0;border-radius:50%}
+.orb{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 25%,#305877,#122244 78%);color:#d6effa;border:1.5px solid #a6dbee;box-shadow:0 0 0 5px #0e2443,0 0 0 6px #abddef80,0 0 25px #6fccff44,inset 0 0 12px #7fdfff35;border-radius:50%;position:relative}
+.orb:before,.orb:after{content:"";position:absolute;width:.43em;height:.43em;transform:rotate(45deg);background:currentColor;top:calc(50% - .215em);left:calc(-6px - .215em)}
+.orb:after{left:auto;right:calc(-6px - .215em)}
+.orb svg{width:62%;height:62%}
+.node:hover .orb,.node:focus-visible .orb{border-color:white;box-shadow:0 0 0 5px #132848,0 0 0 7px white,0 0 36px #79f9ff88}
+.node[aria-pressed=true] .orb{background:radial-gradient(#665637,#251f32);color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px #30283a,0 0 0 7px var(--gold),0 0 32px #ffcb5566}
+.caption{position:absolute;top:calc(100% + 15px);left:50%;transform:translateX(-50%);width:max-content;max-width:32vw;text-shadow:0 1px 4px #061224,0 1px 10px #061224}
+.name{font-size:clamp(17px,min(2.2vw,3.8vh),34px);display:block}
+.price{display:block;color:var(--dim);font-size:.88em;margin-top:.25em}
+[aria-pressed=true] .price{color:var(--gold);font-weight:bold}
+.root{--x:50%;--y:32%;width:calc(var(--node)*1.42);height:calc(var(--node)*1.42);background:radial-gradient(#47637d,#19284a 70%);border:1px solid #f4d58e;box-shadow:0 0 0 7px #101d37,0 0 0 8px #f4d58e88,0 0 60px #b5e8ea55}
+.root svg{width:94%;height:94%}
+.root .caption{top:auto;bottom:calc(100% + 12px);color:var(--gold)}
+footer{background:#081426ef;border-top:1px solid var(--line);padding-block:clamp(10px,2.2vh,24px)}
+footer p{color:var(--dim);font-size:.93em;flex:1;text-align:center}
+dialog{width:min(92vw,510px);background:#111f39;color:var(--ink);border:1px solid #adcbda80;border-radius:8px;padding:clamp(18px,4vw,36px);box-shadow:0 12px 60px #0008}
+dialog::backdrop{background:#020917c7}
+dialog h2,dialog p,dialog ul{margin-bottom:.68em}
+dialog ul{color:var(--gold);padding-left:1.3em}
+dialog p{color:var(--dim)}
+dialog .actions{display:flex;flex-wrap:wrap;gap:1em;margin-top:1.5em;justify-content:flex-end}
+@media(max-height:540px){:root{--node:clamp(40px,11vh,60px)}header,footer{padding-block:7px}.caption{top:calc(100% + 8px)}.root .caption{bottom:calc(100% + 8px)}.price{margin-top:0}h1{font-size:25px}header p{font-size:12px}}
+@media(max-width:680px) and (orientation:portrait){:root{--node:min(18vw,9vh)}header{display:block;text-align:center;padding-block:15px}.bank{text-align:center;margin-top:.7em}.bank strong{font-size:1.25em}.caption{max-width:37vw}.price{font-size:.84em}footer{display:grid;gap:.5em;grid-template-columns:1fr 1fr}footer p{grid-area:1/1/2/3}.primary{padding:.6em}.root .caption{bottom:calc(100% + 14px)}.name{font-size:17px}}
+</style>
+<main>
+ <svg class="world" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <symbol id="medal" viewBox="0 0 24 24"><path fill="currentColor" d="M3 2h7l2 4 2-4h7l-5 8a7 7 0 1 1-8 0z"/><path fill="#715126" d="m12 11 1.3 3.1 3.2 1.2-3.2 1.2-1.3 3.2-1.3-3.2-3.2-1.2 3.2-1.2Z"/></symbol>
+   <path id="star" d="M0-8 1.6-1.6 7 0 1.6 1.6 0 8-1.6 1.6-7 0-1.6-1.6Z"/>
+   <path id="fir" d="M0 0-7 27-4 26-12 46-7 44-18 67-11 64-24 91-4 85-4 110H4V85L24 91 11 64 18 67 7 44 12 46 4 26 7 27Z"/>
+  </defs>
+  <g id="stars" fill="#e1f6ff"></g>
+  <g fill="none" stroke="#88bfdd" opacity=".16" transform="translate(640 300)">
+   <ellipse rx="446" ry="239"/><ellipse rx="455" ry="246" stroke-dasharray="1 7" stroke-width="4"/>
+   <ellipse rx="315" ry="165" transform="rotate(-18)" stroke-dasharray="4 9"/>
+   <path d="M-570 0H570M0-175V285" stroke-dasharray="1 7"/>
+  </g>
+  <path fill="#223955" d="M0 400 137 496 215 463 371 584 463 536 623 612 789 530 858 554 1012 433 1090 469 1280 347V720H0Z"/>
+  <path fill="#182d47" d="M0 457 242 543 342 526 600 658 894 588 1027 539 1170 474 1280 451V720H0Z"/>
+  <g id="forest"></g>
+ </svg>
+ <header>
+  <div><div class="over">Prestigio · Árbol 20</div><h1>Carta celeste</h1><p>Elegí qué mejoras te acompañan en la próxima vuelta.</p></div>
+  <div class="bank" aria-live="polite"><strong><svg aria-hidden="true"><use href="#medal"/></svg> <span id="balance"></span></strong><p id="ledger"></p></div>
+ </header>
+ <section class="map" aria-label="Árbol de mejoras permanentes">
+  <svg class="wires" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+   <g fill="#b0d7e4"><circle cx="364" cy="85" r="3"/><circle cx="636" cy="85" r="3"/><circle cx="500" cy="215" r="3"/></g>
+   <path class="wire" d="M500 128 364 85 230 128"/><path class="wire" d="M500 128 636 85 770 128"/><path class="wire" d="M500 128V284"/>
+  </svg>
+  <div class="root">
+   <svg viewBox="0 0 120 120" aria-hidden="true" shape-rendering="crispEdges">
+    <defs><g id="wing"><path fill="#529386" d="M42 67 7 44V58H12V65H17V71H13V76H21V82H38Z"/><path fill="#9cc47e" d="M10 50 40 71 35 72 10 54Z"/><path fill="#386457" d="M12 58 38 74 17 66V71L33 80H21V84H42V73Z"/></g></defs>
+    <use href="#wing"/><use href="#wing" transform="translate(120 0) scale(-1 1)"/>
+    <path fill="#d7bc94" d="M43 91H55V103H43ZM65 91H77V103H65Z"/>
+    <path fill="#eee4cd" d="M39 63H81V92H75V96H45V92H39Z"/>
+    <path fill="#c2af95" d="M39 81H43V89H73V74H81V92H75V96H45V92H39Z"/>
+    <path fill="#8b4933" d="M43 64H50L76 82 72 87Z"/><path fill="#fff0bf" d="M67 76H83V83H67Z"/>
+    <path fill="#a96642" d="M65 79H85V95H65Z"/><path fill="#784430" d="M65 87H85V90H65Z"/><path fill="#f1c455" d="M73 85H78V90H73Z"/>
+    <path fill="#477868" d="M37 60H83V69H48V77H40V69H37Z"/>
+    <path fill="#b7946e" d="M59 36V19H48V16H62V36Z"/>
+    <path fill="#83aa73" d="M43 13 51 6H56V10L47 15Z"/><path fill="#eca34a" d="M38 13H51V25H38Z"/><path fill="#ffe28d" d="M40 14H46V19H40Z"/>
+    <path fill="#f2e6c9" d="M35 36H39V20H46V26H51V33H69V26H74V20H81V36H85V57H79V63H41V57H35Z"/>
+    <path fill="#d5c09f" d="M81 36H85V57H79V63H41V60H76V55H81Z"/>
+    <path fill="#df8d7b" d="M42 27H46V35H42ZM74 27H78V35H74ZM39 52H47V55H39ZM73 52H81V55H73Z"/>
+    <path fill="#353942" d="M44 43H50V51H44ZM70 43H76V51H70Z"/><path fill="white" d="M45 44H47V46H45ZM71 44H73V46H71Z"/>
+    <path fill="#fff5dd" d="M50 50H70V59H50Z"/><path fill="#705647" d="M57 48H63V52H57Z"/>
+   </svg>
+   <span class="caption over">Brizno</span>
+  </div>
+  <button class="node" style="--x:23%;--y:32%" aria-pressed="false">
+   <span class="orb"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 52 51 13M12 43V52H21M18 37V46H27M54 10 49 26 38 15Z"/><path d="M7 21 17 25M24 6 26 17M39 46 45 55M47 37 58 39"/></svg></span>
+   <span class="caption"><span class="name">Daño del arco +50 %</span><span class="price"></span></span>
+  </button>
+  <button class="node" style="--x:77%;--y:32%" aria-pressed="false">
+   <span class="orb"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 19H38M5 32H51M5 45H38M30 12 39 19 30 26M30 38 39 45 30 52M44 23 56 32 44 41M9 14 15 19 9 24M9 40 15 45 9 50"/></svg></span>
+   <span class="caption"><span class="name">Cadencia del arco +50 %</span><span class="price"></span></span>
+  </button>
+  <button class="node" style="--x:50%;--y:71%" aria-pressed="false">
+   <span class="orb"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M32 5C28 17 14 30 14 40a18 18 0 0 0 36 0C50 30 36 17 32 5ZM22 39Q21 48 31 50"/><use href="#star" transform="translate(37 34)" fill="currentColor" stroke="none"/></svg></span>
+   <span class="caption"><span class="name">Savia por daño y rotura ×2</span><span class="price"></span></span>
+  </button>
+ </section>
+ <footer><button class="quiet" id="lap"></button><p id="hint" role="status"></p><button class="primary" id="review" disabled>Revisar reinicio →</button></footer>
+</main>
+<dialog id="sheet" aria-labelledby="heading">
+ <p class="over">Prestigio con Brizno</p><h2 id="heading"></h2>
+ <ul id="perks"></ul><p id="summary"></p><p id="reset"></p>
+ <div class="actions"><button id="back" class="quiet" autofocus>Volver</button><button id="accept" class="primary"></button></div>
+</dialog>
+<script>
+// Escenografía reproducible. Las siluetas en capas enmarcan el mapa.
+const $ = id => document.getElementById(id);
+let seed = 28;
+function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
+for(let i=0;i<450;i++){
+ const x=random()*1280,y=random()*615,r=.35+random()**3*1.35;
+ $('stars').insertAdjacentHTML('beforeend',i%25===0 ?
+   `<use href="#star" transform="translate(${x} ${y}) scale(${.4+r/3})" opacity=".8"/>` :
+   `<circle cx="${x}" cy="${y}" r="${r}" opacity="${.23+random()*.64}"/>`);
+}
+['#19314a','#11253a','#0b192c'].forEach((color,layer)=>{
+ for(let x=-20;x<1330;x+=10+layer*5){
+  const edge=Math.abs(x-640)/640,ground=660+layer*44-edge**2*148;
+  const scale=(.45+random()*.65)*(1+layer*.38)*(.58+edge**3);
+  $('forest').insertAdjacentHTML('beforeend',`<g fill="${color}"><path d="M${x-24} ${ground}h48V720h-48Z"/><use href="#fir" transform="translate(${x} ${ground-76*scale}) scale(${scale})"/></g>`);
+ }
+});
+
+// Solo se modifica la simulación de esta página.
+const nodes=[...document.querySelectorAll('.node')], wires=document.querySelectorAll('.wire');
+const labels=nodes.map(node=>node.querySelector('.name').textContent);
+let lap=1, owned=[], selected=new Set(), settled=false;
+const cost=2, award=()=>lap===1?3:1, bank=()=>lap===1?0:1;
+const remaining=()=>bank()+award()+cost*(owned.length-selected.size);
+function update(){
+ $('balance').textContent=remaining()+' '+(remaining()===1?'medalla libre':'medallas libres')+' al volver';
+ $('ledger').textContent=`${bank()} en mano · +${award()} por cobrar · ${cost*owned.length} ya invertidas`;
+ $('lap').textContent=lap===1?'Probar segunda vuelta':'Volver a la primera vuelta';
+ $('hint').textContent=lap===1?'Cada estrella cuesta 2 medallas. Podés cambiar tu elección.':'Podés combinar dos estrellas o quitar una para recuperar sus medallas.';
+ nodes.forEach((node,i)=>{
+  const active=selected.has(i);
+  node.setAttribute('aria-pressed',String(active));
+  wires[i].classList.toggle('on',active);
+  node.querySelector('.price').innerHTML=(active?'✓ Elegida · ':'')+'<svg aria-hidden="true"><use href="#medal"/></svg> 2 medallas'+(owned.includes(i)?' · Actual':'');
+ });
+ $('review').disabled=!selected.size;
+}
+function scenario(number,first=0){
+ lap=number;owned=lap===1?[]:[first];selected=new Set(owned);update();
+}
+nodes.forEach((node,i)=>node.onclick=()=>{
+ if(selected.has(i))selected.delete(i);
+ else if(remaining()>=cost)selected.add(i);
+ else if(lap===1)selected=new Set([i]);
+ else{$('hint').textContent='Quitá una estrella elegida para liberar 2 medallas.';return}
+ update();
+});
+$('lap').onclick=()=>scenario(lap===1?2:1);
+$('review').onclick=()=>{
+ settled=false;
+ $('heading').textContent='¿Volvés al árbol 1?';
+ $('perks').replaceChildren(...[...selected].map(i=>{const li=document.createElement('li');li.textContent=labels[i];return li}));
+ $('summary').textContent=`Cobrás ${award()}. Quedan ${cost*selected.size} medallas invertidas y ${remaining()} sin gastar. Conservás estas mejoras, tus récords, los ajustes y los relatos que ya escuchaste.`;
+ $('reset').textContent='Empezás con el arco de rama y 24 flechas. Se reinician la savia, las compras del Atlas, los demás arcos, las cartas y los depósitos.';
+ $('back').hidden=false;$('accept').textContent='Confirmar y volver';$('sheet').showModal();
+};
+$('back').onclick=()=>$('sheet').close();
+$('accept').onclick=()=>{
+ if(settled){$('sheet').close();scenario(lap===1?2:1,[...selected][0]);$('lap').focus();return}
+ settled=true;$('heading').textContent='De vuelta en el claro';
+ $('summary').textContent=`Árbol 1 · 24 flechas · 0 de savia · Medallas libres ${remaining()}`;
+ $('reset').textContent='Reinicio simulado. Tu partida sigue intacta.';
+ $('back').hidden=true;$('accept').textContent=lap===1?'Probar la segunda vuelta':'Repetir desde el inicio';
+};
+scenario(1);
+</script>
+</html>

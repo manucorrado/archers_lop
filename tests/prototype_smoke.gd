@@ -69,8 +69,8 @@ func _run() -> void:
 	if not await _until(func(): return game.run.hits == 6, 400, "Six held shots hit from spawn"):
 		return
 	_mouse_left(false)
-	if not _expect(game.run.shots == 6 and game.run.hp == 100 and game.run.sap == 7 and game.run.arrows == 18
-			and not game.hud.combo_panel.is_visible_in_tree(), "Six hits yield seven sap, with the combo still locked"):
+	if not _expect(game.run.shots == 6 and game.run.hp == 100 and game.run.sap == 6 and game.run.arrows == 18
+			and not game.hud.combo_panel.is_visible_in_tree(), "Six hits yield six sap, with the combo still locked"):
 		return
 	await _tap(KEY_E)
 	if not _expect(game.view == "play", "Interacting away from the dog keeps the player in the clearing"):
@@ -98,7 +98,7 @@ func _run() -> void:
 	if not _expect(not game.run.offers().workshop.requirement_met, "The workshop initially requires the damage root"):
 		return
 	await _click(game.hud.offer_controls["damage"])
-	if not _expect(game.run.damage() == 12 and game.run.sap == 7, "The first damage purchase is free"):
+	if not _expect(game.run.damage() == 12 and game.run.sap == 6, "The first damage purchase is free"):
 		return
 	await _tap(KEY_E)
 	if not await _walk_to(Vector2(0.0, 5.0)):
@@ -139,7 +139,8 @@ func _run() -> void:
 	var pile_before := game.run.knot_stock
 	await _tap(KEY_F)
 	await _frames(3)
-	if not _expect(game.run.hp < wood_before and game.run.knot_stock == pile_before + 4,
+	if not _expect(game.run.hp < wood_before and game.run.knot_stock == pile_before + 4
+			and game.archer._sound._voices.branch_hit.playing,
 			"A branch strike with an empty quiver releases four physical arrows"):
 		return
 	if not await _walk_to(Vector2(0.45, -2.35)):
@@ -176,7 +177,7 @@ func _run() -> void:
 		return
 	await _buy("weak")
 	await _buy("spark")
-	if not await _fight_until(func(): return game.run.stage >= 4 and game.run.sap >= 390):
+	if not await _fight_until(func(): return game.run.stage >= 4 and game.run.sap >= 120):
 		return
 	await _buy("rate")
 	await _buy("recurve")
@@ -266,11 +267,10 @@ func _run() -> void:
 		return
 	if not await _check_supply_jump():
 		return
-	for upgrade in ["damage_step_13", "damage_step_14", "damage_step_15", "damage_step_16", "pet"]:
-		await _buy(upgrade)
-	await _tap(KEY_R)
-	if not _expect(game.run.rank_of("pet") > 0 and game.view == "play", "Petting is available alongside the dog interaction"):
-		return
+	if game.run.rank_of("rain") == 0:
+		if not await _fight_until(func(): return game.run.offers().rain.available, "core_0"):
+			return
+		await _buy("rain")
 	if game.run.arrows < 3:
 		await _refill()
 	elif not await _walk_to(Vector2(0.0, 5.0)):
@@ -317,6 +317,12 @@ func _run() -> void:
 	await _click(game.hud.confirm_gift)
 	await _click(_button_named("Continuar al blanco 16"))
 	for stage in range(16, 21):
+		if stage == 18:
+			for upgrade in ["damage_step_13", "damage_step_14", "damage_step_15", "damage_step_16", "pet"]:
+				await _buy(upgrade)
+			await _tap(KEY_R)
+			if not _expect(game.run.rank_of("pet") > 0 and game.view == "play", "Late savings unlock petting alongside the dog interaction"):
+				return
 		_skip_bulk_wood(stage)
 		if not await _fight_until(func(): return game.run.stage > stage or game.view == "end"):
 			return
@@ -456,25 +462,26 @@ func _check_first_prestige(completed: Dictionary) -> bool:
 	await _reopen()
 	await _click(_button_named("Hablar con Brizno"))
 	await _click(_button_named("Daño del arco +50 %"))
+	await _click(_button_named("Revisar reinicio"))
 	await _tap(KEY_ESCAPE)
 	if not _expect(game.hud.submenu == "prestige" and Save.load_campaign() == completed,
 			"Backing out of the preview leaves the entire finished run intact"):
 		return false
-	await _click(_button_named("Daño del arco +50 %"))
+	await _click(_button_named("Revisar reinicio"))
 	# Block the temporary checkpoint in this isolated profile, then retry the same purchase.
 	for slot: String in Save.SLOTS:
 		if not _expect(DirAccess.make_dir_absolute(slot + ".tmp") == OK, "Isolated checkpoint fault is armed"):
 			return false
-	await _click(_button_named("Comprar y volver al árbol 1"))
+	await _click(_button_named("Confirmar y volver al árbol 1"))
 	var kept_result := game.view == "end" and game.hud.submenu == "confirm_prestige" and Save.load_campaign() == completed
 	for slot: String in Save.SLOTS:
 		DirAccess.remove_absolute(slot + ".tmp")
 	if not _expect(kept_result, "A failed prestige checkpoint preserves the old run and can be retried"):
 		return false
-	await _click(_button_named("Comprar y volver al árbol 1"))
+	await _click(_button_named("Confirmar y volver al árbol 1"))
 	game = current_scene
 	if not _expect(game.view == "play" and game.run.stage == 1 and game.run.sap == 0
-			and game.run.prestige_medals == 1 and game.run.prestige_perk == "damage"
+			and game.run.prestige_medals == 1 and game.run.prestige_perks == ["damage"]
 			and game.run.arrows == 24 and game.in_flight.is_empty() and game.dialogue.heard.get("arrival") == 1,
 			"The confirmed purchase starts one clean lap with one medal, the perk and Brizno's memories"):
 		return false

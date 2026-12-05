@@ -39,7 +39,7 @@ func _test_build_and_combo() -> void:
 	for i in 6:
 		run.note_shot()
 		run.manual_impact("body", run.damage(), run.damage(true), 0)
-	_expect(run.sap == 7 and run.sap_remainder == 4 and run.hp == 100, "Six 10-damage arrows pay seven sap and retain four damage")
+	_expect(run.sap == 6 and run.hp == 100, "Six 10-damage arrows earn six of the first combat budget")
 	_expect(is_equal_approx(run.combo, 1.0) and run.combo_grace == 0, "Body hits cannot build a locked combo")
 	_expect(run.buy("damage") and run.damage() == 12, "The first purchase changes the next shot")
 	run.damage_part(100, "body")
@@ -67,7 +67,7 @@ func _test_build_and_combo() -> void:
 	_expect(run.buy("rate"), "Rate opens the next bow")
 	var balance := run.sap
 	var arrows := run.arrows
-	_expect(run.buy("recurve") and run.sap == balance - 370, "Recurve costs 370")
+	_expect(run.buy("recurve") and run.sap == balance - 100, "Recurve costs 100")
 	_expect(run.bow == "recurve" and is_equal_approx(1.0 / run.shot_interval(), 2.8), "First rate rank adds 12% of the recurve's base rate")
 	_expect(run.equip("branch") and run.arrows == arrows and is_equal_approx(1.0 / run.shot_interval(), 1.12),
 		"Changing bows preserves the quiver and changes cadence")
@@ -79,34 +79,49 @@ func _test_damage_to_sap() -> void:
 	var many := Run.new()
 	for amount in [1, 16, 8, 13, 9, 16]:
 		many.damage_part(amount, "body")
-	_expect(one.sap == 7 and one.sap_remainder == 7 and one.sap == many.sap
-		and one.sap_remainder == many.sap_remainder, "Splitting damage never changes its base payment")
+	_expect(one.sap == 7 and one.sap == many.sap, "Splitting damage never changes its base payment")
 	var resumed := Run.new()
-	_expect(resumed.restore_state(many.save_state()), "Unpaid damage survives a checkpoint")
-	resumed.strike_part(1, "body")
-	_expect(resumed.sap == 8 and resumed.sap_remainder == 0, "A branch strike completes the same damage-to-sap unit")
+	_expect(resumed.restore_state(many.save_state()), "Partial progress survives a checkpoint")
+	resumed.strike_part(89, "body")
+	_expect(resumed.sap == 17, "Workshop becomes affordable after 152 damage")
+	resumed.damage_part(7, "body")
+	_expect(resumed.sap == 17, "The final combat unit and break reward are still pending")
 	resumed.damage_part(9999, "body")
-	_expect(resumed.sap == 20 and resumed.sap_remainder == 0, "Breaking pays for the remaining 96 HP exactly once")
+	resumed.damage_part(9999, "body")
+	_expect(resumed.sap == 20, "Breaking pays the last combat unit and two more exactly once")
 	resumed.next_knot()
-	resumed.damage_part(63, "body")
-	_expect(resumed.sap == 27 and resumed.sap_remainder == 7, "The exchange rate does not change between targets")
+	resumed.damage_part(410, "body")
+	_expect(resumed.sap == 29, "The second tree has a separate budget of 20 combat and three break sap")
 	resumed.damage_part(resumed.hp, "body")
+	_expect(resumed.sap == 43, "Each tree pays its whole budget")
 	resumed.next_knot()
-	resumed.damage_part(3, "body")
-	_expect(resumed.sap == 123 and resumed.sap_remainder == 0, "A three-damage strike on the next tree completes the previous remainder")
 	var old := resumed.save_state()
-	old.erase("sap_remainder")
+	old.erase("sap_budget_rule")
+	old.sap_remainder = 7
 	old.combo = 3.0
 	old.combo_grace = 2.4
-	_expect(one.restore_state(old) and one.sap == resumed.sap and one.sap_remainder == 0
+	_expect(one.restore_state(old) and one.sap == resumed.sap
 		and one.combo == 1.0 and one.combo_grace == 0, "A legacy profile keeps its wallet and cannot retain a locked streak")
 	one.sap += 190
 	_expect(one.buy("damage") and one.buy("weak") and one.buy("combo") and one.buy("refund"), "A fresh combo purchase starts a streak")
 	one.manual_impact("body", 10, 15, 0)
 	_expect(one.combo > 1 and one.refund("combo") and one.combo == 1.0 and one.combo_grace == 0, "Refunding the combo clears it immediately")
 	var saved_sap := one.sap
-	one.manual_impact("body", 8, 12, 0)
+	one.manual_impact("body", 40, 60, 0)
 	_expect(one.sap == saved_sap + 1 and one.combo == 1.0, "Refunded combo no longer grows or pays bonus sap")
+	var last := Run.new()
+	last.stage = 20
+	last.hp = last.max_hp()
+	last.prestige_perks = ["sap"]
+	last.damage_part(last.hp - 1, "body")
+	_expect(last.sap == 2 * (17_694_720 - 1), "Even the last point of 64-bit health withholds its combat unit")
+	last.strike_part(100, "body")
+	_expect(last.sap == 2 * 19_660_800, "Permanent income doubles the combat and break portions")
+	var streak := Run.new()
+	streak.ranks.combo = 1
+	streak.combo = 6.0
+	streak.damage_part(160, "body", true, "bow")
+	_expect(streak.sap == 20 + 9, "The strongest streak adds half of the manual combat portion only")
 
 
 func _test_encounters() -> void:
@@ -124,7 +139,7 @@ func _test_encounters() -> void:
 		"A regular body hit does not emit weak-point feedback")
 	run.tick(8)
 	_expect(run.seeds.is_empty() and run.event_serial == 0, "Dianas alone never unlock the seed harvest")
-	run.sap = 150
+	run.sap = 250
 	_expect(run.buy("workshop") and run.buy("wheel") and run.buy(Run.Paths.SEED_NODE), "The workshop wheel unlocks the seed purchase")
 	_expect(is_equal_approx(run.production_rate(), 2.525), "Seed ownership retains the workshop gear's production")
 	run.tick(8)
@@ -192,7 +207,6 @@ func _test_boss_and_gifts() -> void:
 		run.damage_part(run.hp, "body")
 		run.next_knot()
 	var budget_before := run.sap
-	var unpaid_before := run.sap_remainder
 	var first_half := floori(run.max_hp() * 0.5)
 	_expect(run.damage_part(run.max_hp() * 2, "body") == first_half, "Overshoot stops at the split")
 	_expect(run.split and run.left_hp + run.right_hp == run.hp, "The remaining health belongs to two live roots")
@@ -206,7 +220,7 @@ func _test_boss_and_gifts() -> void:
 		"Resuming the split yields the same checkpoint after the first lobe")
 	_expect(run.damage_part(100000, "left") == 0 and run.hp > 0, "A destroyed lobe cannot damage the other")
 	run.damage_part(100000, "right")
-	_expect(run.hp == 0 and run.sap == budget_before + floori((unpaid_before + run.max_hp()) / 8.0), "Boss halves and overshoots only pay for effective damage")
+	_expect(run.hp == 0 and run.sap == budget_before + 378, "Boss halves and overshoots only pay for effective damage")
 	run.prepare_gifts()
 	var offer := run.gift_offer.duplicate()
 	_expect(offer.size() == 3 and offer[0] != offer[1] and offer[0] != offer[2] and offer[1] != offer[2],
@@ -340,59 +354,50 @@ func _test_workshop_scatter() -> void:
 
 
 func _test_wheel_deliveries() -> void:
-	for size: int in [3, 6]:
+	for upgraded: bool in [false, true]:
 		var run := Run.new()
 		run.run_seed = 0
 		run.sap = 38
 		_expect(run.buy("damage") and run.buy("workshop"), "Reach the workshop with the starting bow")
-		if size == 6:
-			_expect(run.buy("wheel"), "The first workshop upgrade remains affordable for 21 sap")
-		run.arrows = 0
-		run.tick(10.5)
-		_expect(run.workshop_piles == [size, size, size, size], "Four deliveries with the purchased bundle size")
-		_expect(run.collect(true, 1) == size and run.arrows == size and run.workshop_stock == 3 * size,
-			"Visiting one landing transfers its whole bundle and leaves the other three on the ground")
+		if upgraded:
+			_expect(run.buy("wheel"), "The wheel costs 21 sap")
+		var period := 1.2 if upgraded else 2.4
+		run.tick(period - 0.01)
+		_expect(run.workshop_flights.is_empty(), "No bundle leaves before three arrows are ready")
+		run.tick(0.02)
+		_expect(run.workshop_flights.size() == 1 and run.workshop_flights[0].count == 3, "Both rates launch exactly three")
+		run.tick(3 * period + 0.8)
+		_expect(run.workshop_piles == [3, 3, 3, 3], "Four consecutive bundles rotate through all four sectors")
 
-	var upgraded := Run.new()
-	upgraded.run_seed = 0
-	upgraded.sap = 44
-	upgraded.buy("damage")
-	upgraded.buy("workshop")
-	upgraded.buy("refund")
-	upgraded.tick(2.5)
-	upgraded.buy("wheel")
+	# A 0.14 save may contain a flying six-pack and enough stock for another launch.
+	var old := Run.new()
+	old.run_seed = 0
+	old.ranks = {"damage": 1, "workshop": 1, "wheel": 1, "refund": 1}
+	var state := old.save_state()
+	state.erase("sap_budget_rule")
+	state.workshop_buffer = 4
+	state.batches_launched = 1
+	state.workshop_flights = [{"slot": 0, "count": 6, "serial": 1, "duration": 0.8, "remaining": 0.5}]
 	var resumed := Run.new()
-	_expect(resumed.restore_state(upgraded.save_state()), "A former three-arrow delivery with a wheel can resume")
-	resumed.tick(2.5)
-	_expect(resumed.workshop_piles == [3, 0, 0, 0] and resumed.workshop_flights.size() == 1
-		and resumed.workshop_flights[0].count == 6, "An old small delivery lands intact as the next larger one flies")
-	_expect(upgraded.restore_state(resumed.save_state()), "Six-arrow delivery survives a reload")
-	upgraded.tick(1.5)
-	_expect(upgraded.workshop_piles == [3, 6, 0, 0] and upgraded.workshop_buffer == 4, "Count larger landed and buffered stock")
-	_expect(upgraded.refund("wheel") and upgraded.refund("workshop") and resumed.restore_state(upgraded.save_state()),
-		"Refunds preserve more than one small bundle in storage across a save")
-	resumed.tick(5.0)
-	_expect(resumed.workshop_buffer == 4 and resumed.workshop_stock == 9, "A sold workshop holds its stored arrows")
-	_expect(resumed.buy("workshop"), "Rebuild the basic workshop")
+	_expect(resumed.restore_state(state) and resumed.refund("wheel"), "Load the old buffer and return the wheel")
 	resumed.tick(0.4)
-	_expect(resumed.workshop_stock == 9 and resumed.workshop_flights.size() == 1
-		and resumed.workshop_flights[0].count == 3, "Existing stock launches with a full flight after rebuilding")
+	_expect(resumed.workshop_flights.size() == 2 and resumed.workshop_flights[1].count == 3, "Ready stock launches in threes")
 	resumed.tick(0.45)
-	_expect(resumed.workshop_piles == [3, 6, 3, 0] and resumed.workshop_buffer == 2
-		and is_equal_approx(resumed.workshop_fraction, 0.1875), "The smaller bundle lands once and all remaining production is accounted for")
+	_expect(resumed.workshop_piles == [6, 3, 0, 0] and resumed.workshop_buffer == 2
+		and is_equal_approx(resumed.workshop_fraction, 0.0625), "Legacy and new bundles land intact with no lost stock")
 
 
 func _test_tree_costs() -> void:
 	var run := Run.new()
-	run.sap = 3000
+	run.sap = 5000
 	var initial := run.offers()
 	for id in initial:
 		_expect(initial[id].available == (id == "damage"), "Only damage is initially available")
-	_expect(run.buy("damage") and run.sap == 3000, "The root is free even with a positive wallet")
+	_expect(run.buy("damage") and run.sap == 5000, "The root is free even with a positive wallet")
 	_expect(run.observations.has("first_purchase") and not run.observations.has("first_paid_purchase"),
 		"Claiming the free root is recorded separately from spending sap")
-	var first_costs := {"damage": 9, "rate": 14, "weak": 14, "recurve": 370, "longbow": 16700, "workshop": 17,
-		"capacity": 7, "wheel": 21, "pickup": 11, "pace": 21, "spark": 18}
+	var first_costs := {"damage": 9, "rate": 14, "weak": 14, "recurve": 100, "longbow": 3200, "workshop": 17,
+		"capacity": 7, "wheel": 21, "pickup": 67, "pace": 67, "spark": 18}
 	var offers := run.offers()
 	var open_children := []
 	for id in offers:
@@ -401,7 +406,7 @@ func _test_tree_costs() -> void:
 	_expect(open_children.size() == 4 and open_children.has("rate") and open_children.has("weak")
 		and open_children.has("workshop") and open_children.has("refund"), "The root opens exactly four branches")
 	for id in first_costs:
-		_expect(offers[id].cost == first_costs[id], "A previously available paid rank keeps its price: " + id)
+		_expect(offers[id].cost == first_costs[id], "Expected opening price: " + id)
 	for i in range(9):
 		_expect(run.buy("damage"), "Damage has ten purchasable ranks")
 	_expect(run.observations.has("first_paid_purchase"), "The first paid upgrade records a separate playtest time")
@@ -413,12 +418,16 @@ func _test_tree_costs() -> void:
 	for node: Dictionary in Run.TREE.values():
 		for price: int in node.costs:
 			full_price += price
-	var health_before_boss := 0
-	for index in 9:
-		health_before_boss += Run.HEALTH[index]
-	var earned := floori(health_before_boss / 8.0)
-	_expect(full_price == 61800 and earned < full_price and (health_before_boss + Run.HEALTH[9]) / Run.DAMAGE_PER_SAP >= full_price,
-		"The ten-target earnings still cover the entire Atlas with the repriced bows")
+	var earned := 0
+	for budget: int in Run.SAP_BUDGET:
+		earned += budget
+	_expect(earned == 57_890_883 and full_price == 110_677_227 and full_price > earned,
+		"Twenty trees leave part of the Atlas unbought")
+	_expect(Run.TREE.rate_step_01.costs == [67] and Run.TREE.rate_step_02.costs == [134],
+		"Normal connectors double their reference price at every depth")
+	_expect(Run.TREE.rate_flat.costs[0] == 409_600 and Run.TREE.rate_flat.costs[7] == 52_428_800,
+		"Extra releases scale to multi-million purchases")
+	_expect(Run.TREE.damage.costs[9] == 1600 and Run.TREE.rain.costs == [6400], "Combat milestones have explicit prices")
 
 
 func _test_refunds() -> void:
@@ -449,6 +458,7 @@ func _test_refunds() -> void:
 	legacy.ranks = {"damage": 2}
 	var data := legacy.save_state()
 	data.erase("paid_prices")
+	data.erase("sap_budget_rule")
 	data.erase("workshop_piles")
 	_expect(reload.restore_state(data), "A five-target save can migrate its original damage purchase price")
 	reload.sap = 6
@@ -461,17 +471,28 @@ func _test_refunds() -> void:
 	_expect(reload.sap == 13, "Rebuying the free rank never creates extra sap")
 	var migrated := legacy.save_state()
 	migrated.erase("paid_prices")
+	migrated.erase("sap_budget_rule")
 	migrated.observations = {"buy_damage": 3.0, "buy_workshop": 40.0}
 	_expect(reload.restore_state(migrated) and reload.paid_prices.damage[0] == 4,
 		"A legacy root can be recognized after the previous build already migrated the workshop")
 	migrated.observations.first_paid_purchase = 40.0
-	_expect(reload.restore_state(migrated) and reload.paid_prices.is_empty(),
+	_expect(reload.restore_state(migrated) and reload.paid_prices.damage == [0, 9],
 		"A free root followed by a recorded first purchase keeps its zero refund")
+	var previous := Run.new().save_state()
+	previous.erase("sap_budget_rule")
+	previous.ranks = {"damage": 1, "refund": 1, "rate_flat": 2, "rate_step_01": 1, "rain": 1}
+	previous.paid_prices = {"rain": [555]}
+	previous.sap = 409_600
+	_expect(reload.restore_state(previous) and reload.refund("rate_flat") and reload.refund("rate_step_01")
+		and reload.refund("rain") and reload.sap == 409_600 + 320 + 45 + 555,
+		"Missing receipts use the previous tariff and explicit receipts take priority")
+	_expect(reload.restore_state(reload.save_state()) and reload.offers().rate_flat.refund_cost == 260
+		and reload.offers().rate_flat.cost == 819_200, "Historical refunds and new purchase prices survive a second load")
 
 
 func _test_volley_and_cadence() -> void:
 	var run := Run.new()
-	run.sap = 45000
+	run.sap = 4_000_000
 	for i in 9:
 		run.buy("damage")
 	_expect(run.damage() == 28 and run.volley_size() == 1, "The first nine damage levels each add 20% of the bow's original power")
@@ -503,7 +524,7 @@ func _test_volley_and_cadence() -> void:
 
 func _test_precise_and_steady() -> void:
 	var run := Run.new()
-	run.sap = 400
+	run.sap = 1000
 	for id in ["damage", "weak", "spark", "damage_step_01", "crit", "combo", "steady"]:
 		_expect(run.buy(id), "Precision route purchases " + id)
 	run.run_seed = 22

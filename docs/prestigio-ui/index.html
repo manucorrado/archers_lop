@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dos árboles de prestigio · El arquero del claro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ec;color:#183635;font:17px/1.55 system-ui}
+main{max-width:1600px;margin:auto;padding:clamp(18px,4vw,64px)}h1,h2{font:normal clamp(32px,4vw,52px)/1.1 Georgia,serif;margin:10px 0}
+h2{font-size:29px}p{max-width:80ch}small{font-weight:650;letter-spacing:.12em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:3vw;margin-top:32px}
+a{color:inherit;text-underline-offset:5px}a:focus-visible{outline:4px solid #b94a17}
+.preview{display:block;overflow:hidden;aspect-ratio:16/9;border-radius:8px;background:#fff;margin-bottom:20px}
+iframe{width:1280px;height:720px;transform-origin:top left;border:none;pointer-events:none}
+</style>
+<main>
+<small>EL ARQUERO DEL CLARO</small>
+<h1>El árbol de prestigio de Brizno</h1>
+<p>Elegí una propuesta para probar cómo repartir medallas entre mejoras que conservás al reiniciar. En ambas acabás de romper el árbol 20. Probá elegir una rama, cambiarla y combinar dos en la segunda vuelta.</p>
+<section>
+<article><a class="preview" href="a.html" aria-label="Abrir Carta celeste"><iframe inert tabindex="-1" title="Vista de Carta celeste" src="a.html"></iframe></a>
+<h2><a href="a.html">A · Carta celeste</a></h2><p>Brizno une las estrellas de cada mejora. El cielo nocturno distingue las compras permanentes del cuaderno de Pipo.</p></article>
+<article><a class="preview" href="b.html" aria-label="Abrir Anillos de memoria"><iframe inert tabindex="-1" title="Vista de Anillos de memoria" src="b.html"></iframe></a>
+<h2><a href="b.html">B · Anillos de memoria</a></h2><p>Las ramas nacen de los anillos del tronco. El desglose de medallas queda a la vista mientras cambiás la selección.</p></article>
+</section>
+<p>Estas dos maquetas HTML son editables. Simulan la compra en el navegador y dejan intacta tu partida de Godot. El juego ya incluye el árbol con un acabado provisional.</p>
+</main>
+<script>
+const fit=new ResizeObserver(entries=>entries.forEach(({target,contentRect})=>{
+  target.querySelector('iframe').style.transform='scale('+(contentRect.width/1280)+')'
+}))
+document.querySelectorAll('.preview').forEach(el=>fit.observe(el))
+</script>
+</html>

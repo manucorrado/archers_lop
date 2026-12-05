@@ -23,7 +23,7 @@ func _test() -> void:
 	_tenth_entry()
 	await _gameplay()
 	if not failed:
-		print("PASS: precision returns, effective damage, focused session timing and target 10 entry report.")
+		print("PASS: precision damage, effective damage, focused session timing and target 10 entry report.")
 	quit(1 if failed else 0)
 
 
@@ -57,18 +57,19 @@ func _precision() -> void:
 	var hit := run.manual_impact("target", 10, 15, serial)
 	run.manual_impact("target", 10, 15, serial)
 	run.manual_impact("target", 10, 15, serial)
-	_check(hit.arrows_returned == 3 and run.arrows == 15 and not run.target_active, "A triple collects only once")
+	_check(hit.direct == 15 and hit.weak_spot and run.arrows == 12 and not run.target_active, "The timed mark rewards precision damage without adding ammunition")
 	var restored := Run.new()
 	_check(restored.restore_state(run.save_state()), "The collected target is saved")
 	restored.manual_impact("target", 10, 15, serial)
-	_check(restored.arrows == 15, "Reopening cannot collect the same target twice")
+	_check(restored.arrows == 12, "Reopening cannot collect the same target twice")
 	restored._offer_target()
 	restored.arrows = restored.capacity() - 1
 	hit = restored.manual_impact("target", 10, 15, restored.target_serial)
-	_check(hit.arrows_returned == 1 and restored.arrows == restored.capacity(), "Return is capped at actual quiver space")
+	_check(hit.direct == 15 and restored.arrows == restored.capacity() - 1, "Even a partially filled quiver receives damage only")
 	restored._offer_target()
+	restored.arrows = restored.capacity()
 	hit = restored.manual_impact("target", 10, 15, restored.target_serial)
-	_check(hit.arrows_returned == 0 and not restored.target_active, "A full quiver still consumes the opportunity")
+	_check(hit.weak_spot and restored.arrows == restored.capacity() and not restored.target_active, "A full quiver still consumes the opportunity")
 	restored.stage = 10
 	restored.hp = restored.max_hp()
 	restored.arrows = 0
@@ -87,7 +88,7 @@ func _sources() -> void:
 	run.damage_part(25, "body", false, "sentinel")
 	_check(run.hp == 0 and run.damage_by_source == {"bow": 111, "spark": 20, "branch": 4, "sentinel": 25, "other": 0},
 		"All and only the tree's 160 HP are attributed across damage sources")
-	_check(run.sap == 20 and run.sap_remainder == 0, "Attribution preserves damage earnings")
+	_check(run.sap == 20, "Attribution preserves damage earnings")
 	var resumed := Run.new()
 	_check(resumed.restore_state(run.save_state()) and resumed.damage_by_source == run.damage_by_source,
 		"Attribution survives a checkpoint")
@@ -227,15 +228,15 @@ func _gameplay() -> void:
 	flight = {"id": "target", "damage": 10, "weak_damage": 15, "serial": game.run.target_serial,
 		"end": game.clearing.target_center("target")}
 	game._land_shot(flight)
-	_check(game.run.damage_by_source.bow == 15 and game.run.arrows == 11 and not game.run.target_active,
-		"A real arrow impact credits bow damage and adds the returned arrows to the carried stack")
+	_check(game.run.damage_by_source.bow == 15 and game.run.arrows == 8 and not game.run.target_active,
+		"A real arrow impact credits bow damage without adding ammunition")
 	game._manual_save()
 	game._resume_campaign()
-	_check(game.view == "pause" and game.run.arrows == 11 and game.run.damage_by_source.sentinel == 8,
+	_check(game.view == "pause" and game.run.arrows == 8 and game.run.damage_by_source.sentinel == 8,
 		"Both counters survive reopening the actual game checkpoint")
 	game._resume_play()
 	game._land_shot(flight)
-	_check(game.run.arrows == 11, "An arrow in flight at save time cannot reclaim a restored target")
+	_check(game.run.arrows == 8, "An arrow in flight at save time cannot reclaim a restored target")
 	for voice: AudioStreamPlayer in game.find_children("*", "AudioStreamPlayer", true, false):
 		voice.stop()
 	game.queue_free()

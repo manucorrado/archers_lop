@@ -1,6 +1,6 @@
 # Lista de mejoras para revisar
 
-**Revisión del 28 de noviembre de 2026.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
+**Revisión del 5 de diciembre de 2026.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
 
 - [Arcos y disparo](#arcos-y-disparo) · [Puntería, partes y trayectorias](#puntería-partes-y-trayectorias) · [Fuego, congelación y otros estados](#fuego-congelación-y-otros-estados) · [Taller y carcaj](#taller-y-carcaj)
 - [Movimiento y golpe de rama](#movimiento-y-golpe-de-rama) · [Combo, savia y reembolso](#combo-savia-y-reembolso) · [Ballestas y carga](#ballestas-y-carga) · [Chispa y grandes ataques](#chispa-y-grandes-ataques)
@@ -20,7 +20,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | **Corteza viva** | Cada flecha manual hace un 20 % más de daño durante la vuelta. | Jugable. Carta D04 |
 | **Velocidad de ataque · Ritmo de suelta** | Aumenta un 12 % de la cadencia base del arco por nivel. | Jugable. Atlas y campaña A2 · Ficha 2 · Of. 07 |
 | **Suelta ágil** | Aumenta un 2 % de la cadencia base por vértice. Hoy hay 36. | Jugable. Reagrupar vértices. Atlas · T05 |
-| **Disparo adicional** | Suma una suelta por segundo con cualquier arco por cada nivel exterior. | Jugable. Reducir su poder por savia. Atlas · T06 |
+| **Disparo adicional** | Suma una suelta por segundo con cualquier arco por cada nivel exterior. | Jugable desde 409.600 de savia. Cada nivel duplica el precio. Atlas · T06 |
 | **Pulso de liebre** | Multiplica por 1,5 la velocidad de disparo de todos los arcos de la vuelta. | Jugable. Carta D01 |
 | **Arco de rama** | El arco inicial dispara una flecha por vez y ayuda a cuidar el carcaj. | Jugable. Ventaja tardía en revisión. Equipo inicial · T07 |
 | **Arco rápido · Arco recurvo** | Dispara 2,5 veces por segundo y mantiene la presión a cambio de consumir más flechas. | Jugable. Atlas y campaña A5 · Ficha 3 |
@@ -93,7 +93,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
 | **Taller de flechas · Primer taller** | Construye el taller que arroja munición a varios lugares del claro para que puedas ir a recogerla. | Jugable. Atlas y campaña L1 · Ficha 19 |
-| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y de tres a seis por atado. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.14.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
+| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y mantiene tres por atado, con envíos el doble de frecuentes. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.15.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
 | **Manantial** | La carta multiplica por 1,30 la producción de cada taller. | Jugable. Rebalancear con nuevos talleres. Carta D03 |
 | **Tandas más grandes** | El taller arroja más flechas en cada lote. La versión a probar también aumenta la cantidad producida por minuto. | A probar. Ficha 23 · L04 · Posible prestigio X09 |
 | **Selector de caída** | Permite elegir dónde cae la próxima tanda y, más adelante, fijar dos o tres sectores. | A probar. Ficha 24 · L05 · Posible prestigio X09 |
@@ -139,7 +139,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | **Más tiempo para la racha · Aliento largo** | Demora el comienzo de la caída del combo. La carta actual añade dos segundos. | Jugable. Apartada por bajo impacto. Ficha 38 · Carta D14 |
 | **Relevo tras recoger · Paso entre recogidas** | Recoger flechas da **1 s de gracia** antes de que caiga el combo, una vez por sector cada X segundos. Reemplaza la variante histórica de recorrer dos sectores consecutivos. | Acordado. Medir X. Fichas 41 y 37 · C05, M08 |
 | **Gracia de combo por abastecer** | Entregar flechas de verdad a una ballesta concede una breve gracia sobre la caída de la racha. | A probar. Campaña · C06 |
-| **Premio por precisión · Diana de veta** | Acertar la marca temporal debe premiar daño. Definir el impacto o la ventana que potencia. La build devuelve hasta tres flechas. Para el diseño objetivo queda solo el premio de daño. | Jugable con munición. Rediseñar. Oportunidad · Ficha 42 · C07, O03 |
+| **Premio por precisión · Diana de veta** | Acertar la marca temporal da daño de precisión en ese impacto y consume la marca. | Jugable. Oportunidad · Ficha 42 · C07, O03 |
 | **Prima por rotura · Veta madre y cartas económicas** | La versión histórica daba +25 % solo al pago final del tronco. Con reparto 90/10 pierde peso. Probar una carta o familia que dé +25 % u otro valor sobre **todo** el ingreso. | Familia en revisión. Ficha 40 · Carta D02 · C10 |
 | **Primer acierto en cada parte** | Pagaba savia una vez al golpear por primera vez cada mitad. | Descartado. Ficha 43 · C08 |
 | **Encargo de abastecimiento** | Pagaba savia por entregar una cantidad de flechas al puesto durante un árbol. | Descartado por ahora. Ficha 44 · C09 |
@@ -150,7 +150,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Ballesta del claro · Centinela de arco · Primer puesto automático** | Instala un puesto fijo que gasta las flechas que le dejes. Probar cargarlo al máximo hasta un límite de **la mitad de tus flechas disponibles**. | Jugable. Probar nueva carga. Atlas y campaña C1 · Ficha 47 · B01 |
+| **Ballesta del claro · Centinela de arco · Primer puesto automático** | Instala un puesto fijo que gasta las flechas que le dejes. Cada carga llena el espacio libre con hasta la mitad de las flechas que llevás. | Jugable en prueba. Atlas y campaña C1 · Ficha 47 · B01 |
 | **Potencia del puesto · Marca del vigía** | Sube el daño por flecha del puesto. Probar menos disparos y más contundentes y acompañar la gran mejora con un cambio visual. | A probar. Campaña C2 · Ficha 48 · B02, B05 |
 | **Depósito más grande · Tolva de corteza · Reserva del vigía** | Permite cargar más flechas y dejar disparando el puesto durante más tiempo. Probar un primer +8 por compra y la carta de +12 plazas. | Aceptado para balance. Campaña C3 · Ficha 49 · Carta D18 |
 | **Carga de puestos vecinos · Ronda compartida** | Al abastecer uno, repartiría las flechas sobrantes entre uno o dos puestos cercanos. | Aplazada. Primero probar pocos puestos. Campaña C4 · Ficha 50 · B06 |
@@ -211,14 +211,14 @@ Las exclusivas de combate, logística y movimiento figuran en sus propias famili
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Medallas de prestigio** | Romper el árbol 20 habilita tres medallas pendientes. Confirmar el primer reinicio acredita las tres, paga dos por la compra elegida y deja una disponible. | Jugable en 0.14.0. Los hitos de campaña siguen en diseño. Prestigio P02–P10 |
-| **Prima por primer hito** | La primera vez que alcanzás un hito daría más medallas que sus repeticiones. | A probar. Prestigio P09–P10 |
+| **Medallas de prestigio** | Romper el árbol 20 habilita tres medallas pendientes. Confirmar el primer reinicio acredita las tres, paga dos por la compra elegida y deja una disponible. Las vueltas siguientes dan una y permiten combinar o reasignar compras. | Jugable en 0.15.0. Los hitos de campaña siguen en diseño. Prestigio P02–P10 |
+| **Prima por primer hito** | El primer cierre da tres medallas y cada repetición da una. | En prueba. Prestigio P09–P10 |
 | **Hazañas con recompensa limitada** | Podrían premiar la primera rotura con rama, un combo alto, completar el Atlas, elegir cartas, lograr un tiempo o construir infraestructura. Se descarta reunir 500 flechas en el piso como hito. | En revisión. Prestigio P14–P15 |
 | **Medallas por savia conservada** | Una compra podría conceder medallas extra por cada X de savia que todavía tenés al reiniciar. | En revisión. Prestigio P06 |
 | **Herencia inicial** | Empezar la vuelta con un beneficio intercambiable, por ejemplo arco o taller. | A probar una sola herencia. Prestigio X06 |
-| **Daño permanente** | Aumenta un 50 % el daño del arco. La primera flecha al cuerpo pasa de 10 a 15. | Jugable en 0.14.0. Prestigio X14 |
-| **Cadencia permanente** | Permite un 50 % más de sueltas por segundo. El arco inicial pasa de una a 1,5. | Jugable en 0.14.0. Prestigio X14 |
-| **Ingreso permanente** | Duplica la savia por daño. El primer árbol entrega 40 de savia en lugar de 20. | Jugable en 0.14.0. Prestigio X14 |
+| **Daño permanente** | Aumenta un 50 % el daño del arco. La primera flecha al cuerpo pasa de 10 a 15. | Jugable en 0.15.0. Prestigio X14 |
+| **Cadencia permanente** | Permite un 50 % más de sueltas por segundo. El arco inicial pasa de una a 1,5. | Jugable en 0.15.0. Prestigio X14 |
+| **Ingreso permanente** | Duplica la savia por daño y rotura. El primer árbol entrega 40 de savia en lugar de 20. | Jugable en 0.15.0. Prestigio X14 |
 | **Atlas extendido o segundo árbol** | Comprar una permanente puede habilitar ramas nuevas que después se pagan con savia. Se estudia otra lámina al completar el arco y el carcaj. | En revisión. Prestigio X07 · I01 |
 | **Reservar una carta** | Guarda una carta conocida para que se ofrezca en una elección posterior. | A probar. Prestigio X12 |
 | **Volver a sortear cartas** | Permite cambiar las opciones de una oferta mediante una facultad de prestigio. | En revisión. Prestigio D26 |
@@ -227,7 +227,7 @@ Las exclusivas de combate, logística y movimiento figuran en sus propias famili
 | **Redistribuir medallas** | Entre vueltas se podría cambiar gratis en qué compras permanentes se invirtieron. Mostrar las consecuencias antes de volver a empezar. | Acordado para probar. Prestigio P21 |
 | **Una caricia a Pipo** | Habilita acariciar al perro con R. Se mantiene como compra tardía y se revisará su precio con la nueva economía. | Jugable. Rebalancear. Atlas · I11 |
 | **Reacciones de Pipo** | Un hito de prestigio podría habilitar un gesto afectivo adicional del perro. | Acordadas como posibilidad. Prestigio X15 |
-| **Brizno y sus relatos** | El mensajero cuenta historias en el claro y ofrece el primer reinicio con una compra permanente desde el resumen del árbol 20. | Jugable en 0.14.0. El salto con giro y su despedida quedan pendientes. Prestigio P03, X15 · I12 |
+| **Brizno y sus relatos** | El mensajero cuenta historias en el claro y abre el árbol de mejoras permanentes desde el resumen del árbol 20. | Jugable en 0.15.0. El salto con giro y su despedida quedan pendientes. Prestigio P03, X15 · I12 |
 | **Estilos excluyentes de prestigio** | La propuesta de equipar un estilo y luego desbloquear otra ranura se retiró. Las inversiones permanentes se combinan libremente. | Descartados. Prestigio X01, X05, X16 |
 | **Puntos por destrezas concretas** | La precisión, los giros, un jefe sin fallar o una ruta de abastecimiento podían pagar medallas. El giro puede seguir como hazaña sin puntos. | Descartados por ahora. Prestigio P16 |
 | **Grupo de aliados y daño de equipo** | Aumentaría en bloque el daño de los héroes de un grupo. | Descartado. Y01 · Of. 02 y 31 |
@@ -243,9 +243,9 @@ Estos jefes y barreras dan contexto a efectos como el eco lateral, la penetraci�
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Horqueta gemela · árbol partido** | A media vida se divide. Cada mitad tiene vida propia. Quitar la diana pintada en su centro. Permite ensayar cambio de lado y fuego por parte. | Jugable. Rediseñar las marcas. Jefe N5 · J01 |
+| **Horqueta gemela · árbol partido** | A media vida se divide. Cada mitad tiene vida propia. Quitar la diana pintada en su centro. Permite ensayar cambio de lado y fuego por parte. | Jugable. Hacer que se parta el tronco visible y retirar la pieza central ajena a la madera. Jefe N5 · J01 |
 | **Tres cavidades** | El segundo jefe se abre por fases. Representarlas como huecos reales que se agotan. El tamaño debe intimidar, hasta sobrepasar el campo visual. Su efecto jugable sigue abierto. | Jugable. Rediseñar su lectura. Jefe N10 · J02–J03 |
-| **Semillero fugitivo** | Un jefe suelta brotes que huyen por carriles. Acertarles transfiere daño al tronco. Puede probarse separadamente del suceso de la hilera de brotes. | Acordado para probar. Jefe propuesto · J05 |
+| **Semillero fugitivo** | Un jefe suelta brotes que huyen por carriles. Acertarles transfiere daño al tronco. En La Horquilla, tres bifurcaciones se alternan y cada brote acertado transmite daño doble. | Jugable en el árbol 15 · J05 |
 | **Corona acorazada** | Las ballestas desgastarían placas del tronco. El arquero podría abrirlas antes apuntando a los broches. | En revisión. Jefe propuesto · J06 |
 | **Tronco de los dos cauces** | Dos raíces mandarían pulsos que crean una cubierta temporal. Interrumpirlos abriría la veta. | En revisión. Jefe propuesto · J07 |
 | **Árbol del sol hueco** | Se dividiría, ofrecería una carta a media vida y alternaría una veta móvil con brotes en la segunda mitad. | En revisión. Jefe propuesto · J08 |

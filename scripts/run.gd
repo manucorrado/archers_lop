@@ -5,13 +5,17 @@ extends RefCounted
 const HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 357311,
 	34397100, 68243900, 124111800, 222403600, 567522100, 540548100, 1065606200, 1986858200, 3517109200, 83825374000]
 const PICKUP_NOTICE_LIMIT := 5
-const DAMAGE_PER_SAP := 8
+# Fixed rewards keep health tuning independent of buying power. Move half of
+# the last reward into trees 17–19 so players can use it before the ending.
+const SAP_BUDGET := [20, 23, 53, 120, 378, 587, 1280, 2773, 5973, 20_239,
+	26_880, 56_320, 117_760, 245_760, 724_077, 1_064_960, 5_488_640, 11_141_120,
+	19_333_120, 19_660_800]
 static var POWER := _stage_powers()
 const SHOT_INTERVAL := 1.0
 const PICKUP_RADIUS := 1.5
 const WORKSHOP_RATE := 1.25
 const WORKSHOP_BATCH := 3
-const WHEEL_BATCH := 6
+const LEGACY_WHEEL_BATCH := 6
 const WORKSHOP_FLIGHT := 0.8
 const LANDING_COUNT := 4
 const SEED_LIFETIMES := [8.0, 9.0, 10.0]
@@ -19,14 +23,15 @@ const ARROWS_PER_SEED := 4
 const ALL_SEEDS_MULTIPLIER := 2
 const SENTINEL_CAPACITY := 12
 const SENTINEL_INTERVAL := 2.0
-const SENTINEL_RESERVE := 4
 const Paths = preload("res://scripts/upgrade_paths.gd")
+const ForkWave := preload("res://scripts/fork_wave.gd")
 static var TREE := Paths.build_tree()
 const FIRST_GIFTS := ["D01", "D04", "D08"]
 const LATER_GIFTS := ["D09", "D14"]
 const THIRD_GIFTS := ["D05", "D10", "D12"]
 const GIFT_STAGES := [5, 10, 15]
 const FIRST_PRESTIGE_REWARD := 3
+const REPEAT_PRESTIGE_REWARD := 1
 const PRESTIGE_PRICE := 2
 const PRESTIGE_PERKS := ["damage", "rate", "sap"]
 const SAVE_FIELDS := [
@@ -39,13 +44,13 @@ const SAVE_FIELDS := [
 ]
 
 var stage := 1
+var fork_wave := ForkWave.new()
 var hp := 160
-var prestige_perk := ""
+var prestige_perks: Array = []
 var prestige_medals := 0
 var _prior_hint_seconds := 0.0
 var _farewell_from_prior_lap := false
 var sap := 0
-var sap_remainder := 0
 var arrows := 24
 var ranks: Dictionary = {}
 var paid_prices: Dictionary = {}
@@ -171,13 +176,13 @@ func at_act_summary() -> bool:
 
 
 func pending_prestige_medals() -> int:
-	if stage == HEALTH.size() and hp == 0 and prestige_perk.is_empty():
-		return FIRST_PRESTIGE_REWARD
+	if stage == HEALTH.size() and hp == 0:
+		return FIRST_PRESTIGE_REWARD if prestige_perks.is_empty() else REPEAT_PRESTIGE_REWARD
 	return 0
 
 
 func prestige_farewell_unlocked() -> bool:
-	return not prestige_perk.is_empty() and (observations.has("broke_1") or _farewell_from_prior_lap)
+	return not prestige_perks.is_empty() and (observations.has("broke_1") or _farewell_from_prior_lap)
 
 
 func hint_elapsed() -> float:
@@ -193,22 +198,32 @@ func _new_lap_with_learned_hints() -> RefCounted:
 
 
 func replay_successor() -> RefCounted:
-	if prestige_perk.is_empty():
+	if prestige_perks.is_empty():
 		return get_script().new()
 	var next_run = _new_lap_with_learned_hints()
-	next_run.prestige_perk = prestige_perk
+	next_run.prestige_perks = prestige_perks.duplicate()
 	next_run.prestige_medals = prestige_medals
 	next_run._farewell_from_prior_lap = prestige_farewell_unlocked()
 	return next_run
 
 
-func first_prestige_successor(perk: String) -> RefCounted:
-	if pending_prestige_medals() == 0 or perk not in PRESTIGE_PERKS:
+static func valid_perks(perks: Array) -> bool:
+	for id in perks:
+		if id not in PRESTIGE_PERKS or perks.count(id) != 1:
+			return false
+	return true
+
+
+func prestige_successor(perks: Array) -> RefCounted:
+	# Between laps, previously invested medals are free to reassign.
+	var pending := pending_prestige_medals()
+	var balance := prestige_medals + pending + (prestige_perks.size() - perks.size()) * PRESTIGE_PRICE
+	if pending == 0 or perks.is_empty() or not valid_perks(perks) or balance < 0:
 		return null
 	# The caller stores this whole new lap before replacing the current one.
-	var next_run = _new_lap_with_learned_hints()
-	next_run.prestige_perk = perk
-	next_run.prestige_medals = FIRST_PRESTIGE_REWARD - PRESTIGE_PRICE
+	var next_run = replay_successor() if not prestige_perks.is_empty() else _new_lap_with_learned_hints()
+	next_run.prestige_perks = perks.duplicate()
+	next_run.prestige_medals = balance
 	return next_run
 
 
@@ -233,7 +248,7 @@ func _bow_power(weapon: String, rank: int, weak_spot := false) -> float:
 	base *= 1.0 + 0.2 * rank
 	base += _family_ranks("damage_step")
 	base *= pow(1.2, rank_of("damage_mult")) * POWER[stage - 1]
-	if prestige_perk == "damage":
+	if "damage" in prestige_perks:
 		base *= 1.5
 	if has_gift("D04"):
 		base *= 1.2
@@ -275,7 +290,7 @@ func shot_interval() -> float:
 		rate = 2.0
 	rate *= 1.0 + 0.12 * rank_of("rate") + 0.02 * _family_ranks("rate_step")
 	rate += rank_of("rate_flat")
-	if prestige_perk == "rate":
+	if "rate" in prestige_perks:
 		rate *= 1.5
 	if has_gift("D01"):
 		rate *= 1.5
@@ -426,7 +441,7 @@ func reconcile_removed_upgrade(id: String) -> void:
 func sentinel_load_size() -> int:
 	if rank_of(Paths.SENTINEL_NODE) == 0:
 		return 0
-	return mini(8, mini(SENTINEL_CAPACITY - sentinel_ammo, maxi(0, arrows - SENTINEL_RESERVE)))
+	return mini(SENTINEL_CAPACITY - sentinel_ammo, floori(arrows * 0.5))
 
 
 func load_sentinel() -> int:
@@ -533,13 +548,21 @@ func damage_part(amount: int, id: String, manual := false, source := "other") ->
 	var effective := mini(amount, remaining)
 	if effective <= 0:
 		return 0
-	# Keep the unpaid damage across hits, targets and sessions.
-	var sap_damage := effective * (2 if prestige_perk == "sap" else 1)
-	sap_remainder += sap_damage
+	# Difference of cumulative entitlements makes rounding independent of the
+	# hit size, split limbs and reloads. Even the last product fits in int64.
+	var budget: int = SAP_BUDGET[stage - 1]
 	@warning_ignore("integer_division")
-	sap += sap_remainder / DAMAGE_PER_SAP
-	sap_remainder %= DAMAGE_PER_SAP
+	var combat_budget := budget * 9 / 10
+	var maximum := max_hp()
+	var multiplier := 2 if "sap" in prestige_perks else 1
+	@warning_ignore("integer_division")
+	var before := combat_budget * (maximum - hp) / maximum
 	hp -= effective
+	@warning_ignore("integer_division")
+	var after := combat_budget * (maximum - hp) / maximum
+	sap += multiplier * (after - before)
+	if hp == 0:
+		sap += multiplier * (budget - combat_budget)
 	damage_by_source[source] += effective
 	if split:
 		if id == "left":
@@ -549,7 +572,7 @@ func damage_part(amount: int, id: String, manual := false, source := "other") ->
 		if hp > 0 and (left_hp == 0 or right_hp == 0):
 			mark("first_lobe_broken")
 	if manual and rank_of("combo") > 0:
-		bonus_fraction += float(sap_damage) / DAMAGE_PER_SAP * 0.1 * (combo - 1.0)
+		bonus_fraction += float(effective) / maximum * combat_budget * multiplier * 0.1 * (combo - 1.0)
 		var whole := floori(bonus_fraction)
 		sap += whole
 		bonus_fraction -= whole
@@ -571,10 +594,17 @@ func apply_damage(amount: int) -> void:
 
 func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int) -> Dictionary:
 	var result := {"hit": false, "weak_spot": false, "direct": 0, "spark": 0,
-		"spark_target": "", "arrows_returned": 0}
+		"spark_target": ""}
 	var diana := id == "target" and target_active and serial == target_serial
 	var hollow := stage == 10 and id == "core_%d" % core_phase
 	var weak_spot := diana or hollow
+	if id in ForkWave.IDS:
+		if stage != 15 or hp <= 0 or not fork_wave.hit(id, serial):
+			return result
+		id = "body"
+		weak_spot = true
+		weak_damage = shot_damage * ForkWave.MULTIPLIER
+		mark("first_fork_hit")
 	var seed_hit := false
 	if id.begins_with("seed_"):
 		if serial != event_serial:
@@ -602,10 +632,6 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int) 
 		target_active = false
 		target_clock = _draw(15.0, 25.0)
 		mark("first_target_hit")
-		if stage >= 6:
-			var recovered := mini(3, maxi(0, capacity() - arrows))
-			arrows += recovered
-			result.arrows_returned = recovered
 	_add_combo(weak_spot or seed_hit)
 	hits += 1
 	mark("first_hit")
@@ -642,6 +668,7 @@ func next_knot() -> bool:
 		later_gifts.append(chosen_gift)
 	chosen_gift = ""
 	stage += 1
+	fork_wave = ForkWave.new()
 	hp = max_hp()
 	if stage == 10:
 		tenth_entry = {"ranks": ranks.duplicate(), "paid_prices": paid_prices.duplicate(true),
@@ -728,6 +755,8 @@ func tick(delta: float) -> void:
 	if workshop or not workshop_flights.is_empty():
 		_tick_workshop(delta)
 	if hp > 0:
+		if stage == 15:
+			fork_wave.tick(delta)
 		var decay_delta := maxf(0.0, delta - combo_grace)
 		combo_grace = maxf(0.0, combo_grace - delta)
 		combo = maxf(1.0, combo - decay_delta * 0.5)
@@ -736,7 +765,7 @@ func tick(delta: float) -> void:
 
 func _tick_workshop(delta: float) -> void:
 	var rate := production_rate()
-	var batch_size := WHEEL_BATCH if rank_of("wheel") > 0 else WORKSHOP_BATCH
+	var batch_size := WORKSHOP_BATCH
 	var ready_at_start := workshop_buffer + workshop_fraction
 	var made := ready_at_start + (delta * rate if workshop else 0.0)
 	var batches := floori(made / batch_size) if workshop else 0
@@ -746,7 +775,7 @@ func _tick_workshop(delta: float) -> void:
 	for flight: Dictionary in workshop_flights:
 		flight.remaining -= delta
 	for batch in batches:
-		# Refunding the wheel can leave a whole smaller bundle ready to launch.
+		# A pre-0.15 save can have a whole three-arrow bundle ready to launch.
 		var launch_offset := maxf(0.0, ((batch + 1) * batch_size - ready_at_start) / rate)
 		var lane := posmod(batches_launched + run_seed, LANDING_COUNT)
 		batches_launched += 1
@@ -829,8 +858,8 @@ func choose_gift(id: String) -> bool:
 
 
 func save_state() -> Dictionary:
-	var data := {"session_elapsed_us": session_elapsed_us, "sap_remainder": sap_remainder,
-		"prestige_perk": prestige_perk, "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
+	var data := {"session_elapsed_us": session_elapsed_us, "sap_budget_rule": true,
+		"prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
 		"target_max_hp": max_hp(), "pickup_notices": pickup_notices,
 		"purchased_rain_rule": true, "last_volley_size": last_volley_size,
 		"seed_hits": seed_hits, "last_seed_bonus": last_seed_bonus,
@@ -842,6 +871,8 @@ func save_state() -> Dictionary:
 		"workshop_piles": workshop_piles, "workshop_flights": workshop_flights, "workshop_buffer": workshop_buffer,
 		"batches_launched": batches_launched, "core_phase": core_phase, "core_hit": core_hit, "first_gift": first_gift,
 		"supply_hints": supply_hints.checkpoint(), "later_gifts": later_gifts}
+	if stage == 15:
+		data["fork_wave"] = fork_wave.save_state()
 	if _farewell_from_prior_lap:
 		data["farewell_from_prior_lap"] = true
 	for field: String in SAVE_FIELDS:
@@ -856,7 +887,7 @@ func _valid_workshop_state(data: Dictionary) -> bool:
 	if not piles is Array or piles.size() != LANDING_COUNT or not flights is Array:
 		return false
 	# Up to five arrows may still be waiting after a wheel or workshop refund.
-	if not buffer is int or buffer < 0 or buffer >= WHEEL_BATCH:
+	if not buffer is int or buffer < 0 or buffer >= LEGACY_WHEEL_BATCH:
 		return false
 	var total := 0
 	for amount in piles:
@@ -959,15 +990,17 @@ func restore_state(data: Dictionary) -> bool:
 			return false
 	if data.stage < 1 or data.stage > HEALTH.size():
 		return false
-	var perk = data.get("prestige_perk", "")
+	# 0.14 stored a single permanent choice.
+	var legacy = data.get("prestige_perk", "")
+	var perks = data.get("prestige_perks", [] if legacy == "" else [legacy])
 	var medals = data.get("prestige_medals", 0)
 	var prior_farewell = data.get("farewell_from_prior_lap", false)
 	var prior_hint_seconds = data.get("prior_hint_seconds", 0.0)
-	if not perk is String or (not perk.is_empty() and perk not in PRESTIGE_PERKS):
+	if not perks is Array or not valid_perks(perks):
 		return false
-	if not medals is int or medals < 0 or (perk.is_empty() and medals != 0):
+	if not medals is int or medals < 0 or (perks.is_empty() and medals != 0):
 		return false
-	if not prior_farewell is bool or (prior_farewell and perk.is_empty()):
+	if not prior_farewell is bool or (prior_farewell and perks.is_empty()):
 		return false
 	if not prior_hint_seconds is float or not is_finite(prior_hint_seconds) or prior_hint_seconds < 0 or prior_hint_seconds > supply_hints.LEARNING_TIME:
 		return false
@@ -998,9 +1031,6 @@ func restore_state(data: Dictionary) -> bool:
 		return false
 	if not saved_wait is float or not is_finite(saved_wait) or saved_wait < 0 or saved_wait > SENTINEL_INTERVAL:
 		return false
-	var saved_remainder = data.get("sap_remainder", 0)
-	if not saved_remainder is int or saved_remainder < 0 or saved_remainder >= DAMAGE_PER_SAP:
-		return false
 	var saved_streak = data.get("steady_count", 0)
 	var saved_last_volley = data.get("last_volley", -10.0)
 	var saved_volley_size = data.get("last_volley_size", 0)
@@ -1012,16 +1042,19 @@ func restore_state(data: Dictionary) -> bool:
 		return false
 	if not _valid_holdings(data.ranks, history) or not _valid_observed_run(data) or not _valid_seed_state(data):
 		return false
+	var restored_wave := ForkWave.new()
+	if data.has("fork_wave") and not restored_wave.restore_state(data.fork_wave):
+		return false
+	fork_wave = restored_wave
 	for field: String in SAVE_FIELDS:
 		if data[field] is Array or data[field] is Dictionary:
 			set(field, data[field].duplicate(true))
 		else:
 			set(field, data[field])
-	prestige_perk = perk
+	prestige_perks = perks.duplicate()
 	prestige_medals = medals
 	_farewell_from_prior_lap = prior_farewell
 	_prior_hint_seconds = prior_hint_seconds
-	sap_remainder = saved_remainder
 	sentinel_ammo = saved_ammo
 	sentinel_wait = saved_wait
 	if rank_of("combo") == 0:
@@ -1031,9 +1064,17 @@ func restore_state(data: Dictionary) -> bool:
 	if saved_max != full_hp:
 		hp *= multiplier
 	paid_prices = history.duplicate(true)
+	# Fill missing receipts at the old tariff before applying older exceptions.
+	# An explicit receipt always wins, including a zero-cost unlock.
+	var missing_receipts := []
+	if not data.has("sap_budget_rule"):
+		for id: String in ranks:
+			if rank_of(id) > 0 and not paid_prices.has(id):
+				missing_receipts.append(id)
+				paid_prices[id] = Paths.legacy_prices(id, rank_of(id))
 	if not data.has("target_max_hp"):
 		for id: String in ["recurve", "longbow"]:
-			if rank_of(id) > 0 and not paid_prices.has(id):
+			if id in missing_receipts:
 				paid_prices[id] = [37 if id == "recurve" else 1670]
 	if not data.has("purchased_rain_rule"):
 		# Earlier campaigns earned rain at target nine. Its original refund value was zero.
@@ -1041,9 +1082,9 @@ func restore_state(data: Dictionary) -> bool:
 			ranks = ranks.duplicate()
 			ranks.rain = 1
 			paid_prices.rain = [0]
-		if rank_of("combo") > 0 and not paid_prices.has("combo"):
+		if "combo" in missing_receipts:
 			paid_prices.combo = [19]
-		if damage_rank == 10 and not paid_prices.has("damage"):
+		if damage_rank == 10 and "damage" in missing_receipts:
 			var old_prices := _paid_history("damage")
 			old_prices[9] = 154
 			paid_prices.damage = old_prices
@@ -1085,7 +1126,7 @@ func restore_state(data: Dictionary) -> bool:
 
 func snapshot() -> Dictionary:
 	return {"stage": stage, "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
-		"pending_prestige_medals": pending_prestige_medals(), "prestige_perk": prestige_perk, "prestige_medals": prestige_medals,
+		"pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,
 		"sentinel_capacity": SENTINEL_CAPACITY, "sentinel_load_size": sentinel_load_size(),

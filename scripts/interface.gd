@@ -10,7 +10,7 @@ signal continue_requested
 signal next_act_requested
 signal save_requested
 signal gift_requested(id: String)
-signal prestige_requested(id: String)
+signal prestige_requested(perks: Array)
 signal equip_requested(id: String)
 signal settings_changed(options: Dictionary)
 signal audio_preview_requested(pattern: String)
@@ -32,7 +32,7 @@ const REWARD_STAMPS := {
 }
 const UPGRADES := {
 	"seeds": ["Semillas aladas", "Winged seeds", "Caen tres semillas a distinta velocidad. Cada acierto deja 4 flechas en el suelo. Si rompés las tres, duplicás la cosecha a 24 flechas en total. El taller también gana 0,025 flechas/s.", "Three seeds fall at different speeds. Each hit drops 4 arrows on the ground. Hit all three to double the harvest to 24 arrows total. The workshop also gains 0.025 arrows/s."],
-	"sentinel": ["Ballesta del claro", "Clearing crossbow", "Instalá una ballesta a la derecha del sendero y sumá 0,025 flechas/s al taller. Cargala de a ocho. Conservás cuatro flechas. Dispara al tronco y espera cuando tenés que acertar al punto débil.", "Build a crossbow to the right of the path and add 0.025 arrows/s to the workshop. Load up to eight arrows and keep four. It fires at the trunk and waits when you need to hit a weak spot."],
+	"sentinel": ["Ballesta del claro", "Clearing crossbow", "Instalá una ballesta a la derecha del sendero y sumá 0,025 flechas/s al taller. Cada carga usa hasta la mitad de tus flechas. Dispara al tronco y espera cuando tenés que acertar al punto débil.", "Build a crossbow to the right of the path and add 0.025 arrows/s to the workshop. Each refill uses up to half your arrows. It fires at the trunk and waits when you need to hit a weak spot."],
 	"damage": ["Daño por flecha", "Arrow damage", "Cada nivel suma un 20 % del daño base del arco. En el nivel 10 salen hasta tres flechas por disparo.", "Each level adds 20% of your bow’s base damage. At level 10, release up to three arrows per shot."],
 	"workshop": ["Taller de flechas", "Arrow workshop", "Construí un taller que lanza atados de tres flechas por el claro.", "Build a workshop that launches bundles of three arrows across the clearing."],
 	"capacity": ["Carcaj de viaje", "Travel quiver", "Llevá 16 flechas más por cada nivel.", "Carry 16 extra arrows per level."],
@@ -44,7 +44,7 @@ const UPGRADES := {
 	"rate_flat": ["Disparo adicional", "Extra shot", "Cada nivel agrega un disparo por segundo a cualquiera de tus arcos.", "Each level adds one shot per second to any bow."],
 	"weak": ["Ojo de veta", "Grain eye", "Duplicá el daño de tus flechas al acertar en el punto débil.", "Deal double arrow damage when you hit a weak point."],
 	"recurve": ["Arco rápido", "Recurve bow", "Desbloqueá un segundo arco de tiro rápido. Usa las flechas de tu carcaj.", "Unlock a second, faster-firing bow. It uses arrows from your quiver."],
-	"wheel": ["Rueda de savia", "Sap wheel", "Duplicá la producción base del taller. Cada atado nuevo trae seis flechas en vez de tres.", "Double the workshop’s base output. Each new bundle carries six arrows instead of three."],
+	"wheel": ["Rueda de savia", "Sap wheel", "Duplicá la producción base del taller. Sale un atado de tres flechas cada 1,2 s en vez de cada 2,4 s antes de otras mejoras.", "Double the workshop’s base output. Before other upgrades, a three-arrow bundle launches every 1.2 s instead of every 2.4 s."],
 	"pickup": ["Recogida de hojas", "Leaf gathering", "Juntá los atados desde más lejos al pasar cerca.", "Collect nearby bundles from farther away."],
 	"pace": ["Paso del porteador", "Carrier’s stride", "Caminá un 6 % más rápido mientras llevás al menos cuatro flechas.", "Walk 6% faster while carrying at least four arrows."],
 	"spark": ["Chispa de copa", "Canopy spark", "Cada ocho aciertos, una descarga le hace daño extra al blanco.", "Every eight hits, a spark deals extra damage to the target."],
@@ -176,7 +176,8 @@ var listening := ""
 var binding_buttons: Dictionary = {}
 var gift_buttons: Dictionary = {}
 var selected_gift := ""
-var selected_prestige := ""
+var selected_prestige: Array = []
+var prestige_focus := ""
 var confirm_gift: Button
 var start_continue: Button
 var start_new: Button
@@ -354,7 +355,8 @@ func set_view(view: String) -> void:
 	submenu = ""
 	listening = ""
 	selected_gift = ""
-	selected_prestige = ""
+	selected_prestige = []
+	prestige_focus = ""
 	if is_instance_valid(layer_root):
 		_render_view()
 
@@ -369,6 +371,9 @@ func set_can_continue(enabled: bool) -> void:
 		_render_view()
 
 func _open_submenu(name_: String) -> void:
+	if name_ == "prestige" and submenu != "confirm_prestige":
+		selected_prestige = values.get("prestige_perks", []).duplicate()
+		prestige_focus = ""
 	submenu = name_
 	listening = ""
 	settings_notice = ""
@@ -424,7 +429,7 @@ func _build_overlay() -> void:
 	var wide := submenu in ["test_times", "run_log"] or (submenu.is_empty() and current_view == "gift")
 	card.custom_minimum_size.x = 880 if wide else 500
 	if submenu in ["prestige", "confirm_prestige"]:
-		card.custom_minimum_size.x = 640
+		card.custom_minimum_size.x = 730 if submenu == "prestige" else 640
 	var content := _stack(card, 10)
 	if submenu == "run_log":
 		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS, profile_directory)
@@ -544,10 +549,11 @@ func _pause_summary(page: Control) -> void:
 	_pause_datum(page, _t("Savia", "Sap"), str(values.get("sap", 0)))
 	_pause_datum(page, _t("Flechas en el carcaj", "Arrows in quiver"), "%d / %d" % [values.get("arrows", 24), values.get("capacity", 24)])
 	_pause_datum(page, _t("Arco equipado", "Equipped bow"), _bow_name(str(values.get("bow", "branch"))))
-	var perk := str(values.get("prestige_perk", ""))
-	if not perk.is_empty():
-		_pause_datum(page, _t("Mejora permanente", "Permanent upgrade"), _prestige_effect(perk))
-		_pause_datum(page, _t("Medallas de prestigio", "Prestige medals"), str(values.prestige_medals))
+	var perks: Array = values.get("prestige_perks", [])
+	if not perks.is_empty():
+		for perk: String in perks:
+			_pause_datum(page, _t("Permanente", "Permanent"), _prestige_effect(perk))
+		_pause_datum(page, _t("Medallas libres", "Free medals"), str(values.prestige_medals))
 
 func _pause_datum(page: Control, title: String, value: String) -> void:
 	var line := _row(page, 8)
@@ -561,13 +567,13 @@ func _build_start(parent: Control) -> void:
 	_place(cover, 0.055, 0.5, 0, -245, 562, 245)
 	var leaf := _sheet(cover, 32, 22, "folio")
 	var content := _stack(leaf, 9)
-	_label(content, _t("CUADERNO DE CAMPO", "FIELD JOURNAL"), 15, MUTED)
+	_label(content, _t("CUADERNO DE CAMPO", "FIELD JOURNAL") + "   ·   " + str(ProjectSettings.get_setting("application/config/version")), 15, MUTED)
 	_rule(content)
 	var title := _label(content, _t("El arquero\ndel claro", "Archer of\nthe Clearing"), 58, INK, title_font)
 	title.add_theme_constant_override("line_spacing", -9)
 	var description := _label(content, _t(
-		"Rompé veinte blancos de madera. Elegí cómo mejorar tu arco y buscá los puntos débiles de los dos jefes.",
-		"Break twenty wooden targets. Upgrade your bow and find the weak points on both bosses."
+		"Rompé veinte blancos de madera. Elegí cómo mejorar tu arco y buscá los puntos débiles de los jefes.",
+		"Break twenty wooden targets. Upgrade your bow and find the weak points on the bosses."
 	), 20, MUTED)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := _stack(content, 2)
@@ -785,35 +791,46 @@ func _prestige_effect(id: String) -> String:
 	match id:
 		"damage": return _t("Daño del arco +50 %", "Bow damage +50%")
 		"rate": return _t("Cadencia del arco +50 %", "Bow firing rate +50%")
-		"sap": return _t("Savia por daño ×2", "Sap from damage ×2")
+		"sap": return _t("Savia del árbol ×2", "Tree sap ×2")
 	return ""
 
-func _preview_prestige(id: String) -> void:
-	selected_prestige = id
-	_open_submenu("confirm_prestige")
+func _toggle_perk(id: String) -> void:
+	prestige_focus = id
+	if id in selected_prestige:
+		selected_prestige.erase(id)
+	else:
+		selected_prestige.append(id)
+	_render_view()
+
 
 func _build_prestige(content: Control) -> void:
 	var pending := int(values.get("pending_prestige_medals", 0))
 	var balance := int(values.get("prestige_medals", 0))
-	_label(content, _t("Prestigio con Brizno", "Prestige with Brizno"), 37, INK, title_font)
+	var invested: int = values.get("prestige_perks", []).size() * Run.PRESTIGE_PRICE
+	var spent := selected_prestige.size() * Run.PRESTIGE_PRICE
+	var left := balance + pending + invested - spent
+	_label(content, _t("Árbol de prestigio", "Prestige tree"), 34, INK, title_font)
+	_label(content, _t("Libres %d     Invertidas %d     Por romper el árbol %d  +%d",
+		"Free %d     Invested %d     For breaking tree %d  +%d") % [balance, invested, values.stage, pending], 18, MUTED)
 	if submenu == "prestige":
-		var invitation := _label(content, _t(
-			"Brizno te ofrece volver al primer árbol con una mejora permanente. Elegí cuál te gustaría llevar.",
-			"Brizno offers to take you back to the first tree with a permanent upgrade. Choose one to take with you."
-		), 20, INK)
-		invitation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_label(content, _t("Medallas en mano · %d     Por romper el árbol %d · +%d",
-			"Medals on hand · %d     For breaking tree %d · +%d") % [balance, values.stage, pending], 17, MUTED)
-		_rule(content)
-		_label(content, _t("Cada mejora cuesta %d medallas.", "Each upgrade costs %d medals.") % Run.PRESTIGE_PRICE, 18, INK)
+		_label(content, _t("Cada rama cuesta %d medallas. Tocala otra vez para recuperar sus medallas.",
+			"Each branch costs %d medals. Select it again to reclaim its medals.") % Run.PRESTIGE_PRICE, 17, INK)
+		var effects := {}
 		for id: String in Run.PRESTIGE_PERKS:
-			var choice := _entry(content, _prestige_effect(id), _preview_prestige.bind(id), "action")
-			if id == selected_prestige or (selected_prestige.is_empty() and id == Run.PRESTIGE_PERKS[0]):
-				choice.grab_focus()
+			effects[id] = _prestige_effect(id)
+		var tree := preload("res://scripts/prestige_tree.gd").new()
+		content.add_child(tree)
+		tree.chosen.connect(_toggle_perk)
+		tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", ui_font, prestige_focus)
+		var review := _row(content, 12)
+		_label(review, _t("Saldo previsto · %d", "Remaining medals · %d") % left, 20, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var proceed := _entry(review, _t("Revisar reinicio", "Review reset"), _open_submenu.bind("confirm_prestige"), "confirm")
+		proceed.disabled = selected_prestige.is_empty() or left < 0
 		return
-	_label(content, _prestige_effect(selected_prestige), 26, INK, title_font)
-	_label(content, _t("Medallas al reiniciar · +%d     Compra · −%d     Saldo final · %d",
-		"Medals on reset · +%d     Cost · −%d     Balance after · %d") % [pending, Run.PRESTIGE_PRICE, balance + pending - Run.PRESTIGE_PRICE], 17, ACCENT)
+	for id: String in selected_prestige:
+		_label(content, _prestige_effect(id), 22, INK, title_font)
+	_label(content, _t("Inversión nueva · %d     Saldo final · %d",
+		"New allocation · %d     Remaining medals · %d") % [spent, left], 18, ACCENT)
 	_rule(content)
 	var reset := _label(content, _t(
 		"Volvés al árbol 1 con el arco de rama y 24 flechas. La savia, las compras del Atlas, los otros arcos, las cartas y los depósitos vuelven a su estado inicial.",
@@ -821,11 +838,11 @@ func _build_prestige(content: Control) -> void:
 	), 18, INK)
 	reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var keep := _label(content, _t(
-		"Llevás la mejora elegida y las medallas restantes. Conservás tus récords, ajustes y los relatos que ya escuchaste.",
-		"You take your chosen upgrade and remaining medals with you. Your records, settings and the stories you’ve heard carry over."
+		"Llevás las mejoras elegidas y las medallas restantes. Conservás tus récords, ajustes y los relatos que ya escuchaste.",
+		"You keep the selected upgrades and remaining medals. Your records, settings and the stories you’ve heard carry over."
 	), 18, MUTED)
 	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_entry(content, _t("Comprar y volver al árbol 1", "Buy and return to tree 1"), prestige_requested.emit.bind(selected_prestige), "confirm")
+	_entry(content, _t("Confirmar y volver al árbol 1", "Confirm and return to tree 1"), prestige_requested.emit.bind(selected_prestige), "confirm")
 
 func _act_name(stage: int) -> String:
 	var index := clampi(ceili(stage / 5.0) - 1, 0, 3)
@@ -942,7 +959,7 @@ func _update_values() -> void:
 			maximum += int(offer.get("max_rank", 0))
 			_update_offer(id, offer)
 		upgrade_map.sync_visibility()
-		shop_sap.text = _t("%d savia  ·  %d/%d niveles", "%d sap  ·  %d/%d levels") % [values.get("sap", 0), ranks, maximum]
+		shop_sap.text = _t("%s savia  ·  %d/%d niveles", "%s sap  ·  %d/%d levels") % [AmountFormat.grouped(values.get("sap", 0), language == "es"), ranks, maximum]
 		for id: String in equipment_buttons:
 			var equipped := id == str(values.get("bow", "branch"))
 			var button: Button = equipment_buttons[id]
@@ -1111,7 +1128,7 @@ func _update_offer(id: String, offer: Dictionary) -> void:
 	var cost := int(offer.cost)
 	var level := _t("Nivel %d/%d", "Level %d/%d") % [rank, maximum]
 	var name_tag := _upgrade_name(id)
-	var status := _t("Completa", "Complete") if bool(offer.maxed) else _t("Gratis", "Free") if cost == 0 else _t("%d de savia", "%d sap") % cost
+	var status := _t("Completa", "Complete") if bool(offer.maxed) else _t("Gratis", "Free") if cost == 0 else _t("%s de savia", "%s sap") % AmountFormat.grouped(cost, language == "es")
 	if not bool(offer.requirement_met) and not bool(offer.maxed):
 		status = _t("Bloqueada", "Locked")
 	var node: Button = offer_controls[id]
@@ -1141,14 +1158,14 @@ func _update_offer(id: String, offer: Dictionary) -> void:
 				lines.append(_t("Requiere %s (nivel %d).", "Requires %s (level %d).") % [_upgrade_name(parent), required])
 		var missing := cost - int(values.get("sap", 0))
 		if missing > 0:
-			lines.append(_t("Te faltan %d de savia.", "Need %d more sap.") % missing)
+			lines.append(_t("Te faltan %s de savia.", "Need %s more sap.") % AmountFormat.grouped(missing, language == "es"))
 	details.requirement.text = "\n".join(lines)
 	details.requirement.visible = not lines.is_empty()
 	var action := status
 	if bool(offer.available):
 		action = _t("Clic o Enter para comprar · ", "Click or Enter to buy · ") + status
 	if bool(offer.get("refundable", false)):
-		action += _t("\nClic derecho o Supr · Devolver %d de savia", "\nRight-click or Delete · Refund %d sap") % int(offer.refund_cost)
+		action += _t("\nClic derecho o Supr · Devolver %s de savia", "\nRight-click or Delete · Refund %s sap") % AmountFormat.grouped(int(offer.refund_cost), language == "es")
 	details.actions.text = action
 	_position_upgrade_detail()
 	_position_upgrade_detail.call_deferred()
@@ -1415,12 +1432,12 @@ func show_sap_earned(amount: int) -> void:
 	sap_gain.text = "+" + AmountFormat.short(grouped_sap, language)
 	sap_gain.show()
 
-func show_damage(amount: int, point: Vector3, source := "manual") -> void:
+func show_damage(amount: int, point: Vector3, source := "manual", volley_id := 0) -> void:
 	impact_numbers.language = language
 	impact_numbers.opacity = float(options.damage_opacity)
 	impact_numbers.movement = float(options.shake)
 	impact_numbers.glints = float(options.flashes)
-	impact_numbers.add_hit(point, amount, source, bool(options.group_damage))
+	impact_numbers.add_hit(point, amount, source, bool(options.group_damage), volley_id)
 
 func _process(delta: float) -> void:
 	if current_view != "play" or not is_instance_valid(sight):

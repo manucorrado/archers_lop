@@ -4,7 +4,15 @@
 
 ## Lugar en la campaña
 
-**Primera prueba jugable, 0.14.0.** Al romper el árbol 20, el resumen ofrece hablar con Brizno. Confirmar una de las tres compras acredita tres medallas y gasta dos en el mismo guardado. Con la compra de daño, una flecha del arco de rama quita 15 de vida al cuerpo del primer árbol. Con la de cadencia, suelta 1,5 flechas por segundo. Con la de ingreso, romper ese árbol paga 40 de savia. El saldo restante y la compra siguen disponibles al continuar o empezar otra vuelta. El registro local sigue mostrando el mejor tiempo personal de todas las vueltas del perfil. El precio, los efectos y el árbol de acceso son valores de ensayo.
+**Árbol jugable en 0.15.0.** Al romper el árbol 20, elegí **Hablar con Brizno**. Cada rama cuesta dos medallas y se puede elegir una vez. El primer cierre ofrece tres. Como ensayo, cada repetición ofrece una. Así podés llevar una mejora en el primer reinicio, dos en el segundo y las tres en el cuarto. Entre vueltas podés quitar y volver a asignar nodos gratis. Confirmá al menos uno. El saldo y todas las elegidas se guardan juntos al volver al árbol 1. Una partida de 0.14 conserva su elección. La pausa muestra las compras activas.
+
+| Estado | Qué hace al jugar |
+|---|---|
+| Jugables y aceptadas en principio (X14) | **Daño** aumenta un 50 % el daño del arco, de 10 a 15 en el primer impacto al cuerpo. **Cadencia** permite un 50 % más de sueltas por segundo, de 1 a 1,5 al empezar. **Ingreso** duplica la savia del árbol por daño y rotura, de 20 a 40 en el primero. Los valores son de prueba. |
+| Con dirección acordada, todavía sin nodo | **Tiro lejano** añade daño por metro (H07). **Recarga de emergencia** repone flechas a pedido y está aceptada para probar (X04). **Pipo y Brizno** pueden reaccionar con gestos o relatos a la inversión (X15). Faltan reglas y contenido. |
+| En revisión | **Herencia** permite empezar con una compra elegida. **Fuego** habilita daño periódico acumulable. Se estudian más producción y un segundo taller, saltos encadenados, carga automática del puesto, reservar o volver a sortear cartas, gastar menos flechas por suelta múltiple, acelerar el juego, daño proporcional a la vida, compra automática, premios por savia sobrante y ramas adicionales del Atlas. Más abajo figuran variantes y descartes. |
+
+El árbol permanente tiene una raíz común y tres ramas independientes. Queda abierta la estética definitiva entre las [dos maquetas editables](prestigio-ui/index.html). El posible Atlas ampliado, que ofrecería compras nuevas por savia durante la vuelta, sigue en estudio.
 
 | Ref. | Criterio |
 | --- | --- |
@@ -24,7 +32,7 @@
 | P06 | Evaluar si cuenta la savia ganada, gastada o conservada. Otra propuesta expresa es **una mejora de prestigio que dé puntos por cada X de savia que todavía se tenga al reiniciar**. Conservar esta posibilidad como bono separado de la base. Comparar su efecto sobre el incentivo para comprar. El umbral, el tope y la existencia del bono siguen abiertos. |
 | P07–P08 | El hito anota el premio inmediatamente como **pendiente**. Al prestigiar, se acredita una sola vez. Tras el primer prestigio se acepta retirarse después de un jefe, viendo el premio proporcional. La primera oportunidad depende todavía de P02. |
 | P09–P10 | A igual tiempo jugado, la ruta profunda debe dar más medallas por hora. Dar una prima alta la primera vez y una base acotada al repetir. Cronometrar ambas rutas con la misma economía y distinto historial de primeras roturas. |
-| P11 | Ensayo aceptado de primer cobro de **3 puntos** y tres compras iniciales de **2** cada una. Se puede comprar una y queda 1. El contenido de esas compras queda pendiente. X01 y X05 establecen que pueden combinarse al reunir más puntos. |
+| P11 | Ensayo aceptado de primer cobro de **3 puntos** y tres compras iniciales de **2** cada una. Se puede comprar una y queda 1. Las tres compras de ensayo figuran arriba. X01 y X05 establecen que pueden combinarse al reunir más puntos. |
 | P12–P13 | Diseñar un árbol de número N tan resistente que una vuelta sin prestigio tarde muchísimo y que una inversión permanente permita superarlo. Ubicación, dureza, número de reinicios y tiempo hasta volver a esa barrera dependen de las exclusivas. Dos o tres vueltas y una segunda más rápida sirven para experimentar. |
 | P14 | Una hazaña registra un logro concreto. **Se descarta acumular 500 flechas en el suelo como hito o fuente de medallas.** Romper un árbol con la rama y alcanzar combo ×6 fueron otros ejemplos. Quedan por decidir las hazañas válidas, su recompensa y el tope común. |
 | P15 | Guardar marcas individuales y admitir rutas distintas para obtener la recompensa. Un jugador dedicado al daño podrá volver con muchas medallas y completar más rápido las hazañas de otras rutas. Completar el Atlas, elegir cinco cartas, alcanzar tiempos o construir infraestructura eran ejemplos. Seis talleres y doce puestos provenían del plan antiguo. Redefinir cualquier marca según la infraestructura que finalmente exista (B10 propone hasta cuatro puestos). |

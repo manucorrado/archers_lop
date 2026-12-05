@@ -3,10 +3,12 @@ extends Node
 const Timbres := preload("res://scripts/arrow_timbres.gd")
 # Small original sounds generated once. All voices may overlap the bowstring.
 const MIX_RATE := 22050
+const PICKUP_MIN_MS := 240
+const PICKUP_MAX_MS := 520
 const LENGTHS := {
 	"shot": 0.21, "hit": 0.15, "miss": 0.08, "empty": 0.09,
 	"buy": 0.43, "break": 0.43, "win": 0.95, "branch": 0.14,
-	"target": 0.35, "event": 0.55, "spark": 0.24,
+	"target": 0.35, "event": 0.55, "spark": 0.24, "branch_hit": 0.27,
 }
 var _voices: Dictionary = {}
 var _options := {}
@@ -15,6 +17,8 @@ var _original := {}
 var _generated := {}
 var _preview_generation := 0
 var _impact_frame := -1
+var _next_pickup_ms := 0
+var _sound_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -45,7 +49,7 @@ func apply_settings(options: Dictionary) -> void:
 	_options = options
 	for cue: String in _voices:
 		var group := "volume_world"
-		if cue in ["shot", "empty", "branch"]:
+		if cue in ["shot", "empty", "branch", "branch_hit"]:
 			group = "volume_bow"
 		elif cue in ["buy", "win"]:
 			group = "volume_ui"
@@ -75,6 +79,12 @@ func apply_settings(options: Dictionary) -> void:
 
 
 func play(cue: String) -> void:
+	if cue == "pickup":
+		# Limit only the sound, even when practice accelerates the simulation.
+		var now := Time.get_ticks_msec()
+		if now < _next_pickup_ms:
+			return
+		_next_pickup_ms = now + _sound_rng.randi_range(PICKUP_MIN_MS, PICKUP_MAX_MS)
 	if cue == "arrow_impact":
 		# Several arrows can land together. One wood transient per physics tick
 		# keeps multishot from tripling the gain of an identical sample.
@@ -137,6 +147,11 @@ func _make_clip(cue: String, duration: float) -> AudioStreamWAV:
 				sample = 0.61 * string_ring * exp(-25.0 * t) + 0.50 * noise * exp(-72.0 * t)
 			"hit":
 				sample = 0.68 * sin(TAU * 132.0 * t) * exp(-41.0 * t) + 0.68 * low_noise * exp(-42.0 * t)
+			"branch_hit":
+				# Dry crack, hollow wooden body and a quieter secondary knock.
+				sample = 0.56 * noise * exp(-155.0 * t) + 0.53 * _note(t, 0, 109, 22)
+				sample += 0.36 * _note(t, 0, 304, 42) + 0.23 * _note(t, 0.032, 193, 49)
+				sample += 0.52 * low_noise * exp(-18.0 * t)
 			"miss", "branch":
 				sample = low_noise * sin(PI * t / duration) * (0.9 if cue == "branch" else 0.36)
 			"empty":

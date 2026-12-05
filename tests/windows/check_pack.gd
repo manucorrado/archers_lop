@@ -1,0 +1,73 @@
+extends SceneTree
+## Run with the editor's --main-pack against the embedded Windows package.
+## The campaign check also produces the synthetic save shipped in the test ZIP.
+
+const Run := preload("res://scripts/run.gd")
+const Save := preload("res://scripts/save_data.gd")
+const ROOM := "res://practice/practice_room.tscn"
+const STUDY := "res://practice/semillero/estudio.tscn"
+
+
+func _initialize() -> void:
+	_check.call_deferred()
+
+
+func _check() -> void:
+	var args := OS.get_cmdline_user_args()
+	var scene: String = ProjectSettings.get_setting_with_override("application/run/main_scene")
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	var profile := OS.get_environment("ARCHER_QA_DIR").replace("\\", "/")
+	if args.size() != 2 or version != args[0] or scene != args[1] or profile.is_empty() \
+			or not OS.get_user_data_dir().begins_with(profile + "/"):
+		_fail("Unexpected version, scene or player profile: " + version + " " + scene)
+		return
+	if ResourceLoader.exists(ROOM) != (scene == ROOM) or ResourceLoader.exists(STUDY) != (scene == STUDY) \
+			or FileAccess.file_exists("res://practice/scenarios/dano.json") != (scene == ROOM):
+		_fail("Incorrect private content for " + scene)
+		return
+	var hashes := PackedStringArray()
+	for name in DirAccess.get_files_at("res://scripts"):
+		if not name.ends_with(".gdc"):
+			continue
+		var digest := FileAccess.get_sha256("res://scripts/" + name)
+		if digest.is_empty():
+			_fail("Missing packaged script " + name)
+			return
+		hashes.append(name + "=" + digest)
+	if hashes.is_empty():
+		_fail("No compiled game scripts to compare")
+		return
+	if scene == "res://main.tscn":
+		var run := Run.new()
+		run.stage = Run.HEALTH.size()
+		run.hp = 1
+		run.damage_part(1, "body", false, "bow")
+		var checkpoint := {"run": run.save_state(), "pose": {}, "brizno": {}, "shot_wait": 0.0,
+			"branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
+		if Save.has_campaign() or not Save.store_campaign(checkpoint) \
+				or DirAccess.copy_absolute(ProjectSettings.globalize_path(Save.SLOTS[0]), profile + "/arbol20.save") != OK:
+			_fail("Cannot prepare the isolated prestige checkpoint")
+			return
+	if change_scene_to_file(scene) != OK:
+		_fail("Cannot start " + scene)
+		return
+	await scene_changed
+	await physics_frame
+	if scene == "res://main.tscn":
+		current_scene._resume_campaign()
+		if current_scene.view != "end" or current_scene.run.pending_prestige_medals() != 3:
+			_fail("The packaged campaign cannot resume at the prestige choice")
+			return
+	print("PASS: ", version, " ", scene, " +1 shot/s costs ", Run.TREE.rate_flat.costs[0])
+	var report := FileAccess.open(profile + "/scripts.sha256", FileAccess.WRITE)
+	report.store_line("\n".join(hashes))
+	report.close()
+	unload_current_scene()
+	await process_frame
+	await process_frame
+	quit()
+
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)

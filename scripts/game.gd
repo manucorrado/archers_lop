@@ -2,6 +2,7 @@ extends Node3D
 
 const Run = preload("res://scripts/run.gd")
 const Clearing = preload("res://scripts/clearing.gd")
+const ForkBoss := preload("res://scripts/fork_boss.gd")
 const Archer = preload("res://scripts/archer.gd")
 const Interface = preload("res://scripts/interface.gd")
 const SaveData = preload("res://scripts/save_data.gd")
@@ -15,6 +16,7 @@ const SUPPLY_JUMP_REACH := 8.0
 
 var run := Run.new()
 var clearing := Clearing.new()
+var fork_boss: ForkBoss
 var archer := Archer.new()
 var hud := Interface.new()
 var dialogue := BriznoDialogue.new()
@@ -237,6 +239,8 @@ func _physics_process(delta: float) -> void:
 	var old_stock := run.workshop_stock
 	var had_seeds := not run.seeds.is_empty()
 	run.tick(delta)
+	if run.stage == 15:
+		_sync_forks()
 	if had_seeds or not run.seeds.is_empty():
 		clearing.update_falling_seeds(run.seeds)
 	shot_wait = maxf(0.0, shot_wait - delta)
@@ -288,19 +292,33 @@ func _shoot() -> void:
 	shot_wait = run.shot_interval()
 	run.begin_volley()
 	var count := mini(run.arrows, run.volley_size())
+	# The first arrow's lifetime shot number identifies this release across saves.
+	# Its arrows share a running display total even when they land on different frames.
+	var volley := {"id": run.shots + 1, "amount": 0}
 	for index in count:
 		run.note_shot()
 		var angle: float = VOLLEY_ANGLES[index]
 		var ray := archer.aim_hit(50.0, angle)
 		var endpoint: Vector3 = ray.get("position", archer.camera.global_position + archer.shot_direction(angle) * 50.0)
 		var id := clearing.target_id(ray.get("collider"), endpoint)
+		var serial := run.event_serial if id.begins_with("seed_") else run.target_serial
+		if fork_boss:
+			var sprout := fork_boss.intercept(archer.camera.global_position, endpoint)
+			if not sprout.is_empty():
+				id = sprout.id
+				endpoint = sprout.end
+				serial = run.fork_wave.serial()
 		var duration := archer.flight_duration(endpoint)
 		var arrow := {"stage": run.stage, "id": id, "origin": archer.arrow_origin(),
 			"end": endpoint, "duration": duration, "remaining": duration, "damage": run.volley_damage(),
 			"weak_damage": run.volley_damage(true), "critical": run.volley_critical,
-			"serial": run.event_serial if id.begins_with("seed_") else run.target_serial}
+			"serial": serial}
+		if count > 1:
+			arrow.volley = volley
 		in_flight.append(arrow)
 		if run.rank_of("rain") > 0:
+			if id in Run.ForkWave.IDS:
+				arrow.sprout_shot = run.shots
 			_call_arrow_rain(arrow)
 		if index == 0:
 			archer.play_shot(endpoint)
@@ -318,6 +336,8 @@ func _call_arrow_rain(arrow: Dictionary) -> void:
 		in_flight.append({"source": "rain", "stage": arrow.stage, "id": arrow.id, "origin": origin,
 			"end": arrow.end, "damage": arrow.damage, "critical": arrow.get("critical", false), "duration": duration,
 			"remaining": duration + float(arrow.duration) + i * 0.055})
+		if arrow.has("sprout_shot"):
+			in_flight.back().sprout_shot = arrow.sprout_shot
 
 
 func _tick_flights(delta: float) -> void:
@@ -346,7 +366,7 @@ func _land_arrow_rain(hits: Array[Dictionary]) -> void:
 		# Wood damage only. Collecting a bullseye and unlocking a hollow require the player's arrow.
 		var dealt := run.damage_part(hit.damage, hit.id, false, "bow")
 		damage += dealt
-		hud.show_damage(dealt, hit.end, "critical" if hit.get("critical", false) else "rain")
+		hud.show_damage(dealt, hit.end, "rain_critical" if hit.get("critical", false) else "rain")
 		if run.hp == 0:
 			break
 	if damage > 0:
@@ -370,17 +390,35 @@ func _land_shot(flight: Dictionary) -> void:
 	if not outcome.hit:
 		archer.play_cue("miss")
 		return
+	if fork_boss and flight.id in Run.ForkWave.IDS:
+		fork_boss.pulse(flight.end)
+		# Only a successful hit sends this arrow's rain on to the trunk.
+		if flight.has("sprout_shot"):
+			for drop: Dictionary in in_flight:
+				if drop.get("source") == "rain" and drop.get("sprout_shot") == flight.sprout_shot:
+					drop.id = "body"
+					drop.end = clearing.target_center("body")
 	hud.hit_marker()
 	hud.show_sap_earned(run.sap - balance)
 	clearing.hit_feedback(flight.end)
 	if outcome.direct > 0:
 		var source := "critical" if flight.get("critical", false) else ("weak" if outcome.weak_spot else "manual")
-		hud.show_damage(outcome.direct, flight.end, source)
+		if flight.has("volley"):
+			var volley: Dictionary = flight.volley
+			if volley.amount == 0:
+				# Keep the shared subtotal portable in the practice room's JSON snapshots.
+				volley.point = [flight.end.x, flight.end.y, flight.end.z]
+				volley.source = source
+			if source == "weak" and volley.source == "manual":
+				volley.source = "weak"
+			volley.amount += outcome.direct
+			var anchor := Vector3(volley.point[0], volley.point[1], volley.point[2])
+			hud.show_damage(volley.amount, anchor, volley.source, volley.id)
+		else:
+			hud.show_damage(outcome.direct, flight.end, source)
 	if outcome.spark > 0:
 		clearing.play_spark(clearing.target_center(outcome.spark_target))
 		hud.show_damage(outcome.spark, clearing.target_center(outcome.spark_target), "spark")
-	if outcome.arrows_returned > 0 and run.pickup_notices < Run.PICKUP_NOTICE_LIMIT:
-		hud.notify("Diana · +%d al carcaj" % outcome.arrows_returned, "Bullseye · +%d to quiver" % outcome.arrows_returned)
 	archer.play_cue("hit" if flight.id.begins_with("seed_") else "arrow_impact")
 	_after_damage(milestone, false)
 
@@ -401,6 +439,8 @@ func _strike() -> void:
 	var milestone := _boss_milestone()
 	var balance := run.sap
 	var damage := run.strike_part(roundi(4 * Run.POWER[run.stage - 1]), id)
+	if damage > 0:
+		archer.play_cue("branch_hit")
 	hud.show_sap_earned(run.sap - balance)
 	hud.show_damage(damage, point, "branch")
 	clearing.hit_feedback(point)
@@ -465,7 +505,8 @@ func _next_knot() -> void:
 		5: hud.notify("Quinto blanco · Tronco partido", "Fifth target · Twin Fork")
 		10: hud.notify("Décimo blanco · Apuntá al hueco encendido. El punto débil cambia de lugar.",
 			"Tenth target · Aim at the glowing hollow. The weak spot moves.")
-		15: hud.notify("Blanco 15 · Al romperlo, elegís otra carta.", "Target 15 · Break it to choose another card.")
+		15: hud.notify("La horquilla · Acertá a los brotes en fuga para hacer el doble de daño al tronco.",
+			"The fork · Hit fleeing sprouts to deal double damage to the trunk.")
 		20: hud.notify("Último blanco del claro", "Final target in the clearing")
 	_sync_piles()
 	checkpoint_due = true
@@ -618,7 +659,22 @@ func _sync_piles() -> void:
 	_sync()
 
 
+func _sync_forks() -> void:
+	if run.stage != 15 or run.hp <= 0:
+		if fork_boss:
+			fork_boss.hide()
+			fork_boss.queue_free()
+			fork_boss = null
+		return
+	if not fork_boss:
+		fork_boss = ForkBoss.new()
+		fork_boss.position = Vector3(Clearing.TARGET_POSITION.x, 0, Clearing.TARGET_POSITION.z + 0.52)
+		clearing.add_child(fork_boss)
+	fork_boss.sync(run.fork_wave)
+
+
 func _sync() -> void:
+	_sync_forks()
 	hud_wait = 0.1
 	archer.set_has_arrows(run.arrows > 0)
 	archer.set_speed_multiplier(run.speed_multiplier())
@@ -643,7 +699,7 @@ func _sync() -> void:
 	var supply: Variant = null if pile.is_empty() else piles[pile] + Vector3.UP * 0.35
 	trail_marker.update_targets(view == "play", supply, state.near_dog, hud.language,
 			hud.preferences.binding_name("shop"), hud.preferences.binding_name("pet_dog") if run.rank_of("pet") > 0 else "",
-			hud.options.first_steps and run.prestige_perk.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage"))
+			hud.options.first_steps and run.prestige_perks.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage"))
 
 
 func _save_campaign() -> bool:
@@ -706,7 +762,15 @@ func _restore_checkpoint(data: Dictionary, restored: Run) -> void:
 
 
 func _draw_checkpoint_flights() -> void:
+	# Serialization copies dictionaries. Reconnect the remaining arrows to the
+	# same subtotal. Older saves have no volley metadata and still land normally.
+	var volleys := {}
 	for flight: Dictionary in in_flight:
+		if flight.has("volley"):
+			var id: int = flight.volley.id
+			if not volleys.has(id):
+				volleys[id] = flight.volley
+			flight.volley = volleys[id]
 		if flight.get("source") != "rain":
 			archer.restore_flight(flight.origin, flight.end, flight.duration, flight.remaining)
 	archer.draw_arrow_rain(in_flight)
@@ -724,13 +788,13 @@ func _restart() -> void:
 			return
 		story = saved.brizno if saved.get("brizno") is Dictionary else {}
 	var next_run: Run = previous_run.replay_successor()
-	_start_next_run(next_run, story if not next_run.prestige_perk.is_empty() else {})
+	_start_next_run(next_run, story if not next_run.prestige_perks.is_empty() else {})
 
 
-func _accept_prestige(perk: String) -> void:
+func _accept_prestige(perks: Array) -> void:
 	if not campaign_started or view != "end" or hud.submenu != "confirm_prestige":
 		return
-	var next_run: Run = run.first_prestige_successor(perk)
+	var next_run: Run = run.prestige_successor(perks)
 	if next_run != null:
 		_start_next_run(next_run, dialogue.bookmark())
 
@@ -760,7 +824,7 @@ func _load_sentinel() -> void:
 		if run.sentinel_ammo == Run.SENTINEL_CAPACITY:
 			hud.notify("El depósito de la ballesta está lleno.", "The crossbow magazine is full.")
 		else:
-			hud.notify("Reservás cuatro flechas. Recogé más para cargar la ballesta.", "You keep four arrows. Gather more to load the crossbow.")
+			hud.notify("Necesitás al menos dos flechas para compartir la mitad.", "You need at least two arrows to share half.")
 		return
 	var previous := run.save_state()
 	var amount := run.load_sentinel()

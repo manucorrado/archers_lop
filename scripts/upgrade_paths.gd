@@ -147,7 +147,8 @@ const SEAMS := [
 	["damage_step_29", "damage_step_24"], ["damage_step_27", "damage_step_31"],
 ]
 
-const COSTS := {
+# The 0.14 table only fills gaps in saves without receipts.
+const LEGACY_COSTS := {
 	"damage": [0,9,9,14,21,31,46,69,103,1250], "rate": [14,21,31,46,68,103,154,231,346,346],
 	"weak": [14], "workshop": [17], "refund": [6], "recurve": [370], "longbow": [16700],
 	"spark": [18], "crit": [24], "combo": [190], "rain": [3200], "steady": [26], "wheel": [21], "capacity": [7,24],
@@ -159,6 +160,28 @@ const COSTS := {
 # price and production bonus survive the move from the earlier workshop tree.
 const SENTINEL_NODE := "wheel_step_05"
 const SEED_NODE := "wheel_step_11"
+
+# First-fork controls, repeatable ranks and major unlocks are priced separately.
+# A normal connector costs 20 seconds at (5/6) * 2^depth sap per second.
+const COSTS := {
+	"damage": [0, 9, 14, 21, 31, 46, 69, 104, 156, 1600],
+	"rate": [14, 21, 32, 48, 71, 107, 160, 240, 359, 539],
+	"weak": [14], "workshop": [17], "refund": [6], "recurve": [100], "longbow": [3200],
+	"spark": [18], "crit": [400], "combo": [100], "rain": [6400], "steady": [200],
+	"wheel": [21], "capacity": [7, 24], "pickup": [67], "pace": [67], "leap": [400],
+	"pet": [3_276_800], "damage_mult": [6400, 102_400, 1_638_400],
+	"rate_flat": [409_600, 819_200, 1_638_400, 3_276_800, 6_553_600, 13_107_200, 26_214_400, 52_428_800],
+	SENTINEL_NODE: [3200], SEED_NODE: [200],
+}
+
+static func legacy_prices(id: String, rank: int) -> Array:
+	if LEGACY_COSTS.has(id):
+		return LEGACY_COSTS[id].slice(0, rank)
+	var level := 0
+	while id != "damage":
+		id = VERTICES[id][2]
+		level += 1
+	return [roundi(level * level * 4.75) + 2]
 
 static func family(id: String) -> String:
 	if id == SENTINEL_NODE:
@@ -177,9 +200,9 @@ static func build_tree() -> Dictionary:
 	var depth := {}
 	for id: String in VERTICES:
 		var parent: String = VERTICES[id][2]
-		var level := 0 if parent.is_empty() else int(depth[parent]) + 1
+		var level := -1 if parent.is_empty() else int(depth[parent]) + 1
 		depth[id] = level
-		var costs: Array = COSTS[id] if COSTS.has(id) else [roundi(level * level * 4.75) + 2]
+		var costs: Array = COSTS[id] if COSTS.has(id) else [ceili(20.0 * 5.0 / 6.0 * (1 << level))]
 		tree[id] = {"parent": parent, "costs": costs, "family": family(id)}
 	tree.pet.extra_parent = "damage"
 	tree.pet.extra_rank = 10

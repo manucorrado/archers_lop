@@ -1,0 +1,22 @@
+El arquero del claro · Prueba interna @VERSION@ para Windows
+
+Extraé el ZIP completo. Cada acceso usa un perfil de prueba independiente.
+Volvé a abrir el mismo acceso y elegí Continuar para recuperar tu partida.
+
+Probar-produccion.cmd y Probar-dano.cmd
+Empezá dos vueltas desde cero. En una invertí en fabricar flechas y en la otra
+en aumentar el daño. Compará los tiempos del registro al romper cada árbol.
+
+Probar-taller.cmd
+Probá la Rueda de savia, que duplica la frecuencia de envío de atados de tres
+flechas. Los atados que ya salieron conservan su contenido.
+
+Probar-prestigio.cmd y Probar-guardado.cmd
+Elegí Continuar y después Hablar con Brizno. El guardado de ensayo empieza
+con el árbol 20 roto y tres medallas pendientes para comprar mejoras permanentes.
+Los tiempos de ese resumen son sintéticos. Para comprobar el guardado, confirmá
+una compra, cerrá el juego y volvé a entrar por el mismo acceso.
+
+Mantené override.cfg junto al ejecutable para separar incluso las partidas
+abiertas directamente desde ElArqueroDelClaro.exe. Los créditos de audio
+están en CREDITOS.md.

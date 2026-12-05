@@ -7,7 +7,7 @@ const Clearing := preload("res://scripts/clearing.gd")
 const Archer := preload("res://scripts/archer.gd")
 const SPAWN := Vector3(0.0, 0.0, 5.0)
 const SEED := 1129
-const SAMPLE_TREE := 6
+const SAMPLE_TREE := 8
 const GIFT_ORDER := ["D01", "D03", "D09", "D04", "D12", "D08", "D05", "D10", "D14"]
 
 var run := Run.new()
@@ -108,19 +108,25 @@ func _build_plan(route: String) -> void:
 		_append_levels("damage", 9)
 		_append_levels("rate", 1)
 		_append_levels("recurve", 1)
-	# Once their opening pays off, both spend on long-term combat power.
+	# The third route keeps the same damage opening, then fixes supply once
+	# triple shots put pressure on the quiver. Keep the two pure controls.
+	if route == "dano_con_apoyo":
+		_append_levels("wheel", 1)
+		_append_levels("capacity", 2)
+		_append_levels("pickup", 1)
 	_append_levels("weak", 1)
 	_append_levels("spark", 1)
 	_append_levels("damage_step_01", 1)
 	_append_levels("crit", 1)
 	for i in range(2, 5):
 		_append_levels("damage_step_%02d" % i, 1)
-	_append_levels("damage_mult", 3)
+	_append_levels("damage_mult", 1)
 	for i in range(1, 3):
 		_append_levels("rate_step_%02d" % i, 1)
 	_append_levels("longbow", 1)
 	_append_levels("rain", 1)
 	_append_levels("rate", 9)
+	_append_levels("damage_mult", 2)
 	_append_levels("rate_flat", 8)
 
 

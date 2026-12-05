@@ -2,6 +2,10 @@
 
 Revisión del **28 de noviembre de 2026**. Los códigos remiten a las preguntas y respuestas del autor. En futuras conversaciones y fichas de diseño, acompañar el nombre de una mejora, mecánica o fenómeno con una frase que explique **qué hace**, por ejemplo «Guarda de savia, la carta que paga más savia mientras sostenés un combo alto». Consultá la [lista breve de mejoras y prestigios](lista-de-mejoras.md) para ubicar cada nombre por su efecto. Las cifras de ejemplo explican la regla y las de prueba se deben contrastar jugando.
 
+## Actualización del 5 de diciembre
+
+La [auditoría y las prioridades](proximas-tareas.md) distinguen lo incorporado a 0.15 del diseño pendiente. Ya se pueden comparar precios por profundidad, ingreso por daño y rotura, envíos más frecuentes del taller, la diana temporal que premia solo el daño y la carga de hasta medio carcaj. El [árbol de prestigio](prestigio.md) permite combinar y reasignar mejoras permanentes entre vueltas. Las cifras y los hitos siguen en prueba. Las referencias a versiones anteriores de abajo conservan el contexto de las decisiones.
+
 ## Orden propuesto para la próxima conversación
 
 1. **Corte de demo (A03–A04, I13–I16).** Conversación cerrada el 30 de noviembre. El [acuerdo de alcance](#corte-de-demo) y las [diez prioridades para la demo](plan-de-produccion.md#diez-prioridades-para-la-demo) guían las pruebas. El árbol 20 sigue siendo el primer corte a ensayar.

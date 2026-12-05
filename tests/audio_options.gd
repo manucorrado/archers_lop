@@ -101,8 +101,19 @@ func _run() -> void:
 	game.run.arrows = 0
 	game.run.knot_stock = 4
 	game.archer.position = Game.Clearing.KNOT_PICKUP
+	var before := Time.get_ticks_msec()
 	_check(game._collect_nearby() and game.run.arrows == 4 and sound._voices.pickup.playing
 			and sound._voices.pickup.stream == Timbres.CATALOG[Timbres.PICKUP]["fabric"][2], "Ground bundles play the chosen recording")
+	var deadline: int = sound._next_pickup_ms
+	_check(deadline >= before + sound.PICKUP_MIN_MS and deadline <= Time.get_ticks_msec() + sound.PICKUP_MAX_MS,
+			"Pickup sound schedules a delay within the requested range")
+	sound._voices.pickup.stop()
+	game.run.knot_stock = 3
+	_check(game._collect_nearby() and game.run.arrows == 7 and not sound._voices.pickup.playing
+			and sound._next_pickup_ms == deadline, "Silent pickups still collect and do not extend the delay")
+	sound._next_pickup_ms = Time.get_ticks_msec()
+	game.run.knot_stock = 3
+	_check(game._collect_nearby() and sound._voices.pickup.playing, "The next eligible pickup sounds again")
 	game.archer.play_shot(game.clearing.target_center("body"))
 	_check(sound._voices.shot.playing, "The live bow uses the selected release")
 	var flight := {"end": Vector3.ZERO, "id": "body", "damage": 1, "weak_damage": 1, "serial": game.run.target_serial}

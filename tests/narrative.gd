@@ -59,7 +59,7 @@ func _check_farewell_eligibility() -> void:
 	run.apply_damage(run.hp)
 	_expect(not run.prestige_farewell_unlocked(), "Breaking a tree in the original lap keeps the farewell locked")
 	run = Game.Run.new()
-	run.prestige_perk = "damage"
+	run.prestige_perks = ["damage"]
 	run.prestige_medals = 1
 	_expect(not run.prestige_farewell_unlocked(), "The permanent purchase alone does not unlock the farewell")
 	run.apply_damage(run.hp)

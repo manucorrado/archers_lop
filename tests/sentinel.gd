@@ -24,11 +24,11 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _build(run: Run) -> void:
-	run.sap = 4000
+	run.sap = 5000
 	for id in ["damage", "workshop", "wheel", "wheel_step_01", "wheel_step_02", "wheel_step_03", "wheel_step_04"]:
 		_check(run.buy(id), "Reach the crossbow through " + id)
 	var old_rate := run.production_rate()
-	_check(run.offers()[NODE].cost == 235 and run.buy(NODE), "The outer bearing unlocks the crossbow")
+	_check(run.offers()[NODE].cost == 3200 and run.buy(NODE), "The outer bearing unlocks the crossbow")
 	_check(is_equal_approx(run.production_rate() - old_rate, 0.025), "The bearing retains its production increase")
 
 
@@ -42,10 +42,12 @@ func _rules() -> void:
 	_check(run.restore_state(legacy) and run.sentinel_ammo == 0 and run.rank_of(NODE) == 1,
 		"Owners of the old bearing can use the empty station")
 	run.arrows = 7
-	_check(run.load_sentinel() == 3 and run.arrows == 4 and run.load_sentinel() == 0, "The player always keeps four arrows")
+	_check(run.load_sentinel() == 3 and run.arrows == 4, "An odd quiver rounds the transfer down")
+	run.arrows = 1
+	_check(run.load_sentinel() == 0 and run.arrows == 1, "Keep the last arrow")
 	run.arrows = 24
-	_check(run.load_sentinel() == 8 and run.load_sentinel() == 1 and run.sentinel_ammo == 12 and run.arrows == 15,
-		"Transfers respect both the eight-arrow batch and twelve-arrow magazine")
+	_check(run.load_sentinel() == 9 and run.sentinel_ammo == 12 and run.arrows == 15,
+		"Transfers respect the remaining space in the magazine")
 	_check(run.load_sentinel() == 0 and run.arrows == 15, "A full magazine leaves the quiver untouched")
 	_check(run.tick_sentinel(0.75).is_empty(), "A loaded bolt takes two seconds")
 	var resumed := Run.new()
@@ -88,24 +90,24 @@ func _play() -> void:
 	game._sync()
 	_check(game.hud.values.near_sentinel and game.run.sentinel_ammo == 0, "Walking to the empty station identifies it in the HUD")
 	_interact(game)
-	_check(game.view == "play" and game.run.sentinel_ammo == 8 and game.run.arrows == 16, "Interaction transfers eight arrows")
+	_check(game.view == "play" and game.run.sentinel_ammo == 12 and game.run.arrows == 12, "Interaction transfers half the quiver")
 	var saved: Dictionary = SaveData.load_campaign()
-	_check(saved.run.sentinel_ammo == 8 and saved.run.arrows == 16, "The input checkpoint captures both sides of the transfer")
+	_check(saved.run.sentinel_ammo == 12 and saved.run.arrows == 12, "The input checkpoint captures both sides of the transfer")
 	game.run.sentinel_wait = 0.01
 	game._physics_process(0.02)
-	_check(game.in_flight.size() == 1 and game.run.sentinel_ammo == 7, "Firing creates one physical bolt and spends one arrow")
+	_check(game.in_flight.size() == 1 and game.run.sentinel_ammo == 11, "Firing creates one physical bolt and spends one arrow")
 	game._set_view("pause")
 	game._manual_save()
 	game._physics_process(4.0)
-	_check(game.run.sentinel_ammo == 7 and game.run.hp == game.run.max_hp(), "The paused station and flying bolt remain frozen")
+	_check(game.run.sentinel_ammo == 11 and game.run.hp == game.run.max_hp(), "The paused station and flying bolt remain frozen")
 	game._resume_campaign()
-	_check(game.view == "pause" and game.in_flight.size() == 1 and game.run.sentinel_ammo == 7, "Checkpoint reload restores the bolt exactly once")
+	_check(game.view == "pause" and game.in_flight.size() == 1 and game.run.sentinel_ammo == 11, "Checkpoint reload restores the bolt exactly once")
 	game._resume_play()
 	var balance := game.run.sap
 	var streak := game.run.combo
 	game._physics_process(0.5)
 	var effective := roundi(8 * Run.POWER[6])
-	_check(game.run.hp == game.run.max_hp() - effective and (game.run.sap - balance) * 8 + game.run.sap_remainder == effective,
+	_check(game.run.hp == game.run.max_hp() - effective and game.run.sap - balance == floori(1152.0 * effective / 41932.0),
 		"A mounted hit pays the exact base damage exchange")
 	_check(game.run.hits == 0 and game.run.shots == 0 and game.run.combo == streak and game.run.spark_hits == 0,
 		"Crossbow bolts leave manual hit, streak and spark counters intact")

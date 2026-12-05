@@ -1,0 +1,104 @@
+# Export all playable Windows variants from one source snapshot.
+param([string]$Godot = 'godot', [string]$Template = '')
+$ErrorActionPreference = 'Stop'
+$engine = (Get-Command $Godot -CommandType Application).Source
+$root = Split-Path -Parent $PSScriptRoot
+$build = Join-Path $root 'build'
+$work = Join-Path $build ('qa\export-' + [guid]::NewGuid().ToString('N'))
+$project = Join-Path $work 'project'
+$out = Join-Path $work 'out'
+$oldAppData = $env:APPDATA
+$oldLocal = $env:LOCALAPPDATA
+$oldQa = $env:ARCHER_QA_DIR
+$utf8 = New-Object Text.UTF8Encoding($false)
+$version = (Select-String '^config/version="([0-9.]+)"' "$root\project.godot").Matches.Groups[1].Value
+if (!$version) { throw 'Missing project version' }
+$kit = "$out\itch\$version"
+$profiles = 'produccion','dano','taller','prestigio','guardado'
+
+function Invoke-Engine([string]$name, [string[]]$options) {
+    $log = "$work\$name.log"
+    # Verify away from the source tree so a missing packed file cannot fall back to disk.
+    $base = if ($options -contains '--main-pack') { $env:ARCHER_QA_DIR } else { $project }
+    & $engine --headless --path $base --log-file $log @options
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path $log) -or (Select-String -Quiet 'ERROR:' $log)) {
+        throw "Godot failed during $name. See $log"
+    }
+}
+
+function Write-Cmd([string]$path, [string]$content) {
+    [IO.File]::WriteAllText($path, ($content -replace '\r?\n', "`r`n") + "`r`n", [Text.Encoding]::ASCII)
+}
+
+try {
+    New-Item -ItemType Directory -Force $project,"$kit\datos","$out\windows","$out\practice","$out\semillero" | Out-Null
+    if (!(Test-Path "$build\.gdignore")) { New-Item -ItemType File "$build\.gdignore" | Out-Null }
+    foreach ($item in 'assets','scripts','practice','main.tscn','project.godot','export_presets.cfg') {
+        Copy-Item -Recurse "$root\$item" $project
+    }
+    if ($Template) {
+        $env:APPDATA = (New-Item -ItemType Directory "$work\editor").FullName
+        $env:LOCALAPPDATA = (New-Item -ItemType Directory "$work\cache").FullName
+        $runtime = (Resolve-Path -LiteralPath $Template).Path.Replace('\','/')
+        $presets = "$project\export_presets.cfg"
+        [IO.File]::WriteAllText($presets, [IO.File]::ReadAllText($presets).Replace(
+            'custom_template/release=""', ('custom_template/release="' + $runtime + '"')), $utf8)
+    }
+    $editorProfile = $env:APPDATA
+    Invoke-Engine import @('--import')
+    $variants = @(
+        @('windows','Windows Desktop','ElArqueroDelClaro.exe','res://main.tscn'),
+        @('practice','Sala de pruebas Windows','SalaDePruebas.exe','res://practice/practice_room.tscn'),
+        @('semillero','Semillero Windows','SemilleroFugitivo.exe','res://practice/semillero/estudio.tscn')
+    )
+    foreach ($variant in $variants) {
+        $folder,$preset,$name,$scene = $variant
+        $exe = "$out\$folder\$name"
+        $env:APPDATA = $editorProfile
+        Invoke-Engine $folder @('--export-release',$preset,$exe)
+        $env:APPDATA = $env:ARCHER_QA_DIR = (New-Item -ItemType Directory "$work\$folder").FullName
+        # Boot the actual release executable, then inspect the embedded pack with the editor.
+        $log = "$work\boot-$folder.log"
+        $process = Start-Process -WindowStyle Hidden -Wait -PassThru -FilePath $exe -WorkingDirectory "$out\$folder" `
+            -ArgumentList "--headless --quit-after 10 --log-file `"$log`""
+        if ($process.ExitCode -ne 0 -or !(Test-Path $log) -or (Select-String -Quiet 'ERROR:' $log)) {
+            throw "Cannot start $exe. See $log"
+        }
+        Invoke-Engine "check-$folder" @('--main-pack',$exe,'--script',"$PSScriptRoot\windows\check_pack.gd",
+            '--quit-after','120','--',$version,$scene)
+        if ((Get-FileHash "$work\$folder\scripts.sha256").Hash -ne (Get-FileHash "$work\windows\scripts.sha256").Hash) {
+            throw "Shared scripts differ in $folder"
+        }
+    }
+
+    Copy-Item "$out\windows\ElArqueroDelClaro.exe","$project\assets\audio\freesound\CREDITOS.md" $kit
+    Copy-Item "$work\windows\arbol20.save" "$kit\datos"
+    $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ElArqueroDelClaro-Prueba-$version`"`n"
+    [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)
+    $readme = [IO.File]::ReadAllText("$PSScriptRoot\windows\LEEME.txt").Replace('@VERSION@',$version)
+    [IO.File]::WriteAllText("$kit\LEEME.txt", $readme, $utf8)
+    foreach ($profile in $profiles) {
+        $cmd = [IO.File]::ReadAllText("$PSScriptRoot\windows\probar.cmd").Replace('@VERSION@',$version).Replace('@PROFILE@',$profile)
+        Write-Cmd "$kit\Probar-$profile.cmd" $cmd
+        Write-Cmd "$out\windows\Probar-$profile.cmd" ('@call "%~dp0..\itch\'+$version+'\Probar-'+$profile+'.cmd" %*')
+    }
+    foreach ($mode in 'horquilla','vaina') {
+        Write-Cmd "$out\semillero\Empezar-por-la-$mode.cmd" ('@start "" "%~dp0SemilleroFugitivo.exe" -- --'+$mode)
+    }
+    Compress-Archive "$kit\*" "$out\itch\ElArqueroDelClaro-$version-prueba-interna-win64.zip"
+    Compress-Archive "$out\semillero\*" "$work\SemilleroFugitivo-Windows.zip"
+    Move-Item -LiteralPath "$work\SemilleroFugitivo-Windows.zip" -Destination "$out\semillero"
+
+    # Only replace playable files once every variant has passed. Keep unrelated files and saves.
+    foreach ($file in Get-ChildItem -LiteralPath $out -Recurse -File) {
+        $target = Join-Path $build $file.FullName.Substring($out.Length + 1)
+        New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+        Move-Item -LiteralPath $file.FullName -Destination $target -Force
+    }
+    Write-Host "Windows $version verified. Packages in $build. Logs in $work"
+}
+finally {
+    $env:APPDATA = $oldAppData
+    $env:LOCALAPPDATA = $oldLocal
+    $env:ARCHER_QA_DIR = $oldQa
+}

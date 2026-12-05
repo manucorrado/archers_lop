@@ -118,10 +118,13 @@ func _run() -> void:
 	_check(room.game.run.shots > volleys_before and room.game.run.arrows < initial_arrows, "A shot consumes route ammunition")
 	await _toggle_panel()
 	_check(paused and room.panel.visible, "F2 returns from combat to a paused panel")
-	for target: int in [10, 20]:
+	for target: int in [10, 15, 15, 20]:
 		room.stage_choice.select(room.stage_choice.get_item_index(target))
 		await _click("IrAlArbol")
 		_check(room.game.run.stage == target and room.game.run.hp == room.game.run.max_hp(), "Prepare tree " + str(target))
+		if target == 15:
+			_check(room.game.run.fork_wave.time == 0, "Restarting the encounter starts a fresh wave")
+			room.game.run.fork_wave.tick(3.0)
 	room.sap_value.value = 12345
 	room.arrows_value.value = 9
 	await _click("AplicarRecursos")

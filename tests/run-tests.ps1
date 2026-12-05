@@ -37,7 +37,7 @@ try {
         throw 'Falló la importación de los recursos del juego.'
     }
     if (-not $PrestigeCheckpointsOnly) {
-        foreach ($suite in 'save_recovery', 'act_rules', 'upgrade_map', 'first_steps_and_records', 'first_prestige', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'practice_room', 'prototype_smoke') {
+        foreach ($suite in 'save_recovery', 'act_rules', 'upgrade_map', 'first_steps_and_records', 'first_prestige', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'fork_boss', 'practice_room', 'prototype_smoke') {
             Invoke-GameTest $suite
         }
     }

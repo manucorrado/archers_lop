@@ -2,6 +2,8 @@
 
 La build que se está equilibrando tiene veinte árboles. La primera demo pública debe incluir el prestigio, que permite reiniciar la vuelta con una mejora permanente. La cantidad total de árboles y los jefes posteriores de la campaña dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
 
+**Seguimiento del 5 de diciembre.** El [balance de la prueba 0.15](proximas-tareas.md) actualiza el orden de abajo. Las dos partidas iniciales ya dieron observaciones, el árbol de prestigio admite más de una vuelta y el taller envía grupos de tres con el doble de frecuencia al mejorarlo. Repetir la comparación con los precios nuevos. La despedida sigue pendiente del texto del autor.
+
 ## Conversación de corte de demo
 
 El primer ensayo llega al árbol 20. Se comparan dos partidas desde cero, una dedicada a producir flechas y otra a aumentar el daño hasta poder encadenar sueltas de tres flechas. En la candidata pública también se debe poder reiniciar con Brizno, probar una compra permanente y encontrar su primera frase irreverente. El acuerdo y la regla para acortar la demo están en [decisiones pendientes](decisiones-pendientes.md#corte-de-demo).

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anillos de memoria · Prestigio con Brizno</title>
+<style>
+:root{--ink:#273b30;--pine:#164e42;--rust:#904723;--line:#ac9a79;--cream:#fbf3dd;color:var(--ink);font:16px/1.4 "Segoe UI",sans-serif;background:#e5d3ae}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 25%,#fff6dc,#e6c99a)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.075;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' width='140' height='140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' opacity='.9' d='M0 0h140v140H0z'/%3E%3C/svg%3E")}
+main{width:min(1200px,95vw);padding:clamp(12px,3vh,30px) 0}
+header,footer,.total,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:0 1% 15px;border-bottom:3px double var(--line)}
+h1,h2,p,dl,dd{margin:0}
+h1,h2,.name,.number,.total strong{font:normal 2rem Georgia,serif}
+h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.035em;line-height:1.12;margin-top:4px}
+.small,dt.tag,.status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--rust)}
+aside{padding:clamp(16px,2vw,32px);border-left:1px solid var(--line);align-self:center}
+.workspace{display:grid;grid-template-columns: minmax(0, 2.5fr) minmax(270px,1fr);align-items:center}
+.tree{position:relative;height:clamp(355px,65vh,510px);overflow:hidden}
+.wood{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.options{position:absolute;left:49%;right:3%;top:0;bottom:0;display:grid;grid-template-rows:repeat(3,1fr)}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible{outline:3px solid #125eb0;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.choice{position:relative;text-align:left;display:flex;align-items:center;padding:0;width:100%;align-self:center;gap:clamp(10px,1.2vw,20px);border-radius:8px}
+.icon{flex:none;width:clamp(54px,6.5vw,82px);aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--pine);border-radius:50%;background:var(--cream);outline:1px solid var(--pine);outline-offset:3px;color:var(--pine)}
+.icon svg{width:66%;height:66%}
+.choice:hover .icon{box-shadow:0 0 0 8px #a55c222c}
+.choice[aria-pressed=true] .icon{background:var(--pine);color:var(--cream)}
+.choice[aria-pressed=true] .status{color:var(--pine)}
+.name{display:block;font-size:clamp(21px,2.05vw,31px);line-height:1.1;margin-bottom:4px}
+.desc,.status{display:block}
+.desc{font-size:clamp(14px,1.3vw,18px)}
+.status{margin-top:7px;font-size:11px;letter-spacing:.09em}
+.number{font-size:24px;font-style:italic;display:block;text-align:right}
+h2{font-size:clamp(26px,2.45vw,36px)}
+dl{display:grid;grid-template-columns:1fr auto;gap:10px;margin:20px 0 16px}
+dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.total{border-top:1px solid var(--line);padding:8px 0 14px;font-weight:600}
+.total strong{font-size:36px}
+#hint{min-height:4.3em;font-size:15px}
+.primary{padding:13px 20px;background:var(--pine);color:var(--cream);font-weight:600;border-radius:4px}
+.primary:not(:disabled):hover{background:#10392e}
+#review{width:100%;margin-top:10px}
+footer{border-top:3px double var(--line);padding:11px 1% 0;font-size:14px}
+.link{text-decoration:underline;text-underline-offset:4px;font-weight:600;padding:7px 0}
+dialog{color:inherit;background:var(--cream);width:min(480px,92vw);border:1px solid var(--line);padding:30px;box-shadow:0 16px 90px #172f273d}
+dialog::backdrop{background:#14251ec4}
+dialog p{margin:15px 0}
+dialog li{margin:6px 0}
+.actions{border-top:1px solid var(--line);padding-top:18px}
+@media(max-height:610px) and (min-width:741px){main{padding:6px 0}header{padding-bottom:4px}h1{font-size:30px}.tree{height:max(300px,calc(100svh - 122px))}aside{padding:8px 16px}dl{gap:4px;margin:8px 0}#hint{min-height:3em}.total{padding:2px 0}footer{padding-top:2px}.icon{width:54px}}
+@media(max-width:740px){.workspace{display:block}main{width:91vw}header{align-items:flex-start;flex-wrap:wrap}.number{display:inline;margin-left:12px;font-size:17px}h1{font-size:34px}.tree{height:360px}.wood{width:75%;left:-8%}.options{left:28%;right:1%}.name{font-size:23px}.icon{width:46px}.choice{gap:12px}.status{font-size:10px}.desc{font-size:14px}aside{border-top:1px solid var(--line);border-left:0;padding:18px 0}dl{margin:12px 0;gap:5px}#hint{min-height:auto}footer{flex-wrap:wrap;gap:3px}}
+@media(max-height:500px) and (min-width:741px){.tree{height:max(290px,calc(100svh - 138px))}aside{padding-block:2px}}
+@media(max-width:740px){.wood{width:66%;left:0}.portrait{transform:translate(142px,237px) scale(1.62,.82)}}
+@media(min-width:530px) and (max-width:740px){.portrait{transform:translate(142px,237px) scale(1.3,.87)}}
+</style>
+<main>
+<header><div><div class="small">Prestigio · Mejoras permanentes</div><h1>Anillos de memoria</h1></div>
+<div><span class="small" id="lap"></span><span class="number">Árbol 20 completado</span></div></header>
+<div class="workspace">
+<section class="tree" aria-label="Ramas de Brizno">
+<svg class="wood" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+ <g id="leaf" fill="#546946" stroke="#273d2b" stroke-width="1.3">
+  <path d="M0 0Q6 -25 51 -16Q29 9 0 0Z"/>
+  <path d="M1 0L46 -15M10 -3l7 -10M17 -5l8 -10M24 -8l7 -7M10 -3l13 2M18 -6l12 2M26 -9l10 1" stroke="#f7edcb" fill="none" stroke-width=".9"/>
+ </g>
+ <g id="sprig"><path d="M0 0Q48 -12 87 -62" stroke="#3d5136" stroke-width="3" fill="none"/>
+ <use href="#leaf" transform="translate(15 -5) rotate(-64) scale(.93)"/><use href="#leaf" transform="translate(24 -11) rotate(28)"/>
+ <use href="#leaf" transform="translate(44 -23) rotate(-64) scale(.75)"/><use href="#leaf" transform="translate(56 -32) rotate(13) scale(.8)"/>
+ <use href="#leaf" transform="translate(67 -42) rotate(-32) scale(.89)"/></g>
+ <path id="twig0" d="M137 240C265 248 213 80 435 80"/>
+ <path id="twig1" d="M137 240Q265 221 435 240"/>
+ <path id="twig2" d="M137 240C280 232 211 400 435 400"/>
+</defs>
+<g id="rings" transform="translate(132 237)"></g>
+<g id="branches" fill="none" stroke="#635037" stroke-width="9" stroke-linecap="round">
+ <use href="#twig0"/><use href="#twig1"/><use href="#twig2"/>
+</g>
+<g fill="none" stroke="#f2c989" stroke-width="2"><use href="#twig0"/><use href="#twig1"/><use href="#twig2"/></g>
+<use href="#sprig" transform="translate(213 193) rotate(-90) scale(.86)"/>
+<use href="#sprig" transform="translate(265 123) rotate(-19) scale(.85)"/>
+<use href="#sprig" transform="translate(271 237) rotate(1) scale(.86)"/>
+<use href="#sprig" transform="translate(300 236) scale(.71 -.71)"/>
+<use href="#sprig" transform="translate(218 282) rotate(88) scale(.92 -.92)"/>
+<use href="#sprig" transform="translate(272 361) rotate(8) scale(.78 -.78)"/>
+<use href="#sprig" transform="translate(86 175) rotate(-101)"/>
+<use href="#sprig" transform="translate(96 317) rotate(158) scale(1 -1)"/>
+<g class="portrait" transform="translate(132 237)" stroke="#473722" stroke-linejoin="round">
+ <circle r="77" fill="#fff0c6" stroke-width="3"/><circle r="70" fill="none" stroke-dasharray="2 3"/>
+ <g stroke-width="2.5">
+ <path fill="#548671" d="M-14 12Q-36 -5 -57 -8Q-57 7 -44 16L-53 15Q-44 36 -12 34M14 12Q36 -5 57 -8Q57 7 44 16L53 15Q44 36 12 34"/>
+ <path d="M-48 3L-17 24M48 3L17 24M-42 22L-20 30M42 22L20 30" stroke="#e9d396" stroke-width="1.4"/>
+ <path fill="#f9e5bb" d="M-22 47L-18 13Q-37 3 -27 -20L-36 -46Q-21 -46 -14 -26Q0 -30 14 -26Q21 -46 36 -46L27 -20Q37 3 18 13L22 47Q0 54 -22 47Z"/>
+ <path d="M0 -27Q7 -42 -6 -51" fill="none"/><circle cx="-10" cy="-52" r="6" fill="#da933a"/>
+ <path d="M-3 -52Q4 -64 14 -57Q9 -47 -3 -52M-23 9Q0 18 23 9L22 19Q2 26 -22 19Z" fill="#39735f"/>
+ <path d="M-18 21L18 42" stroke-width="5" stroke="#905734"/><rect x="5" y="29" width="22" height="17" fill="#b16c3c"/>
+ <path d="M6 30L16 37L27 30" fill="#fff2ca" stroke-width="1.6"/>
+ </g>
+ <g fill="#302f27"><circle cx="-15" cy="-9" r="3"/><circle cx="15" cy="-9" r="3"/><path d="M-4 -5H4L0 -1Z"/></g>
+ <path d="M-5 2Q0 6 5 2" fill="none"/><path d="M-23 -1h7M16 -1h7" stroke="#c77c62" stroke-width="3"/>
+ <rect x="-55" y="65" width="110" height="30" rx="2" fill="#284e3e"/>
+ <text y="86" text-anchor="middle" fill="#fff4d3" stroke="none" font-family="Georgia" font-size="20">Brizno</text>
+</g>
+</svg>
+<div class="options" id="choices"></div>
+</section>
+<aside aria-label="Reparto de medallas">
+<div class="small">Al cerrar la vuelta</div><h2>Tus medallas</h2>
+<dl><dt>Libres</dt><dd id="bank"></dd><dt>Ya invertidas</dt><dd id="paid"></dd><dt>Por cobrar</dt><dd id="award"></dd><dt>Selección nueva</dt><dd id="cost"></dd></dl>
+<div class="total">Saldo al volver <strong id="balance" aria-live="polite"></strong></div>
+<p id="hint" role="status"></p>
+<button class="primary" id="review">Revisar reinicio →</button>
+</aside>
+</div>
+<footer><span>Simulación sin guardado · Elegí con clic o con Tab y Enter.</span><button class="link" id="switch"></button></footer>
+</main>
+<dialog aria-labelledby="heading" id="reviewDialog">
+<div class="small">Prestigio con Brizno</div>
+<h2 id="heading"></h2><ul id="list"></ul>
+<p id="summary"></p><p id="reset"></p>
+<div class="actions"><button class="link" id="back" autofocus>Volver al árbol de prestigio</button><button id="accept" class="primary"></button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+// Curvas cerradas irregulares, con vetas finas entre los anillos de cada año.
+let grain='';
+for(let n=1;n<=35;n++){
+ const points=[];
+ for(let k=0;k<241;k++){
+  const t=k*Math.PI/120;
+  const r=n*6.8*(1+.04*Math.sin(3*t+n/20)+.028*Math.sin(5*t)+.019*Math.cos(8*t+n/8)+.009*Math.sin(19*t)+.004*Math.cos(38*t+n));
+  points.push((r*Math.cos(t)).toFixed(1)+' '+(r*.96*Math.sin(t)).toFixed(1));
+ }
+ const heavy=n%4===0;
+ grain+='<path d="M'+points.join('L')+'Z" fill="'+(n===35?'#edcd91':'none')+'" stroke="#946738" stroke-width="'+(n===35?6:heavy?2:.9)+'" opacity="'+(n===35?.66:heavy?.61:.47)+'"/>';
+}
+$('rings').innerHTML=grain;
+$('rings').prepend($('rings').lastElementChild);
+const effects=[
+ ['Fuerza','+50 % de daño del arco','<path d="M9 47L46 10M29 14L48 8L42 27L37 18Z" fill="currentColor"/><path d="M20 36L10 35L4 42L14 42L14 52L21 45Z"/>'],
+ ['Ritmo','+50 % de cadencia del arco','<path d="M4 28H50M37 16L50 28L37 40M9 20L17 28L9 36M19 20L27 28L19 36M13 10H31M13 46H31"/>'],
+ ['Savia','×2 savia por daño y rotura','<path d="M28 4C24 14 11 25 11 35A17 17 0 0 0 45 35C45 25 32 14 28 4Z"/><path d="M18 33Q16 42 26 45M32 20L37 30"/>']
+];
+let lap,owned,picks,confirmed=false;
+const award=()=>lap===1?3:1, bank=()=>lap===1?0:1, left=()=>bank()+award()+2*(owned.length-picks.size);
+const buttons=effects.map(([name,desc,icon],i)=>{
+ const b=document.createElement('button');b.className='choice';
+ b.innerHTML='<span class="icon"><svg aria-hidden="true" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">'+icon+'</svg></span><span><span class="name">'+name+'</span><span class="desc">'+desc+'</span><span class="status"></span></span>';
+ b.onclick=()=>{
+  if(picks.has(i))picks.delete(i);
+  else if(left()>=2)picks.add(i);
+  else if(lap===1)picks=new Set([i]);
+  else{$('hint').textContent='Quitá una rama elegida para liberar dos medallas antes de agregar otra.';return}
+  draw();
+ };
+ $('choices').append(b);return b;
+});
+function draw(){
+ $('lap').textContent=lap===1?'Primera vuelta':'Segunda vuelta';
+ $('bank').textContent=bank();$('paid').textContent=owned.length*2;$('award').textContent='+'+award();
+ $('cost').textContent=picks.size?'−'+picks.size*2:'0';$('balance').textContent=left();
+ $('hint').textContent=lap===1?'Elegí una rama para la próxima vuelta. Podés cambiarla hasta confirmar.':'Podés combinar dos ramas. Para recuperar medallas, volvé a tocar una de las elegidas.';
+ $('switch').textContent=lap===1?'Probar la segunda vuelta':'Volver a la primera vuelta';
+ $('review').disabled=!picks.size;
+ buttons.forEach((b,i)=>{
+  const active=picks.has(i);b.setAttribute('aria-pressed',active);
+  b.querySelector('.status').textContent=(active?'✓ Elegida · ':'')+'2 medallas'+(owned.includes(i)?' · Actual':'');
+  $('branches').children[i].setAttribute('stroke',active?'#0b6854':'#635037');
+  $('branches').children[i].setAttribute('stroke-width',active?13:8);
+ });
+}
+function start(n,first=0){lap=n;owned=n===1?[]:[first];picks=new Set(owned);draw()}
+$('switch').onclick=()=>start(lap===1?2:1,[...picks][0]??0);
+$('review').onclick=()=>{
+ confirmed=false;
+ $('heading').textContent='¿Volvés al árbol 1?';
+ $('list').replaceChildren(...[...picks].map(i=>{const li=document.createElement('li');li.textContent=effects[i][1];return li}));
+ $('summary').textContent='Cobrás '+award()+'. Quedan '+picks.size*2+' medallas invertidas y '+left()+' libres. Conservás las mejoras elegidas, las medallas, los récords, los ajustes y los relatos que ya escuchaste.';
+ $('reset').textContent='Volvés con el arco de rama y 24 flechas. Se reinician la savia, las compras del Atlas, los demás arcos, las cartas y los depósitos.';
+ $('back').hidden=false;$('accept').textContent='Confirmar y volver';$('reviewDialog').showModal();
+};
+$('back').onclick=()=>$('reviewDialog').close();
+$('accept').onclick=()=>{
+ if(confirmed){$('reviewDialog').close();start(lap===1?2:1,[...picks][0]);$('switch').focus();return}
+ confirmed=true;$('heading').textContent='De vuelta en el claro';
+ $('summary').textContent='Árbol 1 · 24 flechas · 0 de savia · '+left()+' en medallas libres.';
+ $('reset').textContent='Reinicio simulado. Tu partida sigue intacta.';
+ $('back').hidden=true;$('accept').textContent=lap===1?'Probar la segunda vuelta':'Repetir desde el inicio';
+};
+start(1);
+</script>
+</html>

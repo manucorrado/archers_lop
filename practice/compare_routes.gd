@@ -14,7 +14,7 @@ const COLUMNS := ["route", "tree", "active_s", "total_s", "empty_s", "walking_s"
 func _initialize() -> void:
 	var write := "--write" in OS.get_cmdline_user_args()
 	var lines := PackedStringArray([",".join(COLUMNS)])
-	for route: String in ["taller", "dano"]:
+	for route: String in ["taller", "dano", "dano_con_apoyo"]:
 		var pilot := Pilot.new()
 		if not pilot.simulate(route):
 			_fail(pilot.failure)
@@ -30,6 +30,9 @@ func _initialize() -> void:
 				else:
 					values.append(str(value))
 			lines.append(",".join(values))
+		if route == "dano_con_apoyo":
+			print("%s: %d árboles, %.1f s de juego modelado." % [route, pilot.rows.size(), pilot.run.elapsed])
+			continue
 		var path := "res://practice/scenarios/%s.json" % route
 		var json := JSON.stringify(pilot.sample, "\t", true, true) + "\n"
 		if write:
@@ -54,7 +57,7 @@ func _initialize() -> void:
 	elif FileAccess.get_file_as_string(RESULT) != table:
 		_fail("Cambió la comparación por árbol. Revisar la política, las reglas y la evidencia.")
 		return
-	print("PASS: dos rutas completas y dos escenarios restaurables.")
+	print("PASS: tres rutas completas y dos escenarios restaurables.")
 	quit(0)
 
 
