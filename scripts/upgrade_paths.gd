@@ -162,15 +162,19 @@ const SENTINEL_NODE := "wheel_step_05"
 const SEED_NODE := "wheel_step_11"
 
 # First-fork controls, repeatable ranks and major unlocks are priced separately.
-# A normal connector costs 20 seconds at (5/6) * 2^depth sap per second.
+# Early connectors cost 20 seconds at (5/6) * 2^depth sap per second.
+# Keep the workshop affordable before tree 11. Spread the late budget over
+# the outer arrow and quiver branches, with smaller relative steps at the rim.
+const OUTER_COSTS := [8_000, 64_000, 360_000, 1_600_000, 2_600_000, 3_600_000, 4_600_000, 5_600_000]
+const GEAR_COSTS := [1_800, 2_600, 3_600, 4_800, 6_200]
 const COSTS := {
 	"damage": [0, 9, 14, 21, 31, 46, 69, 104, 156, 1600],
 	"rate": [14, 21, 32, 48, 71, 107, 160, 240, 359, 539],
 	"weak": [14], "workshop": [17], "refund": [6], "recurve": [100], "longbow": [3200],
 	"spark": [18], "crit": [400], "combo": [100], "rain": [6400], "steady": [200],
 	"wheel": [21], "capacity": [7, 24], "pickup": [67], "pace": [67], "leap": [400],
-	"pet": [3_276_800], "damage_mult": [6400, 102_400, 1_638_400],
-	"rate_flat": [409_600, 819_200, 1_638_400, 3_276_800, 6_553_600, 13_107_200, 26_214_400, 52_428_800],
+	"pet": [3_276_800], "damage_mult": [6400, 102_400, 4_915_200],
+	"rate_flat": [409_600, 819_200, 1_228_800, 1_638_400, 2_048_000, 2_457_600, 2_867_200, 3_276_800],
 	SENTINEL_NODE: [3200], SEED_NODE: [200],
 }
 
@@ -202,7 +206,14 @@ static func build_tree() -> Dictionary:
 		var parent: String = VERTICES[id][2]
 		var level := -1 if parent.is_empty() else int(depth[parent]) + 1
 		depth[id] = level
-		var costs: Array = COSTS[id] if COSTS.has(id) else [ceili(20.0 * 5.0 / 6.0 * (1 << level))]
+		var costs: Array
+		if COSTS.has(id):
+			costs = COSTS[id]
+		elif level >= 7:
+			var outer := GEAR_COSTS if family(id) == "wheel_step" else OUTER_COSTS
+			costs = [outer[level - 7]]
+		else:
+			costs = [ceili(20.0 * 5.0 / 6.0 * (1 << level))]
 		tree[id] = {"parent": parent, "costs": costs, "family": family(id)}
 	tree.pet.extra_parent = "damage"
 	tree.pet.extra_rank = 10

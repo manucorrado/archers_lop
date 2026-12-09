@@ -38,10 +38,13 @@ func _check() -> void:
 		_fail("No compiled game scripts to compare")
 		return
 	if scene == "res://main.tscn":
+		if not _write_notices(profile):
+			_fail("Cannot write engine notices")
+			return
 		var run := Run.new()
 		run.stage = Run.HEALTH.size()
 		run.hp = 1
-		run.damage_part(1, "body", false, "bow")
+		run.damage_part(1, "body", "bow")
 		var checkpoint := {"run": run.save_state(), "pose": {}, "brizno": {}, "shot_wait": 0.0,
 			"branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
 		if Save.has_campaign() or not Save.store_campaign(checkpoint) \
@@ -66,6 +69,24 @@ func _check() -> void:
 	await process_frame
 	await process_frame
 	quit()
+
+
+func _write_notices(profile: String) -> bool:
+	var file := FileAccess.open(profile + "/GODOT.txt", FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_line("Godot Engine · https://godotengine.org/license/")
+	file.store_line(Engine.get_license_text())
+	for component in Engine.get_copyright_info():
+		file.store_line("\n" + component.name)
+		for part in component.parts:
+			file.store_line(", ".join(part.copyright))
+			file.store_line(part.license)
+	var licenses := Engine.get_license_info()
+	for id in licenses:
+		file.store_line("\n" + id + "\n" + licenses[id])
+	file.flush()
+	return file.get_error() == OK
 
 
 func _fail(message: String) -> void:

@@ -1,73 +1,63 @@
 extends Control
-## A shared root and one independently refundable branch per permanent effect.
+## The three branches of Brizno's tree can be reassigned before committing a lap.
 signal chosen(id: String)
 
-const GREEN := Color("#123d39")
-const JADE := Color("#9ae1be")
-const IVORY := Color("#fff5dc")
-const GOLD := Color("#f3c270")
-const DIM := Color("#9ebcb2")
+const RINGS := preload("res://assets/anillos_brizno.svg")
+const INK := Color("#163f34")
+const PAPER := Color("#fff9e9")
+const GOLD := Color("#af7024")
+const DIM := Color("#706e61")
+const HEIGHT := 366.0
+const ART_WIDTH := HEIGHT * 450.0 / 480.0
 
 var leaves: Array[Button] = []
-var selected: Array = []
-var root_title := ""
 var face: Font
 
 
 func build(effects: Dictionary, allocation: Array, available: int, price: int,
 		english: bool, font: Font, focus_id: String) -> void:
 	face = font
-	selected = allocation.duplicate()
-	root_title = "Brizno"
-	custom_minimum_size = Vector2(654, 232)
+	custom_minimum_size = Vector2(740, HEIGHT)
 	for id: String in effects:
-		var active := id in selected
+		var active := id in allocation
 		var locked := not active and available < price
 		var button := Button.new()
 		button.name = id
 		button.text = effects[id]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.disabled = locked
-		var hint := ("Selected" if english else "Elegida") if active else (
+		var hint := ("Selected. Press to refund" if english else "Elegida. Pulsá para devolver") if active else (
 			("Need medals" if english else "Faltan medallas") if locked else ("Available" if english else "Disponible"))
 		button.accessibility_name = "%s · %s · %d %s" % [button.text, hint, price, "medals" if english else "medallas"]
 		button.tooltip_text = button.accessibility_name
 		button.add_theme_font_override("font", font)
-		button.add_theme_font_size_override("font_size", 18)
-		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		button.add_theme_font_size_override("font_size", 22)
+		for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var box := StyleBoxFlat.new()
-			box.bg_color = Color("#205347") if active else Color("#163631")
-			box.border_color = GOLD if active else DIM
-			box.set_border_width_all(2 if active else 1)
-			box.set_corner_radius_all(12)
-			box.content_margin_top = 27
-			box.content_margin_bottom = 23
+			box.bg_color = INK if active else PAPER
+			box.border_color = INK if active else Color("#c4b393")
+			box.set_border_width_all(1)
+			box.set_corner_radius_all(40)
+			box.content_margin_left = 88
+			box.content_margin_right = 80
 			if state == "hover" or state == "pressed":
-				box.bg_color = Color("#286052")
+				box.bg_color = Color("#285e49") if active else Color("#f9e8c1")
 			if state == "focus":
 				box.draw_center = false
-				box.border_color = IVORY
+				box.border_color = GOLD
 				box.set_expand_margin_all(4)
 				box.set_border_width_all(2)
 			button.add_theme_stylebox_override(state, box)
-			button.add_theme_color_override("font_" + ("color" if state == "normal" else state + "_color"), DIM if locked else IVORY)
+			var key := "font_color" if state == "normal" else "font_" + state + "_color"
+			button.add_theme_color_override(key, DIM if locked else (PAPER if active else INK))
 		button.pressed.connect(chosen.emit.bind(id))
 		add_child(button)
 		leaves.append(button)
-		var status := Label.new()
-		status.text = hint
-		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status.add_theme_font_override("font", font)
-		status.add_theme_font_size_override("font_size", 15)
-		status.add_theme_color_override("font_color", GOLD if active else DIM)
-		status.mouse_filter = MOUSE_FILTER_IGNORE
-		button.add_child(status)
-		status.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-		status.offset_top = -27
-		var mark := Control.new()
-		mark.mouse_filter = MOUSE_FILTER_IGNORE
-		button.add_child(mark)
-		mark.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-		mark.draw.connect(_draw_mark.bind(mark, id, GOLD if active else DIM))
+		var art := Control.new()
+		art.mouse_filter = MOUSE_FILTER_IGNORE
+		button.add_child(art)
+		art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		art.draw.connect(_draw_node.bind(art, id, active, locked, price))
 		if id == focus_id and not locked:
 			button.grab_focus()
 	if not leaves.any(func(b: Button): return b.has_focus()):
@@ -79,8 +69,11 @@ func build(effects: Dictionary, allocation: Array, available: int, price: int,
 	_layout()
 
 
-func _draw_mark(canvas: Control, id: String, ink: Color) -> void:
-	var p := Vector2(canvas.size.x / 2, 19)
+func _draw_node(canvas: Control, id: String, active: bool, locked: bool, price: int) -> void:
+	var ink := DIM if locked else INK
+	var p := Vector2(39, 39)
+	canvas.draw_circle(p, 31, PAPER, true, -1, true)
+	canvas.draw_arc(p, 30, 0, TAU, 64, GOLD if active else ink, 2, true)
 	match id:
 		"damage":
 			canvas.draw_polyline([p + Vector2(-9, 10), p + Vector2(9, -8), p + Vector2(7, 2)], ink, 2.5, true)
@@ -91,34 +84,23 @@ func _draw_mark(canvas: Control, id: String, ink: Color) -> void:
 		"sap":
 			canvas.draw_colored_polygon([p + Vector2(0, -11), p + Vector2(-7, 3), p + Vector2(7, 3)], ink)
 			canvas.draw_circle(p + Vector2(0, 3), 7, ink, true, -1, true)
+	var badge := Vector2(canvas.size.x - 56, 39)
+	if active:
+		canvas.draw_polyline([badge + Vector2(-9, 0), badge + Vector2(-2, 7), badge + Vector2(12, -9)], PAPER, 3.5, true)
+	else:
+		var metal := DIM if locked else GOLD
+		canvas.draw_circle(badge, 10, metal, true, -1, true)
+		canvas.draw_arc(badge, 6, 0, TAU, 32, PAPER, 1, true)
+		canvas.draw_string(face, badge + Vector2(16, 7), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, ink)
 
 
 func _layout() -> void:
-	var step := (size.x - 22) / leaves.size()
+	var start := roundf(ART_WIDTH - 18)
 	for i in leaves.size():
-		leaves[i].position = Vector2(16 + i * step, 18)
-		leaves[i].size = Vector2(step - 10, 88)
-	queue_redraw()
+		leaves[i].position = Vector2(start, HEIGHT * (i + 0.5) / leaves.size() - 39)
+		leaves[i].size = Vector2(size.x - start - 8, 78)
 
 
 func _draw() -> void:
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = GREEN
-	panel.set_corner_radius_all(14)
-	draw_style_box(panel, Rect2(Vector2.ZERO, size))
-	var stem := Vector2(size.x / 2, 175)
-	for button in leaves:
-		var end := button.position + Vector2(button.size.x / 2, button.size.y)
-		var active := str(button.name) in selected
-		var ink := GOLD if active else DIM
-		var line := Curve2D.new()
-		line.add_point(stem, Vector2.ZERO, Vector2(0, -48))
-		line.add_point(end, Vector2(0, 49))
-		draw_polyline(line.get_baked_points(), ink, 4 if active else 1.6, true)
-		draw_circle(end, 5, ink, true, -1, true)
-	draw_circle(stem, 24, GREEN)
-	draw_arc(stem, 23, 0, TAU, 64, JADE, 2, true)
-	for side in [-1, 1]:
-		draw_colored_polygon([stem + Vector2(0, 10), stem + Vector2(side * 15, -9),
-			stem + Vector2(side * 5, -5)], JADE)
-	draw_string(face, Vector2(0, 219), root_title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, IVORY)
+	draw_texture_rect(RINGS, Rect2(0, 0, ART_WIDTH, HEIGHT), false)
+	draw_string(face, Vector2(50, 261), "Brizno", HORIZONTAL_ALIGNMENT_CENTER, 100, 19, INK)

@@ -50,7 +50,7 @@ const UPGRADES := {
 	"spark": ["Chispa de copa", "Canopy spark", "Cada ocho aciertos, una descarga le hace daño extra al blanco.", "Every eight hits, a spark deals extra damage to the target."],
 	"refund": ["Recuperar savia", "Reclaim sap", "Con un clic derecho sobre una mejora comprada, devolvés un nivel y recuperás lo que pagaste.", "Right-click a purchased upgrade to return one level and recover the sap you spent."],
 	"longbow": ["Arco largo", "Longbow", "Desbloqueá un tercer arco. Sus flechas pegan más fuerte que las del arco rápido.", "Unlock a third bow. Its arrows hit harder than the recurve bow’s."],
-	"combo": ["Buena racha", "On a roll", "Desbloqueá el combo. Los aciertos seguidos dan savia extra y los puntos débiles hacen crecer la racha más rápido.", "Unlock the combo. Consecutive hits earn bonus sap and weak points build your streak faster."],
+	"combo": ["Buena racha", "On a roll", "Cada suelta que acierta suma un 2,5 % de daño a las siguientes, hasta un 50 %. Un acierto preciso suma un 5 % en su lugar. Sin aciertos, el bono empieza a bajar tras unos segundos.", "Each release that hits adds 2.5% damage to future shots, up to 50%. A precision hit adds 5% instead. After a few seconds without a hit, the bonus fades."],
 	"rain": ["Lluvia de flechas", "Arrow rain", "Por cada flecha que soltás, caen tres más sobre el mismo lugar. Solo la primera sale de tu carcaj.", "Every arrow you release calls three more down on the same spot. Only the original comes from your quiver."],
 	"crit": ["Golpe crítico", "Critical hit", "Cada vez que disparás hay un 10 % de probabilidad de que todas las flechas de ese tiro hagan el doble de daño.", "Each shot has a 10% chance to deal double damage with every arrow in that volley."],
 	"steady": ["Tiro sostenido", "Steady fire", "Encadená cuatro disparos sin parar para ganar un 20 % de daño.", "Fire four shots without a break to gain 20% damage."],
@@ -429,7 +429,7 @@ func _build_overlay() -> void:
 	var wide := submenu in ["test_times", "run_log"] or (submenu.is_empty() and current_view == "gift")
 	card.custom_minimum_size.x = 880 if wide else 500
 	if submenu in ["prestige", "confirm_prestige"]:
-		card.custom_minimum_size.x = 730 if submenu == "prestige" else 640
+		card.custom_minimum_size.x = 916 if submenu == "prestige" else 640
 	var content := _stack(card, 10)
 	if submenu == "run_log":
 		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS, profile_directory)
@@ -605,8 +605,8 @@ func _build_confirmation(content: Control) -> void:
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if current_view == "start" or int(values.get("pending_prestige_medals", 0)) > 0:
 		var pending := _label(content, _t(
-			"Si te quedan medallas por cobrar, las perdés al empezar de nuevo. Podés cobrarlas con Brizno al completar la vuelta.",
-			"Starting over forfeits any unclaimed medals. You can claim them with Brizno at the end of the run."
+			"Al empezar de nuevo perdés las medallas pendientes. Podés cobrarlas con Brizno en un resumen con premio.",
+			"Starting over forfeits pending medals. Claim them with Brizno at a milestone with a reward."
 		), 18, INK)
 		pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_entry(content, _t("Conservar partida", "Keep this run"), _open_submenu.bind(""), "lead").grab_focus()
@@ -809,12 +809,14 @@ func _build_prestige(content: Control) -> void:
 	var invested: int = values.get("prestige_perks", []).size() * Run.PRESTIGE_PRICE
 	var spent := selected_prestige.size() * Run.PRESTIGE_PRICE
 	var left := balance + pending + invested - spent
-	_label(content, _t("Árbol de prestigio", "Prestige tree"), 34, INK, title_font)
-	_label(content, _t("Libres %d     Invertidas %d     Por romper el árbol %d  +%d",
-		"Free %d     Invested %d     For breaking tree %d  +%d") % [balance, invested, values.stage, pending], 18, MUTED)
+	var heading := _row(content, 16)
+	_label(heading, _t("Anillos de memoria", "Rings of memory"), 36, INK, title_font).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var wallet := _label(heading, _t("Medallas libres · %d", "Free medals · %d") % left, 24, INK, title_font)
+	wallet.tooltip_text = _t("En mano %d · Invertidas %d · Hasta el árbol %d +%d · Selección −%d",
+		"Held %d · Invested %d · Tree %d +%d · Selection −%d") % [balance, invested, values.stage, pending, spent]
+	wallet.mouse_filter = Control.MOUSE_FILTER_PASS
+	wallet.accessibility_description = wallet.tooltip_text
 	if submenu == "prestige":
-		_label(content, _t("Cada rama cuesta %d medallas. Tocala otra vez para recuperar sus medallas.",
-			"Each branch costs %d medals. Select it again to reclaim its medals.") % Run.PRESTIGE_PRICE, 17, INK)
 		var effects := {}
 		for id: String in Run.PRESTIGE_PERKS:
 			effects[id] = _prestige_effect(id)
@@ -823,25 +825,29 @@ func _build_prestige(content: Control) -> void:
 		tree.chosen.connect(_toggle_perk)
 		tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", ui_font, prestige_focus)
 		var review := _row(content, 12)
-		_label(review, _t("Saldo previsto · %d", "Remaining medals · %d") % left, 20, INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_label(review, _t("Árbol %d  ·  +%d en esta vuelta", "Tree %d  ·  +%d this run") % [values.stage, pending], 18, MUTED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var proceed := _entry(review, _t("Revisar reinicio", "Review reset"), _open_submenu.bind("confirm_prestige"), "confirm")
 		proceed.disabled = selected_prestige.is_empty() or left < 0
 		return
 	for id: String in selected_prestige:
 		_label(content, _prestige_effect(id), 22, INK, title_font)
-	_label(content, _t("Inversión nueva · %d     Saldo final · %d",
-		"New allocation · %d     Remaining medals · %d") % [spent, left], 18, ACCENT)
 	_rule(content)
 	var reset := _label(content, _t(
-		"Volvés al árbol 1 con el arco de rama y 24 flechas. La savia, las compras del Atlas, los otros arcos, las cartas y los depósitos vuelven a su estado inicial.",
-		"You return to tree 1 with the branch bow and 24 arrows. Your sap, Atlas upgrades, other bows, cards and arrow stores reset."
+		"Volvés al árbol 1 con el arco de rama y 24 flechas. Se reinician la savia, el Atlas, los demás arcos, las cartas y los depósitos.",
+		"Return to tree 1 with the branch bow and 24 arrows. Sap, Atlas upgrades, other bows, cards and stores reset."
 	), 18, INK)
 	reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var keep := _label(content, _t(
-		"Llevás las mejoras elegidas y las medallas restantes. Conservás tus récords, ajustes y los relatos que ya escuchaste.",
-		"You keep the selected upgrades and remaining medals. Your records, settings and the stories you’ve heard carry over."
+		"Conservás estas ramas, las medallas libres, los récords, los ajustes y los relatos.",
+		"You keep these branches, free medals, records, settings and stories."
 	), 18, MUTED)
 	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if values.get("prestige_perks", []).is_empty():
+		var milestones := _label(content, _t(
+			"En la próxima vuelta, los jefes 5, 10 y 15 dan una medalla nueva cada uno. Podés seguir y cobrarlas juntas.",
+			"Next run, bosses 5, 10 and 15 each award one new medal. Keep going to claim them together."
+		), 17, ACCENT)
+		milestones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_entry(content, _t("Confirmar y volver al árbol 1", "Confirm and return to tree 1"), prestige_requested.emit.bind(selected_prestige), "confirm")
 
 func _act_name(stage: int) -> String:
@@ -867,6 +873,12 @@ func _build_end(summary: Control, actions: Control) -> void:
 	if can_continue:
 		var proceed := _entry(actions, _t("Continuar al blanco %d", "Continue to target %d") % (stage + 1), next_act_requested.emit, "lead")
 		proceed.grab_focus()
+		if not values.get("prestige_perks", []).is_empty():
+			if prestige_available:
+				_entry(actions, _t("Reiniciar con Brizno · +%d", "Reset with Brizno · +%d") % values.pending_prestige_medals,
+					_open_submenu.bind("prestige"), "action")
+				_label(actions, _t("Si seguís, conservás lo pendiente hasta el próximo jefe.",
+					"Continue to carry pending medals to the next boss."), 16, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	elif prestige_available:
 		_entry(actions, _t("Hablar con Brizno", "Talk to Brizno"), _open_submenu.bind("prestige"), "lead").grab_focus()
 	else:
@@ -974,7 +986,7 @@ func _update_values() -> void:
 			floori(elapsed / 60.0), elapsed % 60, values.get("hits", 0), values.get("shots", 0),
 			values.get("collected", 0)]
 		if int(values.get("ranks", {}).get("combo", 0)) > 0 or float(values.get("max_combo", 1.0)) > 1.0:
-			end_stats.text += _t("\nMejor combo     ×%s", "\nBest combo     ×%s") % _number(values.max_combo, 2)
+			end_stats.text += _t("\nMejor racha     +%s %% de daño", "\nBest streak     +%s%% damage") % _number(100.0 * Run.combo_bonus(values.max_combo))
 		if not str(values.chosen_gift).is_empty():
 			end_stats.text += _t("\nRecompensa     %s\n%s", "\nReward     %s\n%s") % [_t(gift[0], gift[1]), _t(gift[2], gift[3])]
 			var result := _reward_result(str(values.chosen_gift))
@@ -1013,13 +1025,13 @@ func _update_hud() -> void:
 	ammo_text.add_theme_color_override("font_color", ACCENT if ammo == 0 else INK)
 	var combo := float(values.get("combo", 1.0))
 	combo_panel.visible = int(values.get("ranks", {}).get("combo", 0)) > 0
-	combo_text.text = "Combo  ×" + _number(combo, 2)
+	combo_text.text = _t("Daño +%s %%", "Damage +%s%%") % _number(100.0 * Run.combo_bonus(combo))
 	if combo <= 1.001:
 		combo_hint.text = _t("Listo", "Ready")
 	elif float(values.get("combo_grace", 0.0)) <= 0:
 		combo_hint.text = _t("En descenso", "Falling")
 	else:
-		combo_hint.text = _t("En racha", "Streak active")
+		combo_hint.text = _t("Baja en %s s", "Fades in %s s") % _number(values.combo_grace)
 	var wave_active: bool = values.get("event", "") == "seed_rain"
 	var harvest: int = values.get("seed_bonus", 0)
 	event_text.visible = wave_active or harvest > 0

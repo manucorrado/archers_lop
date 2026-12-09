@@ -1,6 +1,7 @@
 extends Node3D
 ## Cápsulas del Semillero. Coordenadas relativas a la cara del árbol.
-const POSITIONS := [Vector3(0, 1.28, 0.98), Vector3(-1.43, 3.72, 0.81), Vector3(1.41, 4.94, 0.81)]
+# The N15 trunk reaches 2.47 × 5 metres before its shoots.
+const POSITIONS := [Vector3(0, 11.28, 0.94), Vector3(-1.43, 3.72, 0.81), Vector3(1.41, 4.94, 0.81)]
 
 var pods: Array[Node3D] = []
 var _amber := StandardMaterial3D.new()

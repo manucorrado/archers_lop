@@ -426,9 +426,7 @@ func _refill() -> void:
 func _skip_bulk_wood(stage: int) -> void:
 	# Exercise the original health budget through real input. Settle the extra wood
 	# through the same damage/earnings path to keep the smoke test quick.
-	var factor := 1000 if stage == 20 else 100
-	@warning_ignore("integer_division")
-	var bulk: int = game.run.max_hp() - game.run.max_hp() / factor
+	var bulk: int = game.run.max_hp() - Game.Run.ORIGINAL_LATE_HEALTH[stage - 11]
 	game.run.damage_part(bulk, "body")
 
 func _fight_until(done: Callable, target_id := "body") -> bool:

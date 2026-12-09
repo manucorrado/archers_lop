@@ -1,10 +1,31 @@
 # Curva de vida, savia y compras del claro
 
-## Economía jugable en 0.15.0
+## Economía jugable en 0.16.0
 
-La partida conserva la vida y el daño de 0.14.0. Cada árbol tiene ahora su propio presupuesto de savia, la moneda para comprar mejoras durante la vuelta. El daño efectivo reparte el 90 % redondeado hacia abajo y al romper el árbol se cobra el resto. Se aplicó la variante que adelanta parte del premio final a los árboles 17, 18 y 19. El total sigue en **57.890.883**. El último árbol aporta **19.660.800**, de los que 1.966.080 llegan al cerrar la vuelta. El ingreso permanente de prestigio duplica ambas porciones. La prima por racha de aciertos se calcula solo sobre la parte de daño manual. [Reglas de cobro](../scripts/run.gd)
+**Objetivo de la primera vuelta.** Priorizar daño y comprar después abastecimiento básico debe llevar unas dos horas hasta el árbol 20. El [piloto reproducible](../practice/results/lectura.md) tarda **1 h 59 min 54 s** contando las acciones de menú. Se conservaron la apertura, la escasez de flechas hacia el 5 y la barrera de vida del 11. Del 12 al 20 se ajustó la vida por árbol. El último pasó de 83.825.374.000 a 6.700.000.000 y ocupa unos 22 minutos de esta ruta. Las partidas anteriores conservan la proporción de vida restante, sus compras, el importe pagado a devolver y el saldo. La migración de 0.15 también respeta el último pago de daño para evitar cobrarlo dos veces.
 
-Los vértices ordinarios usan la tarifa de 20 segundos por profundidad que se desarrolla abajo. La bifurcación inicial, los rangos repetibles y los hitos tienen precios propios fijos. El [Atlas jugable](arbol-de-la-demo.md) cuesta **110.677.227**. Disparo adicional, que suma una suelta por segundo con cualquier arco, empieza en 409.600 y duplica el precio por nivel. Sus ocho niveles suman 104.448.000, el 94,4 % del total. **Pendiente de balance** queda comprobar si conviene repartir más gasto entre ramas. Los otros 133 niveles juntos cuestan 6.229.227, por lo que una ruta que ignore esa mejora todavía puede agotar el resto durante el árbol 17. [Tarifas](../scripts/upgrade_paths.gd) · [Comparación de tres estrategias](../practice/results/lectura.md)
+**Presupuesto de campaña.** Para completar el 100 % de unos **50 árboles en 2 a 4 horas en total**, contar compras, viajes, reinicios y tramos repetidos. Tras dos horas para los primeros veinte quedan como máximo unas dos horas para los otros treinta y cualquier repetición. Sin repetir, son unos cuatro minutos por árbol de media. Al probar una rama o un jefe, medir tanto el tiempo del nuevo tramo como el acumulado desde el inicio. La campaña actual llega al 20.
+
+**Coste de volver.** El prestigio permite reiniciar conservando mejoras. Con las reglas anteriores de medallas aplicadas al balance nuevo, reunir las tres mejoras exigía cuatro cierres y **5 h 55 min 42 s** en esta ruta. Ahora se pueden reunir a las **2 h 36 min 13 s**. Primero se completa el 20, se compra daño permanente y en la segunda vuelta se cobra al romper el 15. Quedan **1 h 23 min 47 s** hasta el límite de cuatro horas.
+
+**Riesgo para la ampliación.** Ese segundo retiro vuelve a empezar en el árbol 1. Regresar al 20 con las tres mejoras lleva **1 h 17 min 25 s** en el mismo modelo. Con esa misma lista de compras quedarían 6 min 22 s para el resto del juego.
+
+Al reinvertir la savia en todas las ramas durante ese regreso, el piloto completa los **141 niveles del Atlas** y rompe el 20 a las **3 h 24 min 04 s acumuladas**. Quedan **35 min 56 s** para el resto, unos **72 segundos por árbol** si faltan treinta. Ese margen incluye cualquier pausa o repetición adicional. Conviene ensayar un acceso al tramo nuevo que conserve progreso y medir el tiempo total con jugadores. [Medición con prestigio](../practice/results/lectura.md#cuánto-cuestan-las-repeticiones)
+
+### Qué se paga y qué se compra
+
+El ingreso base sigue en **57.890.883** de savia, la moneda de la vuelta. Cada árbol tiene un presupuesto fijo. El daño efectivo acredita el 90 % redondeado hacia abajo y la rotura paga el resto. Se mantiene la variante que adelanta ingresos a los árboles 17, 18 y 19. El último aporta 19.660.800, de los que 1.966.080 llegan al cierre. La mejora permanente de ingreso duplica ambas porciones. Buena racha aumenta el daño de la siguiente suelta al encadenar aciertos. Así acelera el cobro sin aumentar el presupuesto. [Reglas de cobro y migración](../scripts/run.gd)
+
+| Compra | Antes | Desde 0.16 |
+|---|---:|---:|
+| Atlas completo, las 141 compras que se pagan durante una vuelta | 110.677.227 | 69.005.205 |
+| Disparo adicional, una suelta más por segundo en cualquier arco, ocho niveles en total | 104.448.000 | 14.745.600 |
+| Peso de ese nodo en el gasto total | 94,4 % | 21,4 % |
+| Último nivel de ese nodo | 52.428.800 | 3.276.800 |
+
+El primer nivel sigue en 409.600. Cada nivel suma otros 409.600 al precio. Las cinco últimas profundidades de los engranajes, que producen más flechas en el taller, cuestan de 1.800 a 6.200 para poder volver a invertir en daño antes del 11. Los tramos exteriores de daño y velocidad empiezan en 8.000 a profundidad 7. El sobrecoste relativo disminuye hacia el borde. Potencia multiplicada, que aumenta un 20 % el daño actual por nivel, termina en 4.915.200. [Tabla jugable](arbol-de-la-demo.md) · [Tarifas por rama y profundidad](../scripts/upgrade_paths.gd)
+
+El presupuesto base cubre el **83,9 %** del precio completo, incluida la última rotura. Falta validar en partida qué compras compensan. Los 31 aumentos planos de daño suman 23.206.307 y los 36 aumentos pequeños de velocidad suman 22.690.743. Los rangos exteriores pueden resultar caros para su efecto. Revisar dónde se deja de invertir y cuánto saldo sobra al llegar al 20.
 
 ## Experimento de diseño y referencia histórica
 

@@ -1,6 +1,8 @@
 # Plan de producción del claro
 
-La build que se está equilibrando tiene veinte árboles. La primera demo pública debe incluir el prestigio, que permite reiniciar la vuelta con una mejora permanente. La cantidad total de árboles y los jefes posteriores de la campaña dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
+**9 de diciembre · 0.16.0.** [Salida de la demo](salida-demo.md) reúne las tareas vigentes, las cuentas y la prueba de descarga. [Economía](curvas-de-costes-incrementales.md) y [rutas medidas](../practice/results/lectura.md) fijan la nueva referencia de dos horas al árbol 20 y el objetivo de dos a cuatro para unos 50 árboles, incluidos reinicios. Buena racha potencia las próximas flechas al acertar seguido. El prestigio conserva mejoras al reiniciar y permite cobrar medallas intermedias desde la segunda vuelta. Está integrado el diseño B. Queda [elegir acabado y rotura del tronco](arte-016/index.html). Las notas de versiones anteriores conservan el historial.
+
+La build que se está equilibrando tiene veinte árboles. La primera demo pública debe incluir el prestigio, que permite reiniciar la vuelta con una mejora permanente. La campaña apunta a unos 50 árboles. La cantidad final y los jefes posteriores dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
 
 **Seguimiento del 5 de diciembre.** El [balance de la prueba 0.15](proximas-tareas.md) actualiza el orden de abajo. Las dos partidas iniciales ya dieron observaciones, el árbol de prestigio admite más de una vuelta y el taller envía grupos de tres con el doble de frecuencia al mejorarlo. Repetir la comparación con los precios nuevos. La despedida sigue pendiente del texto del autor.
 

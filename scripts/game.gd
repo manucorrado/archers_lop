@@ -294,7 +294,7 @@ func _shoot() -> void:
 	var count := mini(run.arrows, run.volley_size())
 	# The first arrow's lifetime shot number identifies this release across saves.
 	# Its arrows share a running display total even when they land on different frames.
-	var volley := {"id": run.shots + 1, "amount": 0}
+	var volley := {"id": run.shots + 1, "amount": 0, "combo_gain": 0.0}
 	for index in count:
 		run.note_shot()
 		var angle: float = VOLLEY_ANGLES[index]
@@ -329,12 +329,13 @@ func _shoot() -> void:
 
 func _call_arrow_rain(arrow: Dictionary) -> void:
 	var start: Vector3 = arrow.origin.lerp(arrow.end, 0.55)
+	var damage := run.rain_damage()
 	for i in RAIN_OFFSETS.size():
 		var offset: Vector2 = RAIN_OFFSETS[i]
 		var origin := start + archer.camera.global_basis.x * offset.x + Vector3.UP * offset.y
 		var duration := clampf(origin.distance_to(arrow.end) / 36.0, 0.13, 0.4)
 		in_flight.append({"source": "rain", "stage": arrow.stage, "id": arrow.id, "origin": origin,
-			"end": arrow.end, "damage": arrow.damage, "critical": arrow.get("critical", false), "duration": duration,
+			"end": arrow.end, "damage": damage, "critical": arrow.get("critical", false), "duration": duration,
 			"remaining": duration + float(arrow.duration) + i * 0.055})
 		if arrow.has("sprout_shot"):
 			in_flight.back().sprout_shot = arrow.sprout_shot
@@ -364,7 +365,7 @@ func _land_arrow_rain(hits: Array[Dictionary]) -> void:
 	var damage := 0
 	for hit in hits:
 		# Wood damage only. Collecting a bullseye and unlocking a hollow require the player's arrow.
-		var dealt := run.damage_part(hit.damage, hit.id, false, "bow")
+		var dealt := run.damage_part(hit.damage, hit.id, "bow")
 		damage += dealt
 		hud.show_damage(dealt, hit.end, "rain_critical" if hit.get("critical", false) else "rain")
 		if run.hp == 0:
@@ -379,14 +380,14 @@ func _land_shot(flight: Dictionary) -> void:
 	var milestone := _boss_milestone()
 	var balance := run.sap
 	if flight.get("source", "") == "sentinel":
-		var effective := run.damage_part(flight.damage, flight.id, false, "sentinel")
+		var effective := run.damage_part(flight.damage, flight.id, "sentinel")
 		if effective > 0:
 			hud.show_sap_earned(run.sap - balance)
 			hud.show_damage(effective, flight.end, "sentinel")
 			clearing.hit_feedback(flight.end)
 			_after_damage(milestone, false)
 		return
-	var outcome := run.manual_impact(flight.id, flight.damage, flight.weak_damage, flight.serial)
+	var outcome := run.manual_impact(flight.id, flight.damage, flight.weak_damage, flight.serial, flight.get("volley", {}))
 	if not outcome.hit:
 		archer.play_cue("miss")
 		return
@@ -620,8 +621,8 @@ func _change_upgrade(id: String, refund: bool) -> void:
 	if not refund:
 		match id:
 			"combo":
-				hud.notify("Combo desbloqueado · Encadená aciertos para ganar savia extra.",
-					"Combo unlocked · Chain hits to earn extra sap.")
+				hud.notify("Combo desbloqueado · Encadená aciertos para hacer hasta un 50 % más de daño.",
+					"Combo unlocked · Chain hits for up to 50% more damage.")
 			"rain":
 				hud.notify("Lluvia de flechas desbloqueada · Cada flecha llama tres más desde arriba.",
 					"Arrow rain unlocked · Each arrow calls three more from above.")
@@ -769,6 +770,9 @@ func _draw_checkpoint_flights() -> void:
 		if flight.has("volley"):
 			var id: int = flight.volley.id
 			if not volleys.has(id):
+				# Before 0.16 a partly landed volley had already earned its old streak.
+				if flight.volley.amount > 0 and not flight.volley.has("combo_gain"):
+					flight.volley.combo_gain = 0.5
 				volleys[id] = flight.volley
 			flight.volley = volleys[id]
 		if flight.get("source") != "rain":

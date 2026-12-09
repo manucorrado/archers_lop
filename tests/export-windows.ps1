@@ -72,6 +72,14 @@ try {
     }
 
     Copy-Item "$out\windows\ElArqueroDelClaro.exe","$project\assets\audio\freesound\CREDITOS.md" $kit
+    Copy-Item "$work\windows\GODOT.txt" $kit
+    foreach ($folder in 'windows','practice','semillero') {
+        Copy-Item "$kit\GODOT.txt","$kit\CREDITOS.md" "$out\$folder"
+    }
+    # Store rehearsal uses the ordinary campaign profile across upgrades. Keep
+    # the synthetic save, profile override and developer shortcuts out of it.
+    $clean = "$out\itch\ElArqueroDelClaro-$version-demo-win64.zip"
+    Compress-Archive "$kit\ElArqueroDelClaro.exe","$kit\CREDITOS.md","$kit\GODOT.txt","$PSScriptRoot\windows\JUGAR.txt" $clean
     Copy-Item "$work\windows\arbol20.save" "$kit\datos"
     $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ElArqueroDelClaro-Prueba-$version`"`n"
     [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)

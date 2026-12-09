@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El arquero del claro · Anillos y madera</title>
+<style>
+*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:2vw 3vw 5vw;background:#f6f5ee;color:#273d39;font:16px/1.45 system-ui,sans-serif}
+header,.controls,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b{color:#665427;letter-spacing:.13em;text-transform:uppercase;font:600 12px system-ui;letter-spacing:.13em}
+h1,h2{font:normal clamp(27px,3vw,46px) Georgia;margin:6px 0}p{margin:5px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+figure{margin:0;min-width:0}figcaption{padding:9px 0 0;font:21px Georgia}a{color:inherit;text-underline-offset:4px}figure>a{display:block;text-decoration:none}
+.frame,video{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#d9e3df;box-shadow:0 2px 6px #29463a18}
+iframe{width:1280px;height:720px;border:none;transform-origin:top left;pointer-events:none}
+#rotura{margin-top:42px;padding-top:24px;border-top:1px solid #bec5b9}
+button,select{font:inherit;border:1px solid #84968e;color:inherit;background:#fffef9;padding:7px 12px;border-radius:7px;cursor:pointer}
+button:first-child{background:#234d43;color:white}input{flex:1;min-width:110px;accent-color:#234d43}output{font-variant-numeric:tabular-nums}
+.controls{margin:18px 0}a:focus-visible,button:focus-visible{outline:3px solid #b6591c;outline-offset:3px}
+@media(max-width:740px){body{padding:20px}.grid{grid-template-columns:1fr}}
+</style>
+<section id="anillos"><header><div><small>El arquero del claro &nbsp; / &nbsp; Estudios de arte</small><h1>Un árbol para volver</h1></div><a href="#rotura">Ver las dos roturas ↓</a></header>
+<p>Cuatro versiones de los anillos de Brizno. Abrí una para repartir medallas y probar qué mejoras te llevarías a la siguiente vuelta.</p>
+<div class="grid">
+<figure><a href="p1/index.html"><div class="frame"><iframe inert tabindex="-1" title="Marfil tallado" src="p1/index.html"></iframe></div><figcaption><span><b>P1</b> &nbsp;Marfil tallado</span>↗</figcaption></a></figure>
+<figure><a href="p2/index.html"><div class="frame"><iframe inert tabindex="-1" title="Vidriera del alba" src="p2/index.html"></iframe></div><figcaption><span><b>P2</b> &nbsp;Vidriera del alba</span>↗</figcaption></a></figure>
+<figure><a href="p3/index.html"><div class="frame"><iframe inert tabindex="-1" title="Copa de nubes" src="p3/index.html"></iframe></div><figcaption><span><b>P3</b> &nbsp;Copa de nubes</span>↗</figcaption></a></figure>
+<figure><a href="p4/index.html"><div class="frame"><iframe inert tabindex="-1" title="Herbario de luz" src="p4/index.html"></iframe></div><figcaption><span><b>P4</b> &nbsp;Herbario de luz</span>↗</figcaption></a></figure>
+</div></section>
+<section id="rotura"><header><h2>Cómo se abre el quinto árbol</h2><a href="#anillos">Volver a los anillos ↑</a></header>
+<p>Al abrirse la madera quedan dos blancos en el propio tronco. La caída está adelantada para comparar ambas fases en cinco segundos.</p>
+<div class="grid">
+<figure><video playsinline muted preload="auto" src="rotura/r1/rotura.webm"></video><figcaption><a href="rotura/r1/rotura.webm">R1 · Grieta de raíz a copa</a></figcaption><p>La veta se abre en V. Cada mitad se apoya en su propia raíz.</p></figure>
+<figure><video playsinline muted preload="auto" src="rotura/r2/rotura.webm"></video><figcaption><a href="rotura/r2/rotura.webm">R2 · Desgarro en diagonal</a></figcaption><p>Un lado cede primero y se desliza sobre el corte oblicuo.</p></figure>
+</div>
+<div class="controls"><button id="play">Reproducir</button><button id="again">Desde el inicio</button><input id="seek" aria-label="Cuadro de las dos animaciones" type="range" min="0" max="119" value="0"><output id="time">0,00 s</output><select id="speed" aria-label="Velocidad"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></div>
+<p>Probá detenerlas a mitad de camino para comparar dónde apuntarías. Las dos animaciones y los cuatro acabados se pueden probar sin tocar tu partida.</p>
+</section>
+<script>
+const resize=new ResizeObserver(entries=>entries.forEach(({target,contentRect})=>target.firstChild.style.transform='scale('+contentRect.width/1280+')'))
+document.querySelectorAll('.frame').forEach(el=>resize.observe(el))
+const $=id=>document.getElementById(id), clips=[...document.querySelectorAll('video')], master=clips[0]
+function pause(){clips.forEach(v=>v.pause());$('play').textContent='Reproducir'}
+function seek(t){clips.forEach(v=>v.currentTime=t);show(t)}
+function show(t){$('seek').value=Math.round(t*24);$('time').value=t.toFixed(2).replace('.',',')+' s'}
+async function play(){if(master.ended)seek(0);try{await Promise.all(clips.map(v=>v.play()));$('play').textContent='Pausa'}catch(e){pause();$('time').value='Abrí cada video desde su título'}}
+$('play').onclick=()=>master.paused?play():pause()
+$('again').onclick=()=>{seek(0);play()}
+$('speed').onchange=()=>clips.forEach(v=>v.playbackRate=Number($('speed').value))
+$('seek').oninput=()=>{pause();seek(Number($('seek').value)/24)}
+master.onended=pause
+master.ontimeupdate=()=>{show(master.currentTime);if(!master.paused&&Math.abs(clips[1].currentTime-master.currentTime)>.09)clips[1].currentTime=master.currentTime}
+</script></html>

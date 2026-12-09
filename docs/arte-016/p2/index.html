@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidriera del alba · Prestigio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#243f49;background:#f8faf8;font:17px/1.4 "Segoe UI",sans-serif}main{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;background:radial-gradient(ellipse at 50% 63%,#fff5ce 0%,#fffff8 32%,#f7fafb 65%,#f2f6fa 100%)}
+header,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:clamp(14px,2.4vh,30px) 5vw;position:relative;z-index:2}
+header{background:linear-gradient(#fffdf9 12%,#fffefa75 74%,transparent)}
+small,.kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:650;color:#685131}
+h1,h2,.name{font:normal clamp(31px,3.8vw,56px)/1.13 Georgia,serif;margin:4px 0}
+.wallet{text-align:right}.wallet strong{font:normal clamp(24px,2.5vw,36px) Georgia,serif}.wallet .note{font-size:15px;color:#516169}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #774710;outline-offset:5px}
+footer{border-top:1px solid #bad0d4;background:#fffff9e8;padding-block:15px}
+.link{border-bottom:1px solid #889fa6;font-size:15px}
+.go{background:#234953;color:white;padding:13px 25px;border:1px solid #243b45;border-radius:4px;font-weight:600}
+.go:not(:disabled):hover{background:#123a46}.go:disabled{background:#e2e8e7;color:#637177;border-color:#c5cfce;cursor:default}
+.scene{position:relative;align-self:center;justify-self:center;width:min(100%,calc((100svh - 214px)*2.24),1440px);min-width:min(100%,650px);aspect-ratio:1120/500;container-type:inline-size}
+.glass{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,0);top:23%;width:21%;display:flex;align-items:center;flex-direction:column;gap:0;isolation:isolate;border-radius:8px}
+.node:nth-child(1){left:18.3%}.node:nth-child(2){left:50%;top:3%}.node:nth-child(3){left:81.7%}
+.disc{width:12.5cqw;height:12.5cqw;position:relative;display:grid;place-items:center;transition:transform .16s ease;filter:drop-shadow(0 5px 11px #8ca0ab3c)}
+.disc svg{position:absolute;inset:0;width:100%;height:100%}.disc .sign{inset:25%;width:50%;height:50%;color:#214650}
+.node:hover .disc{transform:translateY(-3px)}.node[aria-pressed=true] .inset{fill:#225059}.node[aria-pressed=true] .sign{color:white}
+.node[aria-pressed=true] .edge{stroke:#aa6e18;stroke-width:3}.node[aria-disabled=true]{cursor:default}.node[aria-disabled=true] .disc{filter:grayscale(.85);opacity:.69}
+.caption{position:relative;padding:.4cqw 1.4cqw 1cqw;margin-top:.4cqw}
+.caption:before{content:"";position:absolute;inset:-1cqw -3cqw;background:radial-gradient(ellipse,#fffef9 41%,#fffef9db 55%,transparent 73%);z-index:-1}
+.name{white-space:nowrap;display:block;font-size:clamp(21px,2.8cqw,42px);text-shadow:0 0 7px white,0 1px 2px white}
+.cost{font-size:clamp(15px,1.55cqw,24px);font-weight:600;color:#75521d;display:inline-flex;align-items:center;gap:6px}
+.coin{height:1.16em;width:1.16em;vertical-align:-.18em}.keeper{position:absolute;left:50%;transform:translateX(-50%);top:91%;font:normal clamp(16px,1.95cqw,26px) Georgia,serif;text-shadow:0 0 6px white,0 0 10px white;background:#fffdf1bb;padding:0 1em;border-radius:50%}
+dialog{max-width:min(92vw,460px);color:inherit;padding:28px;border:1px solid #ac925b;border-radius:9px;box-shadow:0 12px 60px #1235;background:#fffef9}dialog::backdrop{background:#1b324655;backdrop-filter:blur(4px)}dialog h2{font-size:32px}dialog ul{padding-left:22px}dialog .actions{margin-top:24px}.actions [hidden]{display:none}
+#tip{font-size:14px;max-width:38ch;text-align:center;color:#5a4730}
+@media(min-width:701px) and (max-height:570px){header,footer{padding-block:7px}h1{font-size:26px}.scene{width:min(100%,calc((100svh - 134px)*2.24));min-width:0}.go{padding:8px 18px}.name{font-size:19px}}
+@media(max-width:700px){header{padding-top:24px}header h1{font-size:clamp(22px,6.7vw,34px)}small{font-size:10px;letter-spacing:.12em}.wallet strong{font-size:18px}.wallet .note{font-size:13px}.scene{width:100%;aspect-ratio:auto;height:max(510px,65svh);align-self:center;overflow:visible}.glass{width:870px;height:388px;top:-115px;left:calc(50% - 435px)}.keeper{top:237px}.node:nth-child(n){left:50%;top:290px;width:min(84%,360px);height:68px;flex-direction:row;gap:16px;background:#ffffffec;border:1px solid #aebcb7;border-radius:40px;padding-right:20px}.node:nth-child(2){top:368px}.node:nth-child(3){top:446px}.disc{width:72px;height:72px;flex:none}.caption{display:flex;flex:1;align-items:center;justify-content:space-between;padding:0;margin:0}.caption:before{display:none}.cost{font-size:16px}.name{font-size:clamp(19px,5vw,26px)}footer{flex-wrap:wrap;justify-content:center;padding:12px;gap:12px}.link{font-size:14px}#tip:empty{display:none}#tip{order:3;flex-basis:100%}.go{padding:11px 16px}.scene{min-height:530px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header><div><small>Prestigio · Árbol 20</small><h1>Vidriera del alba</h1></div>
+<div class="wallet" aria-label="Medallas libres" title="Medallas libres al reiniciar"><strong aria-live="polite"><svg class="coin" aria-hidden="true"><use href="#medal"/></svg> <span id="balance"></span></strong><div class="note" id="income"></div></div></header>
+<section class="scene" aria-label="Ramas permanentes de Brizno">
+<svg class="glass" viewBox="0 0 1120 500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="medal" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#ffedac" stroke="#996522" stroke-width="1.7"/><circle cx="16" cy="16" r="10.1" fill="#f3c75e" stroke="#fff9ce" stroke-width="1.8"/><path d="M16 7L19 13L24 16L19 19L16 25L13 19L8 16L13 13Z" fill="#fffdf3" stroke="#986224" stroke-width=".8"/></symbol>
+ <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#f0fafc"/><stop offset=".3" stop-color="#fff"/><stop offset=".6" stop-color="#e7f2ef"/><stop offset="1" stop-color="#ffefdb"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2=".6"><stop stop-color="#ecfff9"/><stop offset=".5" stop-color="#bedfdd"/><stop offset=".53" stop-color="#fbfff2"/><stop offset="1" stop-color="#e2edf9"/></linearGradient>
+ <linearGradient id="amber" x2=".4" y2="1"><stop stop-color="#fffcee"/><stop offset=".62" stop-color="#ffe4a0"/><stop offset="1" stop-color="#edb159"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff6c1"/><stop offset=".45" stop-color="#fffae5" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <g id="bud" stroke="#708f93" stroke-linejoin="round"><path d="M0 0Q-7 -26 33 -52Q41 -16 0 0Z" fill="url(#leaf)" stroke-width="1.8"/><path d="M0 0L32 -51M9 -14L5 -32M15 -24L33 -30M21 -34L20 -42" fill="none" stroke-width="1.3"/><path d="M7 -13L2 -18L14 -33Z" fill="#fff" stroke="none"/></g>
+ <g id="spray"><path d="M0 0Q59 -11 85 -92" fill="none" stroke="#748889" stroke-width="3"/><use href="#bud" transform="translate(24 -9) rotate(-52)"/><use href="#bud" transform="translate(38 -20) rotate(44)"/><use href="#bud" transform="translate(56 -41) rotate(-41) scale(.84)"/><use href="#bud" transform="translate(67 -53) rotate(41) scale(.76)"/><use href="#bud" transform="translate(77 -72) rotate(-13) scale(.94)"/></g>
+ <path id="star" d="M0 -15Q1 -2 9 0Q1 2 0 15Q-1 2 -9 0Q-1 -2 0 -15" fill="#fff" stroke="#c5a14f" stroke-width=".6"/>
+ <g id="side">
+  <path d="M560 546C515 452 489 409 395 380C281 343 296 209 205 184C317 191 316 311 409 350C494 385 532 367 560 304Z" fill="url(#glass)" stroke="#75898e" stroke-width="3"/>
+  <path d="M551 486C499 393 472 386 396 361S304 210 214 188M352 327Q369 252 437 234M461 386Q383 442 287 437M383 352Q293 389 253 352" fill="none" stroke="#997a45" stroke-width="2.2"/>
+  <path d="M541 534Q493 429 389 388Q284 347 290 261M547 523Q492 417 394 381Q312 347 291 250" fill="none" stroke="#a9a58b" stroke-width="1.3"/>
+  <use href="#spray" transform="translate(366 269) rotate(8) scale(.85)"/>
+  <use href="#spray" transform="translate(434 396) rotate(-135) scale(1.05)"/>
+  <use href="#spray" transform="translate(321 282) scale(-.84 .84) rotate(-61)"/>
+  <use href="#spray" transform="translate(308 230) rotate(-19) scale(.86)"/>
+  <use href="#spray" transform="translate(405 351) rotate(22) scale(.58)"/>
+  <use href="#spray" transform="translate(499 375) rotate(-72) scale(.61)"/>
+  <use href="#spray" transform="translate(544 308) scale(-.85 .85) rotate(-18)"/>
+  <use href="#star" x="306" y="146"/><use href="#star" x="395" y="445"/><use href="#star" x="157" y="356"/>
+ </g>
+</defs>
+<g id="panes"></g>
+<circle cx="560" cy="382" r="465" fill="url(#sun)"/>
+<g id="rings"></g>
+<path d="M529 528Q565 329 543 228Q536 159 560 82Q585 153 577 228Q556 336 591 528Z" fill="url(#glass)" stroke="#8e896c" stroke-width="2.5"/>
+<path d="M560 90V527M558 339Q518 286 463 277M562 339Q602 286 657 277" fill="none" stroke="#af9659" stroke-width="2"/>
+<use href="#side"/><use href="#side" transform="translate(1120 0) scale(-1 1)"/>
+<g id="lit" fill="none" stroke="#bc7916" stroke-width="6" stroke-linecap="round">
+ <path d="M560 383C511 395 451 383 396 361S304 210 214 188"/>
+ <path d="M560 382V92"/>
+ <path d="M560 383C511 395 451 383 396 361S304 210 214 188" transform="translate(1120 0) scale(-1 1)"/>
+</g>
+<g transform="translate(560 375)">
+ <circle r="91" fill="#fffdf6" stroke="#b89960" stroke-width="2"/>
+ <g id="rosette"></g>
+ <circle r="71" fill="url(#glass)" stroke="#758b92" stroke-width="2"/>
+ <g stroke="#46606b" stroke-width="2.2" stroke-linejoin="round">
+  <path fill="#9ccfd0" d="M-14 12Q-36 -5 -57 -8Q-57 7 -44 16L-53 15Q-44 36 -12 34M14 12Q36 -5 57 -8Q57 7 44 16L53 15Q44 36 12 34"/>
+  <path d="M-56 -8L-17 24L-44 16M56 -8L17 24L44 16M-42 22L-20 30M42 22L20 30" stroke-width="1.5" fill="#ecffff"/>
+  <path fill="url(#amber)" d="M-22 47L-18 13Q-37 3 -27 -20L-36 -46Q-21 -46 -14 -26Q0 -30 14 -26Q21 -46 36 -46L27 -20Q37 3 18 13L22 47Q0 54 -22 47Z"/>
+  <path d="M-36 -46L-20 -13L-27 -20M36 -46L20 -13L27 -20M-14 -26L0 -16L14 -26" fill="#ffd892" stroke-width="1"/>
+  <path d="M0 -27Q7 -42 -6 -51" fill="none"/><circle cx="-10" cy="-52" r="6" fill="#eda543"/>
+  <path d="M-3 -52Q4 -64 14 -57Q9 -47 -3 -52M-23 9Q0 18 23 9L22 19Q2 26 -22 19Z" fill="#72b3a5"/>
+  <path d="M-18 21L18 42" stroke-width="4"/><rect x="5" y="29" width="22" height="17" fill="#e6ad76"/>
+  <path d="M6 30L16 37L27 30" fill="#fff2ca" stroke-width="1.6"/>
+  <g fill="#253b48" stroke="none"><circle cx="-15" cy="-9" r="3"/><circle cx="15" cy="-9" r="3"/><path d="M-4 -5H4L0 -1Z"/></g>
+  <path d="M-5 2Q0 6 5 2" fill="none"/>
+ </g>
+</g>
+</svg>
+<div id="nodes"></div><span class="keeper">Brizno</span>
+</section>
+<footer><button id="switch" class="link"></button><span id="tip" role="status"></span><button id="review" class="go">Revisar reinicio →</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading"><small>Prestigio con Brizno</small><h2 id="heading"></h2><ul id="choices"></ul><p id="details"></p><p id="warning"></p><div class="actions"><button id="back" class="link" autofocus>Volver</button><button id="confirm" class="go">Confirmar reinicio</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const colors=['#fffef7','#e4edf5','#fff5e3','#e5f4f3','#f6f2fa','#fff','#f8f6ea','#edf8ff'];
+const point=(r,a,x=560,y=375)=>[x+r*Math.cos(a),y+r*Math.sin(a)].map(n=>n.toFixed(2)).join(',');
+const poly=(points,fill,stroke,width)=>'<polygon points="'+points.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"/>';
+let panes='';
+for(let row=0;row<8;row++){
+ const a=85+row*115,b=a+115,count=36;
+ for(let k=0;k<count;k++){
+  const t=k*2*Math.PI/count-Math.PI/2,u=t+2*Math.PI/count;
+  const offset=row%2?.048:0,next=row%2?0:.048;
+  const A=point(a,t+offset),B=point(a,u+offset),C=point(b,u+next),D=point(b,t+next);
+  panes+=poly([A,B,C,D],colors[(row*7+k*5)%8],'#b3c4c8',1.2);
+  panes+=poly([A,B,D],k%2?'#ffffff95':'#ffffff41','#fff',1.2);
+ }
+}
+$('panes').innerHTML=panes;$('panes').setAttribute('opacity','.72');
+let rings='';
+for(let n=0;n<16;n++){
+ const r=102+n*12.7;
+ let pts=[];
+ for(let k=0;k<241;k++){const a=k*Math.PI/120;pts.push(point(r*(1+.035*Math.sin(a*4+n*.13)+.019*Math.cos(a*7)+.008*Math.cos(a*15)),a))}
+ rings+='<path d="M'+pts.join('L')+'Z" fill="none" stroke="'+(n%4?'#b8b89f':'#a48a56')+'" stroke-width="'+(n%4?1:2.1)+'" opacity=".58"/>';
+}
+$('rings').innerHTML=rings;
+function rose(cx,cy,r1,r2){
+ let html='';
+ for(let i=0;i<24;i++){
+  const a=i*Math.PI/12,b=a+Math.PI/12;
+  const A=point(r1,a,cx,cy),B=point(r1,b,cx,cy),C=point(r2,b,cx,cy),D=point(r2,a,cx,cy);
+  html+=poly([A,B,D],['#fff9ec','#b5dddf','#ffd992','#e4dbef'][i%4],'#899794',.95)+poly([D,C,B],i%3?'#fff':'#ebf5f8','#899794',.95)
+ }
+ return html;
+}
+$('rosette').innerHTML=rose(0,0,72,86);
+const icons=['<path d="M10 46L46 10M29 13L48 8L43 27L37 19Z" fill="currentColor"/><path d="M20 36L10 35L4 42L14 42L14 52L21 45Z"/>','<path d="M4 28H50M37 16L50 28L37 40M9 20L17 28L9 36M19 20L27 28L19 36M13 10H31M13 46H31"/>','<path d="M28 4C24 14 11 25 11 35A17 17 0 0 0 45 35C45 25 32 14 28 4Z"/><path d="M18 33Q16 42 26 45M32 20L37 30"/>'];
+const names=['Daño +50 %','Cadencia +50 %','Savia ×2'],full=['+50 % de daño del arco','+50 % de sueltas por segundo','Doble savia por daño y rotura'];
+let lap=1,picks=new Set(),confirmed=false;
+const left=()=> (lap===1?3:4)-2*picks.size;
+const buttons=names.map((name,i)=>{
+ const b=document.createElement('button');b.className='node';
+ b.innerHTML='<span class="disc"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="edge" cx="60" cy="60" r="58" fill="#fff" stroke="#a88d58" stroke-width="1.4"/>'+rose(60,60,44,55)+'<circle class="inset" cx="60" cy="60" r="43" fill="url(#glass)" stroke="#5d7c83" stroke-width="1.5"/></svg><svg class="sign" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[i]+'</svg></span><span class="caption"><span class="name">'+name+'</span><span class="cost"></span></span>';
+ b.onclick=()=>{if(picks.has(i))picks.delete(i);else if(left()>=2)picks.add(i);else{$('tip').textContent='Quitá una rama para recuperar dos medallas.';return}draw()};
+ $('nodes').append(b);return b
+});
+function draw(){
+ $('balance').textContent=left()+(left()===1?' libre':' libres');
+ $('income').textContent=lap===1?'+3 por esta vuelta':'+1 por esta vuelta';
+ document.querySelector('header small').textContent='Prestigio · Árbol '+(lap===1?'20':'5');
+ $('switch').textContent=lap===1?'Probar segunda vuelta':'Volver a la primera vuelta';
+ $('review').disabled=!picks.size;$('tip').textContent='';
+ buttons.forEach((b,i)=>{
+  const on=picks.has(i),locked=!on&&left()<2;
+  b.setAttribute('aria-pressed',on);b.setAttribute('aria-disabled',locked);
+  b.title=full[i]+(on?' · Quitar y recuperar 2 medallas':locked?' · Quitá otra rama para elegir esta':' · 2 medallas');
+  b.setAttribute('aria-label',b.title);
+  b.querySelector('.cost').innerHTML=on?'✓ Elegida':'<svg class="coin" aria-hidden="true"><use href="#medal"/></svg>2';
+  $('lit').children[i].style.opacity=on?'1':'0'
+ })
+}
+function changeLap(){const previous=[...picks][0]??0;lap=lap===1?2:1;picks=new Set(lap===2?[previous]:[]);draw()}
+$('switch').onclick=changeLap;
+$('review').onclick=()=>{
+ confirmed=false;$('heading').textContent='¿Volvés al árbol 1?';
+ $('choices').replaceChildren(...[...picks].map(i=>{let li=document.createElement('li');li.textContent=full[i];return li}));
+ $('details').textContent='Conservás esas ramas, tus medallas libres ('+left()+'), récords, ajustes y relatos.';
+ $('warning').textContent='Se reinician la savia, el Atlas, las cartas y los depósitos. Empezás con el arco de rama y 24 flechas.';
+ $('back').hidden=false;$('confirm').textContent='Confirmar reinicio';$('dialog').showModal()
+};
+$('back').onclick=()=>$('dialog').close();
+$('confirm').onclick=()=>{
+ if(confirmed){$('dialog').close();changeLap();$('switch').focus();return}
+ confirmed=true;$('heading').textContent='De vuelta en el claro';
+ $('details').textContent='24 flechas · 0 de savia · '+left()+' en medallas libres.';
+ $('warning').textContent='Reinicio simulado. Tu partida sigue intacta.';
+ $('back').hidden=true;$('confirm').textContent=lap===1?'Probar segunda vuelta':'Volver al inicio'
+};
+draw();
+</script></html>

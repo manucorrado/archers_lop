@@ -1,9 +1,15 @@
 extends RefCounted
 ## Reglas y estado de los cuatro actos del claro.
 
-## Baseline reference curve with the late-game health multipliers applied.
+# Keep the opening and the first supply wall. The late targets are tuned
+# individually against the measured damage route, including collection time.
 const HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 357311,
-	34397100, 68243900, 124111800, 222403600, 567522100, 540548100, 1065606200, 1986858200, 3517109200, 83825374000]
+	34_397_100, 58_000_000, 94_000_000, 165_000_000, 370_000_000, 412_000_000,
+	746_000_000, 1_460_000_000, 2_520_000_000, 6_700_000_000]
+# Targets 11–20 originally had these values. The next revision multiplied
+# them by 100 (1000 on the final tree). Both generations can still resume.
+const ORIGINAL_LATE_HEALTH := [343971, 682439, 1241118, 2224036, 5675221, 5405481,
+	10656062, 19868582, 35171092, 83825374]
 const PICKUP_NOTICE_LIMIT := 5
 # Fixed rewards keep health tuning independent of buying power. Move half of
 # the last reward into trees 17–19 so players can use it before the ending.
@@ -37,7 +43,7 @@ const PRESTIGE_PERKS := ["damage", "rate", "sap"]
 const SAVE_FIELDS := [
 	"stage", "hp", "sap", "arrows", "ranks", "bow", "elapsed", "shots", "hits",
 	"collected", "workshop_stock", "workshop_fraction", "knot_stock", "seed_drops",
-	"split", "left_hp", "right_hp", "combo", "max_combo", "combo_grace", "bonus_fraction",
+	"split", "left_hp", "right_hp", "combo", "max_combo", "combo_grace",
 	"spark_hits", "run_seed", "draw_counter", "target_active", "target_side",
 	"target_serial", "target_clock", "seen_target", "event_clock", "event_remaining",
 	"seeds", "event_serial", "gift_offer", "chosen_gift", "fired_after_collect", "observations",
@@ -95,7 +101,6 @@ var right_hp := 0
 var combo := 1.0
 var max_combo := 1.0
 var combo_grace := 0.0
-var bonus_fraction := 0.0
 var spark_hits := 0
 var run_seed: int = randi()
 var draw_counter := 0
@@ -176,9 +181,19 @@ func at_act_summary() -> bool:
 
 
 func pending_prestige_medals() -> int:
-	if stage == HEALTH.size() and hp == 0:
-		return FIRST_PRESTIGE_REWARD if prestige_perks.is_empty() else REPEAT_PRESTIGE_REWARD
-	return 0
+	var finished := stage == HEALTH.size() and hp == 0
+	if prestige_perks.is_empty():
+		return FIRST_PRESTIGE_REWARD if finished else 0
+	# After the first reset, each intermediate boss fills one of the three
+	# remaining slots in the medal budget. Owned medals count even if reassigned.
+	# Older saves with repeat awards already have credit toward those slots.
+	var earned := prestige_medals + prestige_perks.size() * PRESTIGE_PRICE
+	var claimed := clampi(earned - FIRST_PRESTIGE_REWARD, 0, GIFT_STAGES.size())
+	var reached := 0
+	for boss: int in GIFT_STAGES:
+		if stage > boss or (stage == boss and hp == 0):
+			reached += 1
+	return maxi(0, reached - claimed) + (REPEAT_PRESTIGE_REWARD if finished else 0)
 
 
 func prestige_farewell_unlocked() -> bool:
@@ -218,7 +233,7 @@ func prestige_successor(perks: Array) -> RefCounted:
 	# Between laps, previously invested medals are free to reassign.
 	var pending := pending_prestige_medals()
 	var balance := prestige_medals + pending + (prestige_perks.size() - perks.size()) * PRESTIGE_PRICE
-	if pending == 0 or perks.is_empty() or not valid_perks(perks) or balance < 0:
+	if not at_act_summary() or pending == 0 or perks.is_empty() or not valid_perks(perks) or balance < 0:
 		return null
 	# The caller stores this whole new lap before replacing the current one.
 	var next_run = replay_successor() if not prestige_perks.is_empty() else _new_lap_with_learned_hints()
@@ -273,13 +288,26 @@ func begin_volley() -> void:
 	volley_critical = rank_of("crit") > 0 and _draw(0.0, 1.0) < 0.1
 
 
-func volley_damage(weak_spot := false) -> int:
+func _volley_power(weak_spot: bool) -> float:
 	var base := _arrow_power(weak_spot)
 	if volley_critical:
 		base *= 2.0
 	if steady_count >= 4 and rank_of("steady") > 0:
 		base *= 1.2
-	return roundi(base)
+	return base
+
+
+static func combo_bonus(streak: float) -> float:
+	return clampf(streak - 1.0, 0.0, 5.0) * 0.1
+
+
+func volley_damage(weak_spot := false) -> int:
+	# Snapshot at release so no arrow benefits from its own volley.
+	return roundi(_volley_power(weak_spot) * (1.0 + combo_bonus(combo)))
+
+
+func rain_damage() -> int:
+	return roundi(_volley_power(false))
 
 
 func shot_interval() -> float:
@@ -528,18 +556,26 @@ func core_needs_hit() -> bool:
 func strike_part(amount: int, id: String) -> int:
 	if stage == 10 and (id == "core_%d" % core_phase or id == "root_%d" % core_phase):
 		core_hit = true
-	return damage_part(amount, id, false, "branch")
+	return damage_part(amount, id, "branch")
 
 
-func _add_combo(opportunity: bool) -> void:
+func _add_combo(opportunity: bool, volley: Dictionary) -> void:
 	if rank_of("combo") == 0:
 		return
-	combo = minf(6.0, combo + (0.25 * (1 + rank_of("combo")) if opportunity else 0.05))
+	# A later precision hit upgrades the first hit of this release.
+	# The shared volley travels with the remaining arrows through checkpoints.
+	var best := 0.5 if opportunity else 0.25
+	var credited := float(volley.get("combo_gain", 0.0))
+	if best <= credited:
+		return
+	volley.combo_gain = best
+	combo = minf(6.0, combo + best - credited)
 	max_combo = maxf(max_combo, combo)
-	combo_grace = combo_delay()
+	if credited == 0.0:
+		combo_grace = combo_delay()
 
 
-func damage_part(amount: int, id: String, manual := false, source := "other") -> int:
+func damage_part(amount: int, id: String, source := "other") -> int:
 	var remaining := vulnerability(id)
 	if stage == 10 and not core_hit:
 		# Any wood can be damaged. Each layer keeps one point until its hollow was
@@ -571,11 +607,6 @@ func damage_part(amount: int, id: String, manual := false, source := "other") ->
 			right_hp -= effective
 		if hp > 0 and (left_hp == 0 or right_hp == 0):
 			mark("first_lobe_broken")
-	if manual and rank_of("combo") > 0:
-		bonus_fraction += float(effective) / maximum * combat_budget * multiplier * 0.1 * (combo - 1.0)
-		var whole := floori(bonus_fraction)
-		sap += whole
-		bonus_fraction -= whole
 	if stage == 5 and not split and hp == lobe_limit(true) + lobe_limit(false):
 		_begin_split()
 	if stage == 10 and core_phase < 2 and vulnerability("body") == 0:
@@ -592,7 +623,7 @@ func apply_damage(amount: int) -> void:
 	damage_part(amount, "body")
 
 
-func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int) -> Dictionary:
+func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int, volley: Dictionary = {}) -> Dictionary:
 	var result := {"hit": false, "weak_spot": false, "direct": 0, "spark": 0,
 		"spark_target": ""}
 	var diana := id == "target" and target_active and serial == target_serial
@@ -632,13 +663,13 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int) 
 		target_active = false
 		target_clock = _draw(15.0, 25.0)
 		mark("first_target_hit")
-	_add_combo(weak_spot or seed_hit)
+	_add_combo(weak_spot or seed_hit, volley)
 	hits += 1
 	mark("first_hit")
 	result.hit = true
 	result.weak_spot = weak_spot
 	if not seed_hit:
-		result.direct = damage_part(weak_damage if weak_spot else shot_damage, id, true, "bow")
+		result.direct = damage_part(weak_damage if weak_spot else shot_damage, id, "bow")
 	if rank_of("spark") > 0:
 		spark_hits += 1
 		if spark_hits >= 8:
@@ -649,7 +680,7 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int) 
 					spark_target = id
 				else:
 					spark_target = "left" if left_hp > 0 else "right"
-			result.spark = damage_part(roundi(20.0 * POWER[stage - 1]), spark_target, false, "spark")
+			result.spark = damage_part(roundi(20.0 * POWER[stage - 1]), spark_target, "spark")
 			if result.spark > 0:
 				result.spark_target = spark_target
 				mark("first_spark")
@@ -982,6 +1013,27 @@ func _valid_observed_run(data: Dictionary) -> bool:
 	return entry.ranks is Dictionary and entry.paid_prices is Dictionary and _valid_holdings(entry.ranks, entry.paid_prices)
 
 
+func _rescaled_hp(saved_max: int, uses_budget: bool) -> int:
+	if hp == 0:
+		return 0
+	var current_max := max_hp()
+	# Multiplying the two 64-bit health totals directly could overflow.
+	var scaled := maxi(1, roundi(float(hp) * current_max / saved_max))
+	if uses_budget:
+		# Preserve the exact number of sap units already earned. Rounding
+		# across a payout boundary can otherwise repeat or skip one unit.
+		@warning_ignore("integer_division")
+		var budget: int = SAP_BUDGET[stage - 1] * 9 / 10
+		@warning_ignore("integer_division")
+		var earned := budget * (saved_max - hp) / saved_max
+		@warning_ignore("integer_division")
+		var lower := (budget - earned - 1) * current_max / budget + 1
+		@warning_ignore("integer_division")
+		var upper := (budget - earned) * current_max / budget
+		scaled = clampi(scaled, lower, upper)
+	return scaled
+
+
 func restore_state(data: Dictionary) -> bool:
 	if not data.has_all(SAVE_FIELDS):
 		return false
@@ -1005,11 +1057,10 @@ func restore_state(data: Dictionary) -> bool:
 	if not prior_hint_seconds is float or not is_finite(prior_hint_seconds) or prior_hint_seconds < 0 or prior_hint_seconds > supply_hints.LEARNING_TIME:
 		return false
 	var full_hp: int = HEALTH[int(data.stage) - 1]
-	var multiplier := 1000 if data.stage == 20 else 100 if data.stage >= 11 else 1
-	@warning_ignore("integer_division")
-	var old_full_hp: int = full_hp / multiplier
+	var old_full_hp: int = ORIGINAL_LATE_HEALTH[data.stage - 11] if data.stage >= 11 else full_hp
+	var previous_hp := old_full_hp * (1000 if data.stage == 20 else 100 if data.stage >= 11 else 1)
 	var saved_max: Variant = data.get("target_max_hp", old_full_hp)
-	if not saved_max is int or saved_max not in [old_full_hp, full_hp] or data.hp < 0 or data.hp > saved_max:
+	if not saved_max is int or saved_max not in [old_full_hp, previous_hp, full_hp] or data.hp < 0 or data.hp > saved_max:
 		return false
 	var notices = data.get("pickup_notices", PICKUP_NOTICE_LIMIT if data.fired_after_collect or data.stage > 1 else 0)
 	if not notices is int or notices < 0 or notices > PICKUP_NOTICE_LIMIT:
@@ -1060,9 +1111,12 @@ func restore_state(data: Dictionary) -> bool:
 	if rank_of("combo") == 0:
 		combo = 1.0
 		combo_grace = 0.0
+	# Earlier records tracked bonus sap. Only an ongoing streak carries into the damage rule.
+	if data.has("bonus_fraction"):
+		max_combo = 1.0 if stage == HEALTH.size() and hp == 0 else combo
 	pickup_notices = notices
 	if saved_max != full_hp:
-		hp *= multiplier
+		hp = _rescaled_hp(saved_max, data.has("sap_budget_rule"))
 	paid_prices = history.duplicate(true)
 	# Fill missing receipts at the old tariff before applying older exceptions.
 	# An explicit receipt always wins, including a zero-cost unlock.

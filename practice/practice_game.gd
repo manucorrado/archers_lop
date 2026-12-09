@@ -122,6 +122,8 @@ func _decode_world(data: Dictionary) -> bool:
 				return false
 			if not volley.get("amount") is int or volley.amount < 0:
 				return false
+			if volley.get("combo_gain", 0.0) not in [0.0, 0.25, 0.5]:
+				return false
 			if volley.amount > 0 and (not volley.get("point") is Array or _point(volley.point) == null
 					or volley.get("source") not in ["manual", "weak", "critical"]):
 				return false

@@ -1,5 +1,7 @@
 # Próximas tareas del claro
 
+**9 de diciembre · 0.16.0.** [Salida de la demo](salida-demo.md) reúne las tareas vigentes, las cuentas y la prueba de descarga. [Economía](curvas-de-costes-incrementales.md) y [rutas medidas](../practice/results/lectura.md) fijan la nueva referencia de dos horas al árbol 20 y el objetivo de dos a cuatro para unos 50 árboles, incluidos reinicios. Buena racha potencia las próximas flechas al acertar seguido. El prestigio conserva mejoras al reiniciar y permite cobrar medallas intermedias desde la segunda vuelta. Está integrado el diseño B. Queda [elegir acabado y rotura del tronco](arte-016/index.html). Las notas de versiones anteriores conservan el historial.
+
 ## Auditoría del 5 de diciembre de 2026
 
 Las pruebas iniciales de Producción y Daño abrían la campaña **0.13.0** con perfiles separados. La prueba interna, la sala y el estudio de brotes eran **0.14.0**. Los cuatro ejecutables contenían la misma tabla compilada de precios, con 61.800 de savia por todo el Atlas, el árbol de compras de cada vuelta. El cambio [3a22553](https://github.com/manucorrado/archers_lop/commit/3a22553) modeló las curvas en documentos. El código seguía pagando una savia cada ocho puntos de vida. El arreglo posterior de continuidad de la despedida también era más reciente que esos paquetes.
@@ -15,7 +17,7 @@ Las pruebas iniciales de Producción y Daño abrían la campaña **0.13.0** con 
 
 **Devolución de las partidas.** Se acepta la escasez de flechas hacia el árbol 5 y la espera del 11. Se mantienen la vida y el daño inicial. El objetivo es que gane priorizar daño. En las simulaciones gana esa apertura con abastecimiento básico posterior. La inversión exclusiva en daño se queda sin munición demasiado tiempo al final. El autor dio por buenas las pruebas 7 y 8. Conservar ese resultado como observación de la versión probada.
 
-## Prioridades para la próxima pasada
+## Prioridades de la prueba 0.15 (histórico)
 
 1. Repetir Producción y Daño en 0.15 con perfiles limpios. Medir cuánto se espera por savia y cuánto por flechas, especialmente en 5, 11 y 20. Contrastar el coste de los últimos niveles y la duración con el objetivo de campaña.
 2. Revisar los nodos repetidos, el cambio de Buena racha y la devolución de compras que pierden requisitos. Mantener separados los ensayos que cambian el daño. Decidir el último árbol de la demo con estas partidas.
@@ -28,9 +30,9 @@ El [plan de producción](plan-de-produccion.md) fija el corte de prueba. La [lis
 
 | Trabajo | Qué se entrega o mide |
 |---|---|
-| Sustituir mejoras de relleno | Revisar los 31 vértices de daño, 36 de cadencia y los engranajes de +0,025/s. Consolidar en niveles, compras mayores o mecánicas reales. Conservar utilidad de los bonos planos bajo multiplicadores. Medir el ahorro para el nuevo precio del +1 suelta/s exterior. Los veinte árboles deben dejar parte del Atlas actualizado pendiente. |
+| Sustituir mejoras de relleno | Revisar los 31 vértices de daño, 36 de cadencia y los engranajes de +0,025/s. Consolidar en niveles, compras mayores o mecánicas reales. Conservar utilidad de los bonos planos bajo multiplicadores. Medir el ahorro para el nuevo precio del +1 suelta/s exterior. La primera vuelta debe dejar parte del Atlas pendiente. En el retorno ya se puede completar. |
 | Taller y salto de impacto | Probar producción más fuerte, lotes mayores con más producción real, segundo taller, más alcance **y** segundo salto al atado. Medir producción recogida y tiempo vacío. Vigilar si fijar dos o tres sectores anula el placer de encadenar saltos. El objetivo máximo **con prestigio y cartas** es ensayar 70–80 flechas/s. |
-| Vida y barreras | Sustituir los multiplicadores experimentales ×100/×1.000 por una curva por árbol con multiplicador de jefe o barrera. Contrastar cuánto tarda una ruta experta, una razonable y una con prestigio. Medir el blanco 20 y la primera barrera que cuesta demasiado sin reiniciar. |
+| Vida y barreras | Validar la nueva curva de vida por árbol del 12 al 20. Contrastar cuánto tarda una ruta experta, una razonable y una con prestigio. Medir el blanco 20 y la primera barrera que cuesta demasiado sin reiniciar. |
 | Lectura de hitos, daño y compra | Probar señales separadas de Buena racha, disparo triple y Lluvia mientras apuntás. En el Atlas, probar brillo o movimiento breve con teclado y destellos reducidos. Ya se suma el daño efectivo del triple por suelta. Revisar colocación cuando alcance dos mitades y conservar atribución individual en el registro. Hacer legibles los estados de compra en ambos aspectos del Atlas. |
 | Blanco, carcaj y animaciones | Hacer visible la apertura de la veta, especialmente al comprar la mejora de daño de precisión. Comparar dónde apuntan los jugadores fuera de las apariciones temporales. Reemplazar la diana literal del punto débil por punto o círculo luminoso. N5 sin diana central sobre cada mitad. N10 con cavidades agotables y desprendimiento o hueco reconocible. Comparar variantes de la animación de destrucción del árbol. Agregar un pequeño pictograma de carcaj junto a la munición. |
 | Semillas aladas | Revisar modelo, animación, cantidad y recompensas; probar primero trayectorias y altura de caída. Comparar premio individual y por pleno. Identificar cuándo un jugador elige disparar a semillas o volver al tronco. |
@@ -43,7 +45,7 @@ El [plan de producción](plan-de-produccion.md) fija el corte de prueba. La [lis
 |---|---|
 | Build interna configurable para desarrollo (*client build*) | Preparar un panel o perfil de práctica con selector de árbol y fase, semilla y vida, controles de daño, cadencia, monedas separadas (savia y medallas), compra/niveles de mejoras y configuración de producción, carcaj y puestos. Ofrecer valores exactos además de sliders para cifras grandes. Incluir plantillas de inicio, entrada al 10, barrera interna del 20 y regreso con prestigio. |
 | Reproducir una prueba | Mostrar versión, semilla, parámetros y qué se cambió; permitir restablecer valores y repetir una misma escena con dos rutas. Guardado de práctica aislado del perfil y de récords. Los controles de desarrollo se excluyen de la compilación de tienda. |
-| Preparar páginas de itch.io y Steam | Inventariar los correos nuevos o alias de proyecto, cuentas, accesos recuperables y responsables. Preparar perfiles, ficha ES/EN, título, imágenes, capturas, descripción y alcance de la demo, soporte y canal de feedback. Preparar compilación Windows y probar instalación, actualización y guardado desde cada canal. La creación de cuentas y publicación son tareas futuras. |
+| Preparar páginas de itch.io y Steam | Inventariar los correos nuevos o alias de proyecto, cuentas, accesos recuperables y responsables. Preparar perfiles, ficha ES/EN, título, imágenes, capturas, descripción y alcance de la demo, soporte y canal de feedback. Preparar compilación Windows y probar instalación, actualización y guardado desde cada canal. La cuenta de itch.io ya figura creada. Verificar el acceso y la ficha antes de publicar. Steam queda para después. |
 | Medición tras itch | Acordar qué datos se recogen y comparar con las vueltas privadas: abandono ante barreras, tiempos, elecciones, capacidad real de abastecerse y momento de cada reinicio. Separar partidas de práctica interna. |
 
 ## Prototipos de campaña y prestigio

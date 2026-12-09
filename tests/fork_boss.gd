@@ -29,6 +29,9 @@ func _test() -> void:
 	await physics_frame
 	var boss := game.fork_boss
 	_expect(boss.pods.pods.size() == 3 and boss.current == 0, "N15 has three alternating forks")
+	var crown := boss.pods.point(0)
+	_expect(is_zero_approx(crown.x) and crown.y > 11.0 and crown.y < 12.35,
+		"The central fork sits just below the top of the trunk")
 	var left := boss.sprouts[0].global_position
 	_expect(left.x < -3.5 and boss.sprouts[1].global_position.x > 3.5, "Both shoots rapidly clear the bark")
 	var origin := game.archer.camera.global_position
@@ -77,6 +80,7 @@ func _test() -> void:
 	_expect(study.sprouts.size() == 2 and study.sprouts[1].global_position.is_equal_approx(left),
 		"The study and campaign use the same gliding path")
 	study.start_round("vaina")
+	_expect(study._pods.point(0).y < 2.0, "The single pod study keeps its original position")
 	study._physics_process(Wave.FIRST + 1.2)
 	_expect(study.sprouts.size() == 1 and not study._pods.pods[1].visible, "The alternate study keeps a single pod")
 	study.queue_free()

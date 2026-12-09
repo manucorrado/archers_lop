@@ -98,6 +98,13 @@ func launch(age: float, side: int, origin: Vector3) -> void:
 		position.y += (origin.y - 0.85) * (1.0 - clampf(age / LIFETIME, 0.0, 1.0))
 	var emergence := smoothstep(0.0, 0.65, age)
 	position = origin.lerp(position, emergence) + Vector3.UP * sin(emergence * PI) * 0.32
+	if side > 0 and origin.y > 8.0:
+		# From the crown the nut needs longer to fall. Join its second ground
+		# contact continuously, then keep the usual bouncing path.
+		var landing := 1.86
+		if age < landing:
+			var t := clampf(age / landing, 0.0, 1.0)
+			position.y = lerpf(origin.y, 0.52, t * t) + 0.32 * sin(t * PI)
 	scale = Vector3.ONE * lerpf(0.20, 1.0, emergence)
 
 

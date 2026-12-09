@@ -43,9 +43,29 @@ func exercise() -> void:
 		var old := run.save_state()
 		old.hp = int(former[i]) / 2
 		old.erase("target_max_hp")
-		check(restored.restore_state(old) and restored.max_hp() == former[i] * factor and restored.hp == old.hp * factor,
+		old.erase("sap_budget_rule")
+		check(restored.restore_state(old) and absf(float(restored.hp) / restored.max_hp() - float(old.hp) / former[i]) < 0.0000001,
 				"Keep the damaged fraction of an old target %d" % run.stage)
-		check(restored.restore_state(restored.save_state()) and restored.hp == old.hp * factor, "Scale only once")
+		old.target_max_hp = former[i] * factor
+		old.sap_budget_rule = true
+		old.hp = old.target_max_hp / 2
+		old.sap = 987
+		check(restored.restore_state(old) and restored.hp * 2 == restored.max_hp() and restored.sap == 987,
+				"0.15 keeps half health and wallet on target %d" % run.stage)
+		var remaining := restored.hp
+		check(restored.restore_state(restored.save_state()) and restored.hp == remaining, "Scale only once")
+		old.hp = 1
+		check(restored.restore_state(old) and restored.hp == 1 and restored.pending_prestige_medals() == 0,
+				"Migration cannot finish a live tree")
+		old.hp = 0
+		check(restored.restore_state(old) and restored.hp == 0, "Completed trees stay broken")
+	var boundary := run.save_state()
+	boundary.target_max_hp = 83_825_374_000
+	boundary.hp = boundary.target_max_hp - 9475
+	boundary.sap = 2
+	check(restored.restore_state(boundary), "Resume just after the second sap payout on the former final tree")
+	restored.damage_part(restored.hp, "body")
+	check(restored.sap == 19_660_800, "Health rounding cannot duplicate a payout after migration")
 	var legacy := run.save_state()
 	legacy.hp = 0
 	legacy.erase("target_max_hp")
@@ -57,7 +77,7 @@ func exercise() -> void:
 	run.stage = 20
 	run.hp = run.max_hp()
 	var balance := run.sap
-	check(run.damage_part(83825374000, "body") == 83825374000 and run.hp == 0 and run.sap == balance + 19_660_800,
+	check(run.damage_part(83825374000, "body") == 6_700_000_000 and run.hp == 0 and run.sap == balance + 19_660_800,
 			"Final tree pays its fixed budget across 64-bit health")
 	var game := Game.new()
 	root.add_child(game)

@@ -1,4 +1,4 @@
-# Tres estrategias desde cero en 0.15.0
+# Tres estrategias desde cero en 0.16.0
 
 El piloto recorre los veinte árboles con la semilla 1129 y el estado inicial de una partida nueva. Las tres rutas empiezan con 24 flechas, compran el primer nivel gratuito de daño por flecha y pagan 17 savias por el taller, que produce atados para recoger. Al llegar al árbol 3 tienen las mismas 26 savias y las mismas seis compras disponibles.
 
@@ -8,13 +8,15 @@ El piloto recorre los veinte árboles con la semilla 1129 y el estado inicial de
 
 Las tres rutas visitan a Pipo, el perro que abre la tienda, al empezar cada árbol si les alcanza para la siguiente compra prevista. Una vez elegido el camino compran en el orden de [la política del piloto](../route_pilot.gd). Más adelante buscan el arco largo, que aumenta el daño base por flecha, y la lluvia de flechas, que añade tres proyectiles gratuitos por flecha gastada. Para aislar la decisión de compra aplican el mismo orden de preferencia a las cartas ofrecidas, cuyos efectos modifican la vuelta.
 
-| Ruta | Tiempo activo hasta terminar los 20 árboles | Tiempo activo en el 11 | Tiempo sin flechas en el 20 |
-|---|---:|---:|---:|
-| Daño con apoyo | 6 h 45 min | 7 min | 3 h 05 min |
-| Taller | 9 h 41 min | 7 h 56 min | 26 min |
-| Daño | 13 h 17 min | 15 min | 8 h 21 min |
+| Ruta | Hasta el 20, con menús | Tiempo activo hasta el 20 | Tiempo activo en el 11 | Tiempo sin flechas en el 20 |
+|---|---:|---:|---:|---:|
+| Daño con apoyo | **1 h 59 min 54 s** | 1 h 59 min 18 s | 7 min 18 s | 14 min 45 s |
+| Taller | 2 h 40 min 23 s | 2 h 39 min 42 s | 37 min 22 s | 12 min 17 s |
+| Daño | 3 h 50 min 22 s | 3 h 49 min 47 s | 14 min 39 s | 40 min 28 s |
 
-En esta simulación conviene priorizar el daño y después invertir 119 de savia en suministro básico. El piloto de taller se atasca en el 11 porque insiste en terminar nueve engranajes antes de mejorar el daño y solo compra al cambiar de árbol. El de daño puro pasa gran parte del último combate sin flechas. Cambiar esas decisiones, comprar durante el combate o recargar la ballesta puede alterar el resultado. Los tiempos son del modelo y quedan por contrastar jugando.
+En esta simulación conviene priorizar daño y después invertir 119 de savia en suministro. La ruta de taller ya puede comprar daño antes de la barrera del 11. La de daño puro sigue pasando buena parte del último combate sin flechas. La estrategia de compra y la semilla son las mismas que en 0.15, cuando la ruta con apoyo llevaba 6 h 45 min activas. Ninguna compra Buena racha, que ahora aumenta el daño al encadenar aciertos. Probar esa compra, visitar la tienda durante el combate o cambiar de carta puede adelantar el cierre.
+
+El piloto se limita a su plan de compras. La ruta con apoyo termina con 38.105.238 de savia. Esto mide una estrategia reproducible y deja margen para que un jugador invierta en más ramas. La duración real se debe contrastar jugando.
 
 ## Repetir y jugar
 
@@ -23,6 +25,32 @@ Desde la raíz del proyecto, con Godot 4.7.2, ejecutá la comparación. Tarda un
 ```powershell
 godot --headless --path . --script res://practice/compare_routes.gd
 ```
+
+La comprobación compara cada fila y los dos escenarios con los archivos guardados. También avisa si la ruta con apoyo deja de ganar o se aparta de las dos horas más de diez minutos contando los menús. Esa tolerancia sirve para detectar cambios grandes durante el ajuste.
+
+### Cuánto cuestan las repeticiones
+
+Añadí `-- --prestige` al comando para continuar la ruta con apoyo usando los reinicios reales del modelo. El prestigio permite conservar mejoras al volver al primer árbol. El primer cierre acredita tres medallas. Después podés acumular las de los hitos 5, 10 y 15 sin retirarte entre ellos. Cada mejora cuesta dos.
+
+| Tramo | Qué se prueba | Duración con menús |
+|---|---|---:|
+| Primera vuelta hasta el 20 | Comprar un 50 % más de daño del arco y guardar una medalla | 1 h 59 min 54 s |
+| Segunda hasta el 15 | Cobrar tres medallas y sumar dos mejoras que duplican el ingreso de savia y aumentan un 50 % las sueltas por segundo | 36 min 19 s |
+
+Las tres mejoras se reúnen a las **2 h 36 min 13 s**. El ensayo anterior con este mismo balance exigía cuatro cierres, con daño desde la segunda vuelta y doble ingreso desde la tercera. Llevaba **5 h 55 min 42 s**. Los hitos ahorran más de tres horas.
+
+Desde ese mismo retiro, el comando compara **dos alternativas** para volver al 20 con las tres permanentes. Cada fila suma un solo regreso a las primeras dos vueltas.
+
+| Compras en el regreso | Regreso al 20 | Tiempo acumulado | Margen hasta cuatro horas |
+|---|---:|---:|---:|
+| Repetir daño con apoyo | 1 h 17 min 25 s | 3 h 53 min 38 s | 6 min 22 s |
+| Completar el Atlas, el árbol de compras de la vuelta | 47 min 51 s | **3 h 24 min 04 s** | **35 min 56 s** |
+
+Para completar el Atlas, el piloto mantiene la apertura con apoyo y compra Buena racha al habilitar la precisión. Después de conseguir la lluvia, compra siempre el nivel habilitado más barato. Los empates siguen el orden del catálogo. Visita la tienda al inicio de cada árbol y paga con lo que ya ganó. Puede completar los **141 niveles** antes de combatir en el 20. El ensayo falla si queda alguna compra pendiente. Tras la rotura conserva 46.776.561 de savia.
+
+Para los treinta árboles previstos quedarían en promedio **72 segundos por árbol**, incluidos menús, si el jugador sigue esa segunda ruta y puede continuar directamente tras el 20. Es un presupuesto de diseño. Todavía faltan esos árboles y medir lectura, decisiones y puntería reales. El reloj incluye los menús de compra y cartas descritos abajo y omite el tiempo que lleve decidir los dos reinicios. La [guía de economía](../../docs/curvas-de-costes-incrementales.md) recoge qué revisar antes de ampliar la campaña.
+
+### Regenerar las partidas de práctica
 
 Para regenerar las dos instantáneas y la tabla tras un cambio de reglas, añadí `-- --write`. En la sala de práctica podés cargar **Taller** y **Daño** para jugar el mismo árbol 8 con la vida completa y las compras, flechas, posición y atados que cada ruta consiguió hasta ese momento. El tercer recorrido solo se compara en la tabla. En la ruta de daño fijate cuánto dura el primer carcaj y cuántas sueltas de tres conseguís encadenar. En la de taller observá cuánto tardás en encontrar flechas cuando las necesitás.
 

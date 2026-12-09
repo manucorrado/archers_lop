@@ -1,14 +1,16 @@
 # El arquero del claro
 
+[Lista de salida de la demo](salida-demo.md) · [Versión jugable](arbol-de-la-demo.md)
+
 ## Producto y alcance
 
 Juego incremental activo de arquería en primera persona para Windows. Una persona, teclado y ratón, un claro continuo construido con piezas voxel y una campaña offline. Quien juega ya sabe apuntar. La primera compra, el movimiento de los atados y el tiro contra la madera enseñan el funcionamiento del claro. Si cuesta descubrir que golpear con la rama estando vacío desprende flechas, alcanza con una indicación breve en ese momento.
 
 **Build de referencia.** La vuelta disponible llega al blanco 20. Hay elecciones de cartas al romper el 5, el 10 y el 15. El 5 se divide y el 10 tiene tres cavidades sucesivas. El Atlas de Pipo tiene 113 nodos y 141 niveles. El primer rango de daño es gratis. Los récords guardan por separado la llegada al décimo y el cierre del vigésimo. Sus reglas y precios se documentan tal como se pueden probar hoy. [Árbol de la demo](arbol-de-la-demo.md)
 
-**Objetivo de campaña (A01–A09).** Unas dos horas hasta los créditos y entre dos y cuatro hasta el 100 %, sujeto a medición. Completar el juego al 100 % y conseguir todas las mejoras requiere **prestigiar**. Habrá muchos más árboles que los veinte actuales. Cualquier ruta razonable debe poder experimentar el pico de poder. Los veinte actuales deben dejar mejoras del Atlas actualizado pendientes. La secuencia de compras normales depende de requisitos de compra y savia. Los hitos del recorrido pueden entregar cartas y medallas. Las cartas especializan; las compras abren mecánicas. Una buena prueba inicial para una compra importante es poder decir qué hiciste distinto en el siguiente árbol. Hay espacio para compras numéricas cuyo efecto se acumula.
+**Objetivo de campaña (A01–A09).** Unas dos horas hasta el árbol 20 al priorizar daño y después abastecimiento básico. La meta para el 100 % es recorrer unos 50 árboles en dos a cuatro horas totales, incluidos menús y repeticiones. Revisar cada ampliación contra el [tiempo acumulado de las rutas](../practice/results/lectura.md). Completar el juego al 100 % y conseguir todas las mejoras requiere **prestigiar**, volver al inicio conservando mejoras permanentes. Cualquier ruta razonable debe poder experimentar el pico de poder. Los veinte actuales deben dejar mejoras del Atlas actualizado pendientes. La secuencia de compras normales depende de requisitos de compra y savia. Los hitos del recorrido pueden entregar cartas y medallas. Las cartas especializan; las compras abren mecánicas. Una buena prueba inicial para una compra importante es poder decir qué hiciste distinto en el siguiente árbol. Hay espacio para compras numéricas cuyo efecto se acumula.
 
-**Numeración.** N significa número de árbol desde el inicio de una vuelta. Un *acto* puede servir para comparar cuánto tarda, por ejemplo, N6–10 en dos versiones y para conservar los tiempos históricos del registro. Diseñar por número de árbol y por barrera evita atar contenido, historia y moneda a grupos de cinco. La cantidad de árboles, los hitos que pagan medallas y el primer árbol prácticamente infranqueable sin prestigio quedan abiertos.
+**Numeración.** N significa número de árbol desde el inicio de una vuelta. Un *acto* puede servir para comparar cuánto tarda, por ejemplo, N6–10 en dos versiones y para conservar los tiempos históricos del registro. Diseñar por número de árbol y por barrera evita atar contenido, historia y moneda a grupos de cinco. La cifra final de árboles, los hitos de campaña que pagan medallas y el primer árbol prácticamente infranqueable sin prestigio quedan abiertos.
 
 | Documento | Uso |
 |---|---|

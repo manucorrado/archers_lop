@@ -108,7 +108,7 @@ func _test_damage_to_sap() -> void:
 	_expect(one.combo > 1 and one.refund("combo") and one.combo == 1.0 and one.combo_grace == 0, "Refunding the combo clears it immediately")
 	var saved_sap := one.sap
 	one.manual_impact("body", 40, 60, 0)
-	_expect(one.sap == saved_sap + 1 and one.combo == 1.0, "Refunded combo no longer grows or pays bonus sap")
+	_expect(one.sap == saved_sap + 1 and one.combo == 1.0, "Refunded combo no longer grows")
 	var last := Run.new()
 	last.stage = 20
 	last.hp = last.max_hp()
@@ -119,9 +119,28 @@ func _test_damage_to_sap() -> void:
 	_expect(last.sap == 2 * 19_660_800, "Permanent income doubles the combat and break portions")
 	var streak := Run.new()
 	streak.ranks.combo = 1
-	streak.combo = 6.0
-	streak.damage_part(160, "body", true, "bow")
-	_expect(streak.sap == 20 + 9, "The strongest streak adds half of the manual combat portion only")
+	var volley := {}
+	streak.manual_impact("body", 1, 2, 0, volley)
+	streak.tick(0.1)
+	streak._offer_target()
+	streak.manual_impact("target", 1, 2, streak.target_serial, volley)
+	streak.manual_impact("body", 1, 2, 0, volley)
+	_expect(streak.combo == 1.5 and is_equal_approx(streak.combo_grace, 3.4),
+		"A late precision hit replaces the ordinary gain without refreshing the same release twice")
+	var old_streak := streak.save_state()
+	old_streak.bonus_fraction = 0.99
+	old_streak.max_combo = 6.0
+	_expect(streak.restore_state(old_streak) and streak.combo == 1.5 and streak.max_combo == 1.5,
+		"Only the active streak carries over from the old sap rule")
+	for i in 20:
+		streak.manual_impact("body", 1, 2, 0)
+	_expect(streak.combo == 6.0 and streak.volley_damage() == 15 and streak.rain_damage() == 10,
+		"Repeated releases reach the 50 percent cap for direct arrows only")
+	streak.damage_part(160, "body", "bow")
+	_expect(streak.sap == 20, "Even a full streak pays only the tree's fixed budget")
+	streak.next_knot()
+	streak.tick(streak.combo_delay() + 10.1)
+	_expect(streak.combo == 1.0 and streak.volley_damage() == streak.damage(), "The bonus expires after grace and decay")
 
 
 func _test_encounters() -> void:
@@ -421,12 +440,16 @@ func _test_tree_costs() -> void:
 	var earned := 0
 	for budget: int in Run.SAP_BUDGET:
 		earned += budget
-	_expect(earned == 57_890_883 and full_price == 110_677_227 and full_price > earned,
+	_expect(earned == 57_890_883 and full_price == 69_005_205 and full_price > earned,
 		"Twenty trees leave part of the Atlas unbought")
 	_expect(Run.TREE.rate_step_01.costs == [67] and Run.TREE.rate_step_02.costs == [134],
-		"Normal connectors double their reference price at every depth")
-	_expect(Run.TREE.rate_flat.costs[0] == 409_600 and Run.TREE.rate_flat.costs[7] == 52_428_800,
-		"Extra releases scale to multi-million purchases")
+		"Opening connectors retain their reference price")
+	var extra_shots := 0
+	for i in 8:
+		var price: int = Run.TREE.rate_flat.costs[i]
+		_expect(price == (i + 1) * 409_600, "Extra release prices grow linearly")
+		extra_shots += price
+	_expect(extra_shots * 4 < full_price, "One node no longer consumes most of the Atlas budget")
 	_expect(Run.TREE.damage.costs[9] == 1600 and Run.TREE.rain.costs == [6400], "Combat milestones have explicit prices")
 
 
@@ -488,6 +511,11 @@ func _test_refunds() -> void:
 		"Missing receipts use the previous tariff and explicit receipts take priority")
 	_expect(reload.restore_state(reload.save_state()) and reload.offers().rate_flat.refund_cost == 260
 		and reload.offers().rate_flat.cost == 819_200, "Historical refunds and new purchase prices survive a second load")
+	var prior := Run.new().save_state()
+	prior.ranks = {"refund": 1, "rate_flat": 4}
+	prior.paid_prices = {"refund": [6], "rate_flat": [409_600, 819_200, 1_638_400, 3_276_800]}
+	_expect(reload.restore_state(prior) and reload.refund("rate_flat") and reload.sap == 3_276_800
+		and reload.offers().rate_flat.cost == 1_638_400, "A 0.15 receipt is refundable at its paid price after repricing")
 
 
 func _test_volley_and_cadence() -> void:
@@ -540,11 +568,12 @@ func _test_precise_and_steady() -> void:
 		run.tick(1.0)
 		run.begin_volley()
 		var expected: float = 13 * Run.POWER[1]
+		expected *= 1.0 + 0.1 * (run.combo - 1.0)
 		expected *= 1.2 if i >= 3 else 1.0
 		expected *= 2.0 if run.volley_critical else 1.0
 		saw_critical = saw_critical or run.volley_critical
 		saw_normal = saw_normal or not run.volley_critical
-		_expect(run.volley_damage() == roundi(expected), "Only rolled criticals and uninterrupted volleys earn their modifiers")
+		_expect(run.volley_damage() == roundi(expected), "Streak, critical and uninterrupted volley modifiers combine before rounding")
 	_expect(saw_critical and saw_normal, "The seeded volley series contains both critical and regular shots")
 	var restored := Run.new()
 	restored.restore_state(run.save_state())

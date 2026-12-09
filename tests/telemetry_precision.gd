@@ -83,9 +83,9 @@ func _sources() -> void:
 	run.spark_hits = 7
 	run.manual_impact("body", 11, 18, 0)
 	run.strike_part(4, "body")
-	run.damage_part(25, "body", false, "sentinel")
+	run.damage_part(25, "body", "sentinel")
 	run.manual_impact("body", 9999, 9999, 0)
-	run.damage_part(25, "body", false, "sentinel")
+	run.damage_part(25, "body", "sentinel")
 	_check(run.hp == 0 and run.damage_by_source == {"bow": 111, "spark": 20, "branch": 4, "sentinel": 25, "other": 0},
 		"All and only the tree's 160 HP are attributed across damage sources")
 	_check(run.sap == 20, "Attribution preserves damage earnings")

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herbario de luz · El arquero del claro</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#25433e;background:#f8f8ef;font:17px/1.35 "Segoe UI",sans-serif;--gold:#80551e;--ink:#25433e}
+body{margin:0}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #995a14;outline-offset:4px}
+button:disabled{cursor:default}
+main{width:min(100%,177.78vh);height:min(100vh,56.25vw);margin:auto;position:relative;container-type:inline-size;overflow:hidden;background:radial-gradient(ellipse at 32% 51%,#ffda80 0,#fff2cb 29%,#fffdf3 51%,#e0e9e3 100%)}
+header,footer{position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:2}
+header{top:3.3%}footer{bottom:4.7%}
+h1,h2,.effect{font:normal 4.1cqw/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+small{display:block;color:#695c3c;font-size:1cqw;letter-spacing:.18em;text-transform:uppercase;font-weight:650;margin-bottom:.6em}
+h1{font-size:3.45cqw}
+summary{list-style:none;display:flex;align-items:center;gap:.55em;font-size:1.55cqw;cursor:pointer}
+summary:after{content:"⌄";font-size:.85em}summary strong{font:normal 2.7cqw Georgia}
+details{position:relative}details div{position:absolute;right:0;top:110%;padding:1em 1.4em;background:#fffff6;box-shadow:0 6px 30px #61573838;border:1px solid #d6cbad;min-width:14em;font-size:max(15px,1.22cqw)}
+details p{display:flex;justify-content:space-between;margin:.35em 0;gap:1em}
+.coin{width:1.22em;height:1.22em;flex:none;vertical-align:-.22em}
+#scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#choices{position:absolute;left:61%;right:9%;top:20%;bottom:18%;display:grid;grid-template-rows:repeat(3,1fr)}
+.choice{display:flex;align-items:center;gap:1.55cqw;width:100%;padding:0;text-align:left;border-radius:4cqw 6px 6px 4cqw}
+.icon{position:relative;border-radius:50%;width:7.6cqw;height:7.6cqw;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#fff,#eeeadd);border:1px solid white;box-shadow:0 .55cqw .92cqw #65513e45,inset 0 0 0 .45cqw #fffefa,inset 0 0 0 calc(.45cqw + 1px) #b7ac8e;transition:transform .18s,background .18s}
+.icon:before{content:"";position:absolute;inset:10%;border-radius:100%;background:linear-gradient(130deg,#fffef7 52%,#f4f2e7 52%);box-shadow:0 3px 4px #9f8c694d}
+.icon svg{width:45%;height:45%;position:relative;filter:drop-shadow(0 1px 0 white)}
+.choice:enabled:hover .icon{transform:translateY(-3%)}
+.effect{font-size:2.6cqw}.cost{display:flex;align-items:center;gap:.4em;font-size:1.2cqw;line-height:1.35;color:var(--gold);margin-top:.55em;font-weight:600}
+.choice[aria-pressed=true] .icon{color:white;background:#ffd677;box-shadow:0 0 2cqw .5cqw #ffdb7d99,0 .5cqw 1cqw #7960334d}
+.choice[aria-pressed=true] .icon:before{background:linear-gradient(130deg,#467868 52%,#215448 52%)}
+.choice[aria-pressed=true] .cost{color:#194f3a}.choice[aria-pressed=true] .icon svg{filter:none}
+.choice:disabled{color:#666d63}.choice:disabled .icon{filter:grayscale(.8);opacity:.73}
+.link{padding:.45em .2em;text-decoration:underline;text-underline-offset:.35em;font-size:max(14px,1.25cqw)}
+.primary{padding:.77em 1.65em;font-weight:600;background:#224d41;color:white;border-radius:4px;box-shadow:0 3px 8px #53574126;font-size:max(14px,1.42cqw)}
+.primary:enabled:hover{background:#356859}.primary:disabled{background:#e2e4da;color:#63685f;box-shadow:none;border:1px solid #c6cabc}
+dialog{border:1px solid #c8bfa9;padding:clamp(20px,4vw,48px);background:#fffef6;color:inherit;width:min(90vw,540px);box-shadow:0 16px 70px #44380640}
+dialog::backdrop{background:#1b332f65;backdrop-filter:blur(5px)}
+dialog h2{font-size:36px}dialog small{font-size:12px}
+dialog button.link,dialog button.primary{font-size:16px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#selected{font:23px Georgia;color:#255848;line-height:1.55}
+.lit{opacity:0}.lit.on{opacity:1}
+@media(min-aspect-ratio:16/9){body{display:grid;align-content:center;min-height:100vh}}
+@media(max-aspect-ratio:5/4),(max-width:660px){
+ main{width:100%;height:auto;min-height:100svh;display:flex;flex-direction:column;padding:22px 6vw;background:linear-gradient(#fffff9,#f4f2df 45%,#fffefa)}
+ header,footer,#choices{position:relative;inset:auto}header{align-items:flex-start}h1{font-size:clamp(25px,6.6vw,42px)}small{font-size:10px;letter-spacing:.1em}summary{font-size:14px;gap:4px}summary strong{font-size:22px}summary .wallet-word{display:none}
+ #scene{position:relative;width:100vw;margin:auto -6vw;height:clamp(225px,96vw,450px)}
+ #choices{margin:auto 0 15px;gap:7px}.choice{gap:20px;padding:3px 8%;border-radius:35px}.icon{width:64px;height:64px}.effect{font-size:25px}.cost{font-size:14px;margin-top:3px}
+ footer{gap:12px;flex-wrap:wrap}.primary,.link{font-size:15px}.primary{padding:.8em 1.1em}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header>
+<div><small id="stage">Prestigio · Árbol 20</small><h1>Herbario de luz</h1></div>
+<details id="wallet"><summary aria-label="Desglose de medallas"><span id="amount" aria-live="polite"></span><span class="wallet-word"></span><span id="available"></span></summary><div id="ledger"></div></details>
+</header>
+<svg id="scene" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <filter id="shadow" x="-35%" y="-45%" width="180%" height="210%"><feDropShadow dx="3" dy="7" stdDeviation="6" flood-color="#604a2d" flood-opacity=".28"/></filter>
+ <filter id="fold" x="-45%" y="-55%" width="200%" height="230%"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#6e582a" flood-opacity=".35"/></filter>
+ <linearGradient id="sheet" x2=".28" y2="1"><stop stop-color="#fffffc"/><stop offset="1" stop-color="#e6e9df"/></linearGradient>
+ <linearGradient id="ivory" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f8efcd"/></linearGradient>
+ <linearGradient id="sage" x2=".6" y2="1"><stop stop-color="#a4b9a2"/><stop offset="1" stop-color="#3c685b"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff8d5"/><stop offset="1" stop-color="#ffd372"/></radialGradient>
+ <g id="leaf" stroke-linejoin="round">
+  <path d="M0 0Q20 -39 77 -13Q44 19 0 0Z" fill="url(#sheet)" stroke="#fff" stroke-width="1.5"/>
+  <path d="M0 0L77 -13Q44 19 0 0Z" fill="#d3d9ca" opacity=".82"/>
+  <path d="M0 0L65 -11M21 -4L33 -14M34 -6L49 -15" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <path d="M19 0L42 -3L30 2Z" fill="#ffdb7c"/>
+ </g>
+ <g id="sprig">
+  <path d="M-2 2Q58 -13 128 -68Q55 -7 0 6Z" fill="#fffdf5"/>
+  <use href="#leaf" transform="translate(22 -4) rotate(-60) scale(.93)"/>
+  <use href="#leaf" transform="translate(27 -6) rotate(34) scale(.83)"/>
+  <use href="#leaf" transform="translate(53 -17) rotate(-62) scale(.80)"/>
+  <use href="#leaf" transform="translate(57 -18) rotate(24) scale(.71)"/>
+  <use href="#leaf" transform="translate(84 -35) rotate(-58) scale(.65)"/>
+  <use href="#leaf" transform="translate(93 -42) rotate(17) scale(.55)"/>
+  <use href="#leaf" transform="translate(111 -54) rotate(-28) scale(.68)"/>
+ </g>
+ <path id="star" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10" fill="#fff"/>
+ <path id="wing" d="M-17 13Q-40 -8 -65 -12Q-63 7 -49 15L-57 14Q-49 32 -35 32L-39 37Q-26 40 -12 32Z"/>
+</defs>
+<g id="paper"></g>
+<g id="sprays" filter="url(#shadow)"></g>
+<g id="boughs" filter="url(#shadow)"></g>
+<g id="canopy" filter="url(#fold)"></g>
+<g id="stars"></g>
+<g transform="translate(327 368) scale(1.44)">
+ <circle r="77" fill="url(#sun)" stroke="#fff9df" stroke-width="2"/>
+ <circle r="72" stroke="#c79749" stroke-dasharray="1 5" stroke-width="1.8" fill="none"/>
+ <g filter="url(#fold)">
+  <g fill="url(#sage)" stroke="ivory" stroke-width="1.8"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/></g>
+  <path d="M-58 -5L-18 25L-48 18L-21 32M58 -5L18 25L48 18L21 32" stroke="#ffedb5" stroke-width="2" fill="none"/>
+  <path d="M1 -20Q9 -39 -9 -50" stroke="#805c34" fill="none" stroke-width="2.7"/>
+  <path d="M-7 -50Q6 -69 17 -54Q6 -42 -7 -50" fill="#608569"/><circle cx="-10" cy="-50" r="6.5" fill="#d59232"/>
+  <path d="M-24 47L-19 13Q-36 4 -29 -19L-36 -45Q-22 -44 -14 -26Q0 -30 14 -26Q22 -44 36 -45L29 -19Q36 4 19 13L24 47Q0 55 -24 47Z" fill="url(#ivory)" stroke="#796340" stroke-width="1.7"/>
+  <path d="M-31 -38L-20 -26L-26 -21M31 -38L20 -26L26 -21" fill="#eac391"/>
+  <path d="M-19 19L22 44" stroke="#84592b" stroke-width="4"/>
+  <path d="M-23 9Q0 19 23 9L22 19Q2 27 -22 19Z" fill="url(#sage)"/>
+  <rect x="4" y="28" width="23" height="17" rx="1" fill="#bd7939" stroke="#805129"/><path d="M5 29L15 37L26 29" fill="#fff6d8"/>
+ </g>
+ <g fill="#3c372e"><circle cx="-15" cy="-8" r="3.1"/><circle cx="15" cy="-8" r="3.1"/><path d="M-4 -5H4L0 -1Z"/></g>
+ <path d="M-5 2Q0 7 5 2" fill="none" stroke="#514535" stroke-width="1.7"/><path d="M-24 0h8M16 0h8" stroke="#d39a71" stroke-width="3.5"/>
+</g>
+</svg>
+<section id="choices" aria-label="Mejoras permanentes de Brizno"></section>
+<footer><button class="link" id="switch">Probar segunda vuelta</button><button class="primary" id="review" disabled>Revisar reinicio →</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading"><small>Prestigio con Brizno</small><h2 id="heading"></h2><p id="selected"></p><p id="summary"></p><div class="actions"><button id="back" class="link" autofocus>Volver</button><button class="primary" id="accept">Confirmar reinicio</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const coin='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ad7731" d="M4 13L6 2h12l2 11-8 9Z"/><circle cx="12" cy="12" r="9" fill="#f1cc70" stroke="#9e702e"/><path d="M12 5l2 5 4 2-4 2-2 5-2-5-4-2 4-2Z" fill="#926019"/></svg>';
+// Each sheet has a different cut contour. The holes reveal the warm backing.
+function rim(r,k){
+ const pts=[];
+ for(let i=0;i<180;i++){
+  const t=i*Math.PI/90;
+  const d=r*(1+.055*Math.sin(3*t+k*.14)+.037*Math.sin(5*t-.7)+.018*Math.cos(8*t+k*.23)+.011*Math.cos(12*t+k*.4));
+  pts.push((327+d*Math.cos(t)).toFixed(1)+' '+(368+d*.94*Math.sin(t)).toFixed(1));
+ }
+ return 'M'+pts.join('L')+'Z';
+}
+let sheets='';
+for(let n=0;n<9;n++){
+ const r=128+n*17, edge=rim(r,n);
+ let holes='';
+ for(let i=0;i<34;i++){
+  const t=i*Math.PI/17+n*.47, x=327+(r+44)*Math.cos(t),y=368+(r+44)*.94*Math.sin(t);
+  const a=3+(i*13+n*9)%10;
+  holes+='M'+x+' '+(y-a)+'q2 '+a+' '+a*.65+' '+a+'q-'+a*.5+' 1 -'+a*.65+' '+a+'q-1 -'+a+' -'+a*.65+' -'+a+'Z';
+ }
+ const fill=n===8?'url(#sheet)':['#ffe8a4','#fff4c9','#fff8db','#fffbe7','#f4f2df','#fdfcec','#f6f7ed','#fffef7'][n];
+ sheets+='<g filter="url(#shadow)"><path fill-rule="evenodd" d="M-500 -250H1770V970H-500Z'+edge+holes+'" fill="'+fill+'"/><path d="'+edge+'" fill="none" stroke="#fff" stroke-width="2.6"/></g>';
+}
+$('paper').innerHTML=sheets;
+const sprig=(x,y,r,s,side=1)=>'<use href="#sprig" transform="translate('+x+' '+y+') rotate('+r+') scale('+s+' '+s*side+')"/>';
+$('sprays').innerHTML=[
+ [38,563,-27,1.27],[1,470,-43,1.18],[48,498,-9,.82],[142,566,7,.96],[224,597,13,1.05],[337,605,23,1.06],[410,592,1,.95],[464,563,-13,.8],
+ [40,247,58,1],[88,171,45,.8],[148,149,32,.84],[270,129,24,.87],[384,139,64,.85],[487,155,60,.75],
+ [1289,70,126,1.13],[1289,184,150,.8],[1277,657,225,1.16],[1278,587,250,.89],[1189,716,210,1.06],[1033,744,206,.83]
+].map(a=>sprig(...a)).join('');
+const paths=['M425 344C580 317 582 217 820 218','M436 371Q612 350 820 367','M423 401C577 428 649 527 820 516'];
+$('boughs').innerHTML=paths.map((d,i)=>'<g fill="none"><path d="'+d+'" stroke="#fff" stroke-width="24"/><path d="'+d+'" stroke="#d3cbbb" stroke-width="8"/><path d="'+d+'" stroke="#ffe8aa" stroke-width="4"/><path class="lit" id="lit'+i+'" d="'+d+'" stroke="#bf8026" stroke-width="8"/></g>').join('');
+$('canopy').innerHTML=[[480,330,-53,.67],[563,284,-49,.68],[631,246,-23,.62],[676,233,54,.53],[508,362,7,.58],[555,361,61,.64],[645,363,-6,.62],[682,363,57,.48],[507,429,98,.71],[576,457,94,.66],[620,482,12,.54],[671,503,79,.58]].map(a=>sprig(...a)).join('');
+$('stars').innerHTML=Array.from({length:44},(_,i)=>{const a=i*2.39,r=120+(i*37)%145,y=368+Math.sin(a)*r;return y<108?'':'<use href="#star" transform="translate('+(327+Math.cos(a)*r)+' '+y+') scale('+(.34+i%5*.18)+')"/>'}).join('');
+const narrow=matchMedia('(max-aspect-ratio:5/4),(max-width:660px)');
+function resize(){$('scene').setAttribute('viewBox',narrow.matches?'12 60 630 615':'0 0 1280 720')}
+narrow.addEventListener('change',resize);resize();
+const perks=[
+ ['Daño +50 %','Daño del arco +50 %','M9 47L46 10M29 14L48 8L42 27L37 18ZM19 36L12 34L5 42L14 42L14 51L22 44Z'],
+ ['Cadencia +50 %','Cadencia del arco +50 %','M4 28H50M37 16L50 28L37 40M9 20L17 28L9 36M19 20L27 28L19 36M13 10H31M13 46H31'],
+ ['Savia ×2','Savia por daño y rotura ×2','M28 4C24 14 11 25 11 35A17 17 0 0 0 45 35C45 25 32 14 28 4ZM18 33Q16 42 26 45']
+];
+let lap=1,picks=new Set(),confirmed=false;
+const left=()=> (lap===1?3:4)-picks.size*2;
+const buttons=perks.map(([name,desc,path],i)=>{
+ const b=document.createElement('button');b.className='choice';b.title=desc;
+ b.innerHTML='<span class="icon"><svg aria-hidden="true" viewBox="0 0 56 56"><path d="'+path+'" stroke="currentColor" fill="none" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span><span class="effect">'+name+'</span><span class="cost"></span></span>';
+ b.onclick=()=>{if(picks.has(i))picks.delete(i);else if(left()>=2)picks.add(i);draw()};
+ $('choices').append(b);return b
+});
+function draw(){
+ $('stage').textContent='Prestigio · Árbol '+(lap===1?'20':'5');
+ $('amount').innerHTML=coin+' <strong>'+left()+'</strong>';
+ const unit=left()===1?'medalla':'medallas',label=left()===1?'libre':'libres';
+ $('wallet').querySelector('.wallet-word').textContent=unit;
+ $('available').textContent=label;
+ $('wallet').querySelector('summary').setAttribute('aria-label',left()+' '+unit+' '+label+'. Ver desglose');
+ $('ledger').innerHTML=[['En mano',lap-1],['Ya invertidas',2*(lap-1)],['Por cobrar',lap===1?'+3':'+1'],['Selección','−'+picks.size*2]].map(([k,v])=>'<p>'+k+'<b>'+v+'</b></p>').join('');
+ $('switch').textContent=lap===1?'Probar segunda vuelta':'Volver a la primera';
+ $('review').disabled=!picks.size;
+ buttons.forEach((b,i)=>{
+  const active=picks.has(i);b.disabled=!active&&left()<2;b.setAttribute('aria-pressed',active);
+  b.setAttribute('aria-label',perks[i][1]+(active?', quitar y recuperar dos medallas':', cuesta dos medallas'));
+  b.querySelector('.cost').innerHTML=active?'✓ Elegida':coin+' 2';
+  $('lit'+i).classList.toggle('on',active);
+ });
+}
+function change(){lap=3-lap;picks=lap===2?new Set([[...picks][0]??0]):new Set();$('wallet').open=false;draw()}
+$('switch').onclick=change;
+$('review').onclick=()=>{
+ confirmed=false;$('wallet').open=false;$('heading').textContent='¿Volver al árbol 1?';
+ $('selected').innerHTML=[...picks].map(i=>perks[i][1]).join('<br>');
+ $('summary').textContent='Conservás estas ramas, tu saldo de '+left()+', los récords, los ajustes y los relatos. Se reinician la savia, el Atlas, los arcos, las cartas y los depósitos.';
+ $('back').hidden=false;$('accept').textContent='Confirmar reinicio';$('dialog').showModal()
+};
+$('back').onclick=()=>$('dialog').close();
+$('accept').onclick=()=>{
+ if(confirmed){$('dialog').close();change();$('switch').focus();return}
+ confirmed=true;$('heading').textContent='Nueva vuelta';$('summary').textContent='Simulación completada. Tu partida sigue intacta.';$('back').hidden=true;$('accept').textContent=lap===1?'Probar segunda vuelta':'Volver al inicio'
+};
+document.addEventListener('click',e=>{if(!$('wallet').contains(e.target))$('wallet').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('wallet').open=false});
+draw();
+</script>
+</html>

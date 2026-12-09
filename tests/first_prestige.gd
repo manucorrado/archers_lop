@@ -22,7 +22,7 @@ func _initialize() -> void:
 	run.pickup_notices = 4
 	run.fired_after_collect = true
 	_expect(run.pending_prestige_medals() == 0, "Entering the last tree does not pay")
-	run.damage_part(40, "body", false, "sentinel")
+	run.damage_part(40, "body", "sentinel")
 	_expect(run.snapshot().pending_prestige_medals == 3, "Breaking the last tree earns three pending medals")
 	_expect(run.prestige_successor(["absent"]) == null, "An unknown choice cannot settle the award")
 
@@ -66,11 +66,20 @@ func _initialize() -> void:
 				"Starting over after prestige keeps the permanent and the medal")
 		played.stage = 20
 		played.hp = 0
-		_expect(played.pending_prestige_medals() == 1, "Later clears earn only the repeat medal")
+		_expect(played.pending_prestige_medals() == 4, "Finishing carries all three milestones and a repeat medal")
 		var legacy := played.save_state()
 		legacy.erase("prestige_perks")
 		legacy.prestige_perk = perk
 		_expect(played.restore_state(legacy) and played.prestige_perks == [perk], "Migrate a 0.14 permanent")
+		var full: Run = played.prestige_successor(Run.PRESTIGE_PERKS)
+		full.stage = 20
+		full.hp = 0
+		_expect(full.pending_prestige_medals() == 1, "Collected intermediate milestones cannot be farmed")
+		played.stage = 5
+		_expect(played.prestige_successor([perk]) == null, "Choose the card before retiring")
+		played.prepare_gifts()
+		played.choose_gift(played.gift_offer[0])
+		_expect(played.pending_prestige_medals() == 1, "The first returning boss can fund a second branch")
 		_expect(played.prestige_successor(["damage", "damage"]) == null and played.prestige_successor(Run.PRESTIGE_PERKS) == null,
 				"Reject duplicates and overspending even after reallocation")
 		var combined: Run = played.prestige_successor(["damage", "rate"])
@@ -79,6 +88,13 @@ func _initialize() -> void:
 		var saved_pair := Run.new()
 		_expect(saved_pair.restore_state(combined.save_state()) and saved_pair.prestige_perks == ["damage", "rate"]
 				and saved_pair.pending_prestige_medals() == 0, "Combined effects persist without another award")
+		saved_pair.stage = 5
+		saved_pair.hp = 0
+		_expect(saved_pair.pending_prestige_medals() == 0, "A second visit to the same milestone earns nothing")
+		saved_pair.stage = 11
+		saved_pair.hp = saved_pair.max_hp()
+		_expect(saved_pair.pending_prestige_medals() == 1 and saved_pair.prestige_successor([perk]) == null,
+				"Continuing keeps the next award pending until a summary")
 		_expect(Save.store_campaign({"run": resumed.save_state()}), "Restore the eligible lap for the next choice")
 	var invalid := resumed.save_state()
 	invalid.prestige_medals = 3

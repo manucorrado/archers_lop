@@ -96,6 +96,8 @@ func start_round(next_mode: String) -> void:
 		clearing.set_stage(1)
 	_finished = false
 	mode = next_mode
+	# Keep the separate single-pod study at its original height.
+	_pods.pods[0].position = Vector3(0, 1.28, 0.98) if mode == "vaina" else Pods.POSITIONS[0]
 	elapsed = 0
 	health = HP
 	stats = {"time": 0.0, "shots": 0, "body_hits": 0, "sprout_hits": 0, "escaped": 0, "first_sprout_s": -1.0}

@@ -14,11 +14,13 @@ const COLUMNS := ["route", "tree", "active_s", "total_s", "empty_s", "walking_s"
 func _initialize() -> void:
 	var write := "--write" in OS.get_cmdline_user_args()
 	var lines := PackedStringArray([",".join(COLUMNS)])
+	var times := {}
 	for route: String in ["taller", "dano", "dano_con_apoyo"]:
 		var pilot := Pilot.new()
 		if not pilot.simulate(route):
 			_fail(pilot.failure)
 			return
+		times[route] = pilot.total_time
 		for row: Dictionary in pilot.rows:
 			var values := PackedStringArray()
 			for column: String in COLUMNS:
@@ -32,6 +34,8 @@ func _initialize() -> void:
 			lines.append(",".join(values))
 		if route == "dano_con_apoyo":
 			print("%s: %d árboles, %.1f s de juego modelado." % [route, pilot.rows.size(), pilot.run.elapsed])
+			if "--prestige" in OS.get_cmdline_user_args() and not _measure_replays(pilot):
+				return
 			continue
 		var path := "res://practice/scenarios/%s.json" % route
 		var json := JSON.stringify(pilot.sample, "\t", true, true) + "\n"
@@ -49,6 +53,11 @@ func _initialize() -> void:
 			return
 		print("%s: %d árboles, %.1f s de juego modelado, escenario N%d, %d flechas en el carcaj." % [
 			route, pilot.rows.size(), pilot.run.elapsed, restored.stage, restored.arrows])
+	# Include the pilot's menu time. Allow ten minutes around the two-hour target.
+	if absf(times.dano_con_apoyo - 7200.0) > 600.0 or times.dano_con_apoyo >= minf(times.taller, times.dano):
+		_fail("Revisar el balance hasta el árbol 20. Tiempos totales en segundos: " + str(times))
+		return
+	print("Tiempo con menús, en segundos: ", times)
 	var table := "\n".join(lines) + "\n"
 	if write:
 		if not _write(RESULT, table):
@@ -59,6 +68,46 @@ func _initialize() -> void:
 		return
 	print("PASS: tres rutas completas y dos escenarios restaurables.")
 	quit(0)
+
+
+func _measure_replays(first: Pilot) -> bool:
+	# Collect the first award, then bank all three repeat milestones together.
+	var second := Pilot.new()
+	second.run = first.run.prestige_successor(["damage"])
+	if second.run == null or second.run.prestige_medals != 1:
+		_fail("No se pudo comprar daño permanente al cerrar el árbol 20")
+		return false
+	if not second.simulate("dano_con_apoyo", 15):
+		_fail(second.failure)
+		return false
+	var third: Run = second.run.prestige_successor(Run.PRESTIGE_PERKS)
+	if third == null or third.prestige_medals != 0 or third.prestige_perks.size() != 3:
+		_fail("El retiro del árbol 15 debe permitir combinar las tres mejoras")
+		return false
+	var elapsed := first.total_time + second.total_time
+	print("Primera vuelta al 20: %.1f s. Segunda con daño al 15: %.1f s." % [first.total_time, second.total_time])
+	print("Tiempo acumulado hasta reunir las tres mejoras permanentes: %.1f s." % elapsed)
+	print("Margen hasta cuatro horas: %.1f s." % (14_400.0 - elapsed))
+	var return_trip := Pilot.new()
+	return_trip.run = third
+	if not return_trip.simulate("dano_con_apoyo"):
+		_fail(return_trip.failure)
+		return false
+	print("Regreso al 20 con las tres: %.1f s. Margen restante para ampliar la campaña: %.1f s." % [
+		return_trip.total_time, 14_400.0 - elapsed - return_trip.total_time])
+	var atlas := Pilot.new()
+	atlas.run = second.run.prestige_successor(Run.PRESTIGE_PERKS)
+	if not atlas.simulate("atlas"):
+		_fail(atlas.failure)
+		return false
+	for id: String in Run.TREE:
+		if atlas.run.rank_of(id) != Run.TREE[id].costs.size():
+			_fail("El regreso dejó niveles del Atlas sin comprar en " + id)
+			return false
+	print("Regreso comprando los %d niveles: %.1f s. Acumulado: %.1f s. Margen: %.1f s. Saldo: %d." % [
+		atlas.next_buy, atlas.total_time, elapsed + atlas.total_time,
+		14_400.0 - elapsed - atlas.total_time, atlas.run.sap])
+	return true
 
 
 func _write(path: String, contents: String) -> bool:

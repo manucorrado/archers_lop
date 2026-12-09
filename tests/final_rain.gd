@@ -94,7 +94,8 @@ func test() -> void:
 	check(game.hud.combo_panel.is_visible_in_tree() and game.hud.combo_hint.text == "Listo", "Combo is visible and ready before the first bought streak")
 	game.run.manual_impact("body", 5, 10, 0)
 	game._sync()
-	check(game.hud.combo_hint.text == "En racha", "A landed arrow activates the streak in the HUD")
+	check(game.hud.combo_text.text == "Daño +2,5 %" and game.hud.combo_hint.text == "Baja en 3,5 s",
+			"A landed arrow shows the bonus and the countdown before it fades")
 	game.run.arrows = 2
 	var pose := game.archer.save_pose()
 	pose.yaw += PI
@@ -158,6 +159,9 @@ func check_volley_totals(game: Game) -> void:
 		return
 	var point: Vector3 = direct[0].end
 	var amount: int = direct[0].damage
+	var streak_before := game.run.combo
+	check(amount > game.run.damage() and game.in_flight[1].damage == game.run.damage(),
+		"The streak strengthens the next manual release but leaves its rain unchanged")
 	for i in 3:
 		direct[i].remaining = 0.01 + i * 0.03
 		direct[i].end = point + Vector3.RIGHT * i
@@ -168,12 +172,14 @@ func check_volley_totals(game: Game) -> void:
 	game._resume_campaign()
 	game._resume_play()
 	game._tick_flights(0.06)
+	check(game.run.combo == streak_before + 0.25, "A triple counts once even when restored between hits")
 	check(numbers.stamps.size() == 1 and numbers.stamps[0].amount == 3 * amount and numbers.stamps[0].point == point,
 		"Separated hits share one total at the first hit, including damage from before reload")
 	game.hud.options.group_damage = true
 	game._shoot()
 	game._tick_flights(1.0)
 	var volleys := numbers.stamps.filter(func(stamp): return stamp.volley_id != 0)
+	check(game.run.combo == streak_before + 0.5, "Another triple adds one gain and falling arrows add none")
 	check(volleys.size() == 2 and volleys[0].amount == 3 * amount,
 		"Nearby releases stay distinct even with optional grouping enabled")
 	check(numbers.stamps.any(func(stamp): return stamp.source in ["rain", "rain_critical"] and stamp.volley_id == 0),

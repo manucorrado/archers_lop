@@ -23,11 +23,11 @@ var row := {}
 var failure := ""
 
 
-func simulate(route: String) -> bool:
+func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 	run.run_seed = SEED
 	run.sample_session(0)
 	_build_plan(route)
-	for tree in range(1, Run.HEALTH.size() + 1):
+	for tree in range(1, last_tree + 1):
 		var active_start := run.elapsed
 		var total_start := total_time
 		var starting_sap := run.sap
@@ -85,7 +85,7 @@ func simulate(route: String) -> bool:
 		row.sap_end = run.sap
 		row.earned = run.sap - starting_sap + int(row.spent)
 		rows.append(row)
-		if tree < Run.HEALTH.size() and not run.next_knot():
+		if tree < last_tree and not run.next_knot():
 			failure = "No se pudo pasar del árbol %d" % tree
 			return false
 		shots_due.clear()  # Impacts aimed at an old stage cannot hurt a new one.
@@ -108,13 +108,14 @@ func _build_plan(route: String) -> void:
 		_append_levels("damage", 9)
 		_append_levels("rate", 1)
 		_append_levels("recurve", 1)
-	# The third route keeps the same damage opening, then fixes supply once
-	# triple shots put pressure on the quiver. Keep the two pure controls.
-	if route == "dano_con_apoyo":
+	# Both mixed routes address supply once triples put pressure on the quiver.
+	if route in ["dano_con_apoyo", "atlas"]:
 		_append_levels("wheel", 1)
 		_append_levels("capacity", 2)
 		_append_levels("pickup", 1)
 	_append_levels("weak", 1)
+	if route == "atlas":
+		_append_levels("combo", 1)
 	_append_levels("spark", 1)
 	_append_levels("damage_step_01", 1)
 	_append_levels("crit", 1)
@@ -125,9 +126,24 @@ func _build_plan(route: String) -> void:
 		_append_levels("rate_step_%02d" % i, 1)
 	_append_levels("longbow", 1)
 	_append_levels("rain", 1)
+	if route == "atlas":
+		return
 	_append_levels("rate", 9)
 	_append_levels("damage_mult", 2)
 	_append_levels("rate_flat", 8)
+
+
+func _plan_cheapest_level() -> void:
+	# Keep the cheapest unlocked level as the next goal even if we must save.
+	var offers := run.offers()
+	var cheapest := ""
+	for id: String in offers:
+		if offers[id].maxed or not offers[id].requirement_met:
+			continue
+		if cheapest.is_empty() or offers[id].cost < offers[cheapest].cost:
+			cheapest = id
+	if not cheapest.is_empty():
+		plan.append(cheapest)
 
 
 func _append_levels(id: String, levels: int) -> void:
@@ -159,6 +175,8 @@ func _visit_shop(tree: int) -> void:
 		row.spent += before - run.sap
 		row.buys.append("%s/%d" % [id, run.rank_of(id)])
 		next_buy += 1
+		if row.route == "atlas" and next_buy == plan.size():
+			_plan_cheapest_level()
 		_menu_time(0.4)
 	_walk(SPAWN)
 
@@ -237,6 +255,8 @@ func _shoot() -> void:
 		center = "target"
 	var damage := run.volley_damage()
 	var weak := run.volley_damage(true)
+	var rain_damage := run.rain_damage() if run.rank_of("rain") > 0 else 0
+	var volley := {}
 	var distance := (pos + Vector3.UP * Archer.EYE_HEIGHT).distance_to(Clearing.TARGET_POSITION)
 	var flight := clampf(distance / 59.0, 0.045, 0.55)
 	next_shot = run.elapsed + ceilf(60.0 * run.shot_interval() - 0.000001) / 60.0
@@ -247,13 +267,13 @@ func _shoot() -> void:
 		run.note_shot()
 		var target := center if index == 0 else body
 		shots_due.append({"at": run.elapsed + flight, "order": run.shots * 4, "id": target, "damage": damage,
-			"weak": weak, "serial": run.target_serial, "rain": false})
-		if run.rank_of("rain") > 0:
+			"weak": weak, "serial": run.target_serial, "rain": false, "volley": volley})
+		if rain_damage > 0:
 			for i in 3:
 				# Rain starts halfway to the target plus a small overhead/side offset.
 				var fall := clampf(Vector2(distance * 0.45, 2.6).length() / 36.0, 0.13, 0.4)
 				shots_due.append({"at": run.elapsed + flight + fall + i * 0.055, "order": run.shots * 4 + i + 1,
-					"id": target, "damage": damage, "rain": true})
+					"id": target, "damage": rain_damage, "rain": true})
 	# Sort by release order as well: a lateral arrow arriving at the same time
 	# must not reach a boss threshold before its center arrow.
 	shots_due.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -267,9 +287,9 @@ func _advance(seconds: float) -> void:
 		_tick(maxf(0.0, float(hit.at) - run.elapsed))
 		if run.hp > 0:
 			if hit.rain:
-				run.damage_part(hit.damage, hit.id, false, "bow")
+				run.damage_part(hit.damage, hit.id, "bow")
 			else:
-				run.manual_impact(hit.id, hit.damage, hit.weak, hit.serial)
+				run.manual_impact(hit.id, hit.damage, hit.weak, hit.serial, hit.volley)
 			if run.hp == 0:
 				# The break animation starts on impact, even mid-walk or mid-cooldown.
 				return

@@ -1,5 +1,7 @@
 # Decisiones pendientes, pruebas y propuestas en descarte
 
+**9 de diciembre · 0.16.0.** [Salida de la demo](salida-demo.md) reúne las tareas vigentes, las cuentas y la prueba de descarga. [Economía](curvas-de-costes-incrementales.md) y [rutas medidas](../practice/results/lectura.md) fijan la nueva referencia de dos horas al árbol 20 y el objetivo de dos a cuatro para unos 50 árboles, incluidos reinicios. Buena racha potencia las próximas flechas al acertar seguido. El prestigio conserva mejoras al reiniciar y permite cobrar medallas intermedias desde la segunda vuelta. Está integrado el diseño B. Queda [elegir acabado y rotura del tronco](arte-016/index.html). Las notas de versiones anteriores conservan el historial.
+
 Revisión del **28 de noviembre de 2026**. Los códigos remiten a las preguntas y respuestas del autor. En futuras conversaciones y fichas de diseño, acompañar el nombre de una mejora, mecánica o fenómeno con una frase que explique **qué hace**, por ejemplo «Guarda de savia, la carta que paga más savia mientras sostenés un combo alto». Consultá la [lista breve de mejoras y prestigios](lista-de-mejoras.md) para ubicar cada nombre por su efecto. Las cifras de ejemplo explican la regla y las de prueba se deben contrastar jugando.
 
 ## Actualización del 5 de diciembre

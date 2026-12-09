@@ -50,6 +50,9 @@ func _run() -> void:
 	# Audio playback uses wall time even when the physics clock advances at fixed FPS.
 	for voice: AudioStreamPlayer in game.find_children("*", "AudioStreamPlayer", true, false):
 		voice.stop()
+	# Opening a conversation can pause a positional cue in the clearing.
+	for source: AudioStreamPlayer3D in game.find_children("*", "AudioStreamPlayer3D", true, false):
+		source.stop()
 	for frame in 4:
 		await process_frame
 		OS.delay_msec(30)
