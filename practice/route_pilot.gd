@@ -62,7 +62,7 @@ func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 			else:
 				_shoot()
 		if tree < Run.HEALTH.size():
-			_advance(0.65)  # The actual game leaves the broken trunk on screen.
+			_advance(Clearing.BREAK_DURATION)  # The next encounter waits for the fall.
 		if tree in Run.GIFT_STAGES:
 			run.prepare_gifts()
 			for id: String in GIFT_ORDER:

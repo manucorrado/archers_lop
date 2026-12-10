@@ -118,6 +118,13 @@ func _run() -> void:
 	_check(room.game.run.shots > volleys_before and room.game.run.arrows < initial_arrows, "A shot consumes route ammunition")
 	await _toggle_panel()
 	_check(paused and room.panel.visible, "F2 returns from combat to a paused panel")
+	room.stage_choice.select(room.stage_choice.get_item_index(5))
+	for variant in [2, 1]:
+		room.fracture_choice.select(room.fracture_choice.get_item_index(variant))
+		await _click("IrAlArbol")
+		_check(room.game.run.stage == 5 and room.game.run.fracture_variant() == variant,
+			"The same encounter can be tried with either break")
+	room.fracture_choice.select(0)
 	for target: int in [10, 15, 15, 20]:
 		room.stage_choice.select(room.stage_choice.get_item_index(target))
 		await _click("IrAlArbol")

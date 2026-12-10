@@ -1,10 +1,8 @@
 # Sistemas de mejoras, economía y cartas
 
-**9 de diciembre · 0.16.0.** [Salida de la demo](salida-demo.md) reúne las tareas vigentes, las cuentas y la prueba de descarga. [Economía](curvas-de-costes-incrementales.md) y [rutas medidas](../practice/results/lectura.md) fijan la nueva referencia de dos horas al árbol 20 y el objetivo de dos a cuatro para unos 50 árboles, incluidos reinicios. Buena racha potencia las próximas flechas al acertar seguido. El prestigio conserva mejoras al reiniciar y permite cobrar medallas intermedias desde la segunda vuelta. Está integrado el diseño B. Queda [elegir acabado y rotura del tronco](arte-016/index.html). Las notas de versiones anteriores conservan el historial.
+**10 de diciembre · 0.17.0.** La [tabla jugable](arbol-de-la-demo.md) y las [rutas medidas](../practice/results/lectura.md) actualizan el diseño de noviembre. Las compras de la vuelta escalan por profundidad. El daño entrega el 90 % del presupuesto de savia de cada árbol y la rotura paga el resto. Buena racha potencia las próximas flechas al acertar seguido. La rueda duplica la frecuencia base de envío de tres flechas.
 
-## Estado del 5 de diciembre de 2026
-
-La [tabla jugable de 0.16.0](arbol-de-la-demo.md) y las [tres rutas medidas](../practice/results/lectura.md) actualizan el diseño de noviembre. El árbol de compras de la vuelta ya escala por profundidad. Se ensaya el pago de savia por daño efectivo y rotura en proporción 90/10. La rueda duplica la frecuencia base de envío de tres flechas. El [árbol permanente](prestigio.md) permite reasignar y combinar mejoras al reiniciar.
+**Campaña posterior a la demo.** El prestigio conserva mejoras al reiniciar con Brizno. Esas ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debe llevar muchísimo más. Ampliar las tres ramas del ensayo y sustituir las medallas provisionales del 5, 10 y 15 posteriores al primer retiro. [Inventario y prueba de ritmo](prestigio.md) · [Economía](curvas-de-costes-incrementales.md) · [Salida de la demo](salida-demo.md)
 
 ## Diseño del 28 de noviembre y referencia histórica
 

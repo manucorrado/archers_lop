@@ -100,7 +100,9 @@ func _start_campaign() -> void:
 
 
 func _resume_play() -> void:
-	if run.at_act_summary():
+	if break_wait > 0:
+		_set_view("play")
+	elif run.at_act_summary():
 		_set_view("end")
 	elif not run.gift_offer.is_empty():
 		_set_view("gift")
@@ -253,6 +255,7 @@ func _physics_process(delta: float) -> void:
 		clearing.play_encounter_cue("target" if old_target != run.target_serial else "event")
 	if break_wait > 0:
 		break_wait = maxf(0.0, break_wait - delta)
+		clearing.set_break_wait(break_wait)
 		if break_wait <= 0:
 			_next_knot()
 	elif wants_branch and branch_wait <= 0:
@@ -460,7 +463,7 @@ func _boss_milestone() -> int:
 func _after_damage(previous_milestone: int, personal_hit := true) -> void:
 	var milestone := _boss_milestone()
 	if run.hp == 0:
-		break_wait = 0.65
+		break_wait = Clearing.BREAK_DURATION
 		archer.play_cue("break")
 		clearing.break_feedback()
 	else:
@@ -499,7 +502,6 @@ func _next_knot() -> void:
 		return
 	if not run.next_knot():
 		return
-	clearing.set_stage(run.stage)
 	match run.stage:
 		2: hud.notify("Apuntá al punto débil para hacer más daño y ganar más savia.",
 			"Aim for the weak spot to deal more damage and earn more sap.")
@@ -649,7 +651,6 @@ func _choose_gift(id: String) -> void:
 
 
 func _redraw_world() -> void:
-	clearing.set_stage(run.stage)
 	clearing.set_workshop(run.workshop)
 	archer.set_bow(run.bow)
 	_sync_piles()
@@ -680,16 +681,17 @@ func _sync() -> void:
 	archer.set_has_arrows(run.arrows > 0)
 	archer.set_speed_multiplier(run.speed_multiplier())
 	var state := run.snapshot()
+	state.break_wait = break_wait
 	state.near_dog = clearing.is_near_dog(archer.position)
 	state.near_brizno = clearing.is_near_brizno(archer.position)
 	state.has_save = has_save
-	var target := run.sentinel_target()
-	clearing.sentinel.sync_state(state.sentinel_owned, run.sentinel_ammo, not target.is_empty(), clearing.target_center(target))
 	state.near_sentinel = clearing.sentinel.is_within_reach(archer.position)
 	var hint_time := run.hint_elapsed()
 	state.learning_supplies = hint_time < run.supply_hints.LEARNING_TIME
 	state.early_pickup_glow = hud.options.first_steps and not run.fired_after_collect and state.learning_supplies
 	clearing.sync_encounter(state)
+	var target := run.sentinel_target()
+	clearing.sentinel.sync_state(state.sentinel_owned, run.sentinel_ammo, not target.is_empty(), clearing.target_center(target))
 	hud.refresh(state)
 	var piles := _ground_supplies()
 	var needs_supply := run.arrows < run.capacity()
@@ -713,7 +715,7 @@ func _save_campaign() -> bool:
 func _campaign_data() -> Dictionary:
 	return {"run": run.save_state(), "pose": archer.save_pose(), "brizno": dialogue.bookmark(),
 		"shot_wait": shot_wait, "branch_wait": branch_wait, "recovery_wait": recovery_wait,
-		"break_wait": break_wait, "in_flight": in_flight.duplicate(true)}
+		"break_wait": break_wait, "fracture_pose": clearing.fracture_pose(), "in_flight": in_flight.duplicate(true)}
 
 
 func _store_checkpoint(data: Dictionary) -> bool:
@@ -755,6 +757,10 @@ func _restore_checkpoint(data: Dictionary, restored: Run) -> void:
 	branch_wait = data.branch_wait
 	recovery_wait = data.recovery_wait
 	break_wait = data.break_wait
+	if break_wait > 0 and not data.run.has("reverse_fractures"):
+		# Preserve the fraction of a pre-0.17 collapse still to play.
+		break_wait = Clearing.BREAK_DURATION * clampf(break_wait / 0.65, 0.0, 1.0)
+	clearing.reset_fracture(data.get("fracture_pose", {}))
 	in_flight = data.in_flight
 	archer.restore_pose(data.pose)
 	dialogue.restore(data.get("brizno", {}))

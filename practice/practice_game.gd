@@ -148,7 +148,9 @@ func apply_snapshot(snapshot: Dictionary) -> bool:
 	archer.clear_flights()
 	_restore_checkpoint(data, restored)
 	var resume_at: String = str(data.get("view", "play"))
-	if run.at_act_summary():
+	if break_wait > 0:
+		resume_at = "play"
+	elif run.at_act_summary():
 		resume_at = "end"
 	elif not run.gift_offer.is_empty():
 		resume_at = "gift"
@@ -174,8 +176,8 @@ func set_practice_resources(sap: int, arrows: int) -> bool:
 	return true
 
 
-func set_practice_stage(stage: int) -> bool:
-	if stage < 1 or stage > Run.HEALTH.size():
+func set_practice_stage(stage: int, variant := 0) -> bool:
+	if stage < 1 or stage > Run.HEALTH.size() or variant not in [0, 1, 2]:
 		return false
 	# Preserve the build and its accumulated resources. Restart encounter-local
 	# state at a full tree, including discarded missiles and pending rewards.
@@ -187,6 +189,9 @@ func set_practice_stage(stage: int) -> bool:
 			"seeds", "seed_drops", "seed_hits", "last_seed_bonus"]:
 		state[field] = fresh[field]
 	state.stage = stage
+	if variant != 0:
+		state.reverse_fractures = variant != (1 + (stage - 1) % 2)
+	current.erase("fracture_pose")
 	state.erase("fork_wave")
 	state.hp = Run.HEALTH[stage - 1]
 	state.target_max_hp = state.hp

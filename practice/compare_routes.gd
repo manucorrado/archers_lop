@@ -107,6 +107,14 @@ func _measure_replays(first: Pilot) -> bool:
 	print("Regreso comprando los %d niveles: %.1f s. Acumulado: %.1f s. Margen: %.1f s. Saldo: %d." % [
 		atlas.next_buy, atlas.total_time, elapsed + atlas.total_time,
 		14_400.0 - elapsed - atlas.total_time, atlas.run.sap])
+	# Compare the same buying policy and seed. The unboosted run may finish
+	# the available encounters even when it cannot afford every rank.
+	var baseline := Pilot.new()
+	if not baseline.simulate("atlas"):
+		_fail(baseline.failure)
+		return false
+	print("Misma ruta de compras al 20 sin permanentes: %.1f s, %d niveles. Con las tres: %.1f s, %d niveles. Factor de tiempo: %.2f." % [
+		baseline.total_time, baseline.next_buy, atlas.total_time, atlas.next_buy, baseline.total_time / atlas.total_time])
 	return true
 
 

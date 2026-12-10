@@ -55,7 +55,22 @@ func _test() -> void:
 	if root.gui_get_focus_owner().text != "Continuar al blanco 16":
 		_fail("Continuing must remain the default")
 		return
-	for caption in ["Reiniciar con Brizno · +3", "Cadencia del arco +50 %", "Savia del árbol ×2", "Revisar reinicio"]:
+	if not await _press("Reiniciar con Brizno · +3"):
+		return
+	var hud = current_scene.hud
+	# The glass spans the whole viewport. Check both the seals and the bottom bar,
+	# where sending input directly to an offscreen coordinate could hide clipping.
+	for button: Button in hud.overlay.find_children("*", "Button", true, false):
+		if not hud.layer_root.get_global_rect().encloses(button.get_global_rect()):
+			_fail("Offscreen prestige control " + button.text)
+			return
+	if not await _press("Cadencia del arco +50 %") or not await _press("English"):
+		return
+	var focus := root.gui_get_focus_owner()
+	if not focus or not focus.accessibility_name.contains("Selected") or hud.selected_prestige != ["damage", "rate"]:
+		_fail("Changing language must preserve the selected branch, its keyboard focus and accessible status")
+		return
+	for caption in ["Español", "Savia del árbol ×2", "Revisar reinicio"]:
 		if not await _press(caption):
 			return
 	if Save.load_campaign().run.stage != 15:

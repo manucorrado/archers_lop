@@ -54,6 +54,8 @@ var fork_wave := ForkWave.new()
 var hp := 160
 var prestige_perks: Array = []
 var prestige_medals := 0
+# Alternate the visible break by tree. Flip the order after playing the split boss.
+var reverse_fractures := false
 var _prior_hint_seconds := 0.0
 var _farewell_from_prior_lap := false
 var sap := 0
@@ -180,6 +182,12 @@ func at_act_summary() -> bool:
 	return hp == 0 and (stage == HEALTH.size() or (stage in GIFT_STAGES and not chosen_gift.is_empty()))
 
 
+func fracture_variant() -> int:
+	return 1 + (stage - 1 + int(reverse_fractures)) % 2
+
+
+# DEMO ONLY. Replace the three one-off milestones when balancing the full
+# permanent tree against the time to finish with and without its upgrades.
 func pending_prestige_medals() -> int:
 	var finished := stage == HEALTH.size() and hp == 0
 	if prestige_perks.is_empty():
@@ -204,8 +212,14 @@ func hint_elapsed() -> float:
 	return _prior_hint_seconds + elapsed
 
 
-func _new_lap_with_learned_hints() -> RefCounted:
+func _new_lap() -> RefCounted:
 	var next_run = get_script().new()
+	next_run.reverse_fractures = not reverse_fractures if stage > 5 or split else reverse_fractures
+	return next_run
+
+
+func _new_lap_with_learned_hints() -> RefCounted:
+	var next_run = _new_lap()
 	next_run._prior_hint_seconds = minf(hint_elapsed(), supply_hints.LEARNING_TIME)
 	next_run.pickup_notices = pickup_notices
 	next_run.fired_after_collect = fired_after_collect
@@ -214,7 +228,7 @@ func _new_lap_with_learned_hints() -> RefCounted:
 
 func replay_successor() -> RefCounted:
 	if prestige_perks.is_empty():
-		return get_script().new()
+		return _new_lap()
 	var next_run = _new_lap_with_learned_hints()
 	next_run.prestige_perks = prestige_perks.duplicate()
 	next_run.prestige_medals = prestige_medals
@@ -891,7 +905,7 @@ func choose_gift(id: String) -> bool:
 func save_state() -> Dictionary:
 	var data := {"session_elapsed_us": session_elapsed_us, "sap_budget_rule": true,
 		"prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
-		"target_max_hp": max_hp(), "pickup_notices": pickup_notices,
+		"target_max_hp": max_hp(), "pickup_notices": pickup_notices, "reverse_fractures": reverse_fractures,
 		"purchased_rain_rule": true, "last_volley_size": last_volley_size,
 		"seed_hits": seed_hits, "last_seed_bonus": last_seed_bonus,
 		"experience_us": experience_us, "damage_by_source": damage_by_source,
@@ -1042,6 +1056,8 @@ func restore_state(data: Dictionary) -> bool:
 			return false
 	if data.stage < 1 or data.stage > HEALTH.size():
 		return false
+	if not data.get("reverse_fractures", false) is bool:
+		return false
 	# 0.14 stored a single permanent choice.
 	var legacy = data.get("prestige_perk", "")
 	var perks = data.get("prestige_perks", [] if legacy == "" else [legacy])
@@ -1102,6 +1118,7 @@ func restore_state(data: Dictionary) -> bool:
 			set(field, data[field].duplicate(true))
 		else:
 			set(field, data[field])
+	reverse_fractures = data.get("reverse_fractures", false)
 	prestige_perks = perks.duplicate()
 	prestige_medals = medals
 	_farewell_from_prior_lap = prior_farewell
@@ -1179,7 +1196,7 @@ func restore_state(data: Dictionary) -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"stage": stage, "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
+	return {"stage": stage, "fracture_variant": fracture_variant(), "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
 		"pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,

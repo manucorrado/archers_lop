@@ -439,7 +439,9 @@ func _fight_until(done: Callable, target_id := "body") -> bool:
 			# The final release can empty the quiver while the killing shot is still in flight.
 			await _until(func(): return game.in_flight.is_empty() or done.call(), 50, "Last arrows land")
 			if game.run.hp == 0 and game.view == "play":
-				await _until(func(): return game.run.hp > 0 or game.view != "play", 50, "Target break finishes")
+				var limit := ceili(Clearing.BREAK_DURATION * Engine.physics_ticks_per_second) + 2
+				if not await _until(func(): return game.run.hp > 0 or game.view != "play", limit, "Target break finishes"):
+					return false
 			if done.call():
 				return true
 			await _refill()

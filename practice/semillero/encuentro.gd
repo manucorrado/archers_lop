@@ -41,6 +41,8 @@ var _next_shot := 0.0
 var _sap_recoil := 0.0
 var _last_birth := -INF
 var _finished := false
+var _fracture_variant := 1
+var _break_wait := 0.0
 
 
 func _ready() -> void:
@@ -54,9 +56,14 @@ func _ready() -> void:
 	add_child(_lane)
 	add_child(_effects)
 	_lane.add_child(_pods)
-	clearing.sync_encounter({"stage": 15, "hp": HP, "max_hp": HP})
+	_sync_trunk()
 	archer.restore_pose({"z": 7.2, "pitch": 0.072})
 	archer.set_active(false)
+
+
+func _sync_trunk() -> void:
+	clearing.sync_encounter({"stage": 15, "hp": health, "max_hp": HP,
+		"fracture_variant": _fracture_variant, "break_wait": _break_wait})
 
 
 func _pod_index() -> int:
@@ -92,8 +99,9 @@ func start_round(next_mode: String) -> void:
 	_pulses.clear()
 	archer.clear_flights()
 	if _finished:
-		# A fresh trunk restores the mesh that collapsed on the previous victory.
-		clearing.set_stage(1)
+		_fracture_variant = 3 - _fracture_variant
+	_break_wait = 0.0
+	clearing.reset_fracture({})
 	_finished = false
 	mode = next_mode
 	# Keep the separate single-pod study at its original height.
@@ -110,7 +118,7 @@ func start_round(next_mode: String) -> void:
 	_pose_pod()
 	_pods.show()
 	archer.restore_pose({"z": 7.2, "pitch": 0.072})
-	clearing.sync_encounter({"stage": 15, "hp": health, "max_hp": HP})
+	_sync_trunk()
 	set_playing(true)
 	health_changed.emit(health, HP)
 
@@ -123,6 +131,11 @@ func set_playing(active: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _break_wait > 0:
+		_break_wait = maxf(0.0, _break_wait - delta)
+		clearing.set_break_wait(_break_wait)
+		if _break_wait <= 0.0:
+			finished.emit(stats.duplicate())
 	if not playing:
 		return
 	elapsed += delta
@@ -253,7 +266,9 @@ func _damage(amount: int, point: Vector3) -> void:
 	health = maxi(0, health - amount)
 	clearing.hit_feedback(point)
 	archer.play_cue("arrow_impact")
-	clearing.sync_encounter({"stage": 15, "hp": health, "max_hp": HP})
+	if health == 0:
+		_break_wait = Clearing.BREAK_DURATION
+	_sync_trunk()
 	health_changed.emit(health, HP)
 	if health == 0:
 		_finished = true
@@ -266,4 +281,3 @@ func _damage(amount: int, point: Vector3) -> void:
 		clearing.break_feedback()
 		archer.play_cue("break")
 		stats.time = elapsed
-		finished.emit(stats.duplicate())

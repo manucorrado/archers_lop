@@ -8,6 +8,7 @@ var failures := 0
 func _initialize() -> void:
 	_test_build_and_combo()
 	_test_damage_to_sap()
+	_test_fracture_order()
 	_test_encounters()
 	_test_boss_and_gifts()
 	_test_spark_at_boss_threshold()
@@ -141,6 +142,27 @@ func _test_damage_to_sap() -> void:
 	streak.next_knot()
 	streak.tick(streak.combo_delay() + 10.1)
 	_expect(streak.combo == 1.0 and streak.volley_damage() == streak.damage(), "The bonus expires after grace and decay")
+
+
+func _test_fracture_order() -> void:
+	var run := Run.new()
+	for stage in range(1, Run.HEALTH.size() + 1):
+		run.stage = stage
+		_expect(run.snapshot().fracture_variant == 1 + (stage - 1) % 2, "Alternate breaks within a lap")
+	run.hp = 0
+	var next: Run = run.prestige_successor(["damage"])
+	_expect(next.fracture_variant() == 2, "First prestige reverses the order")
+	var saved := next.save_state()
+	var loaded := Run.new()
+	_expect(loaded.restore_state(saved) and loaded.fracture_variant() == 2, "Keep the order through saves")
+	loaded.stage = 5
+	_expect(loaded.fracture_variant() == 2, "The next split boss uses the other animation")
+	loaded.split = true
+	_expect(loaded.replay_successor().fracture_variant() == 1, "Replay after the split reverses the order again")
+	saved.erase("reverse_fractures")
+	_expect(loaded.restore_state(saved) and loaded.fracture_variant() == 1, "Legacy saves start in the default order")
+	saved.reverse_fractures = "bad"
+	_expect(not loaded.restore_state(saved), "Reject a malformed order")
 
 
 func _test_encounters() -> void:

@@ -1,6 +1,10 @@
 # Plan de producción del claro
 
-**9 de diciembre · 0.16.0.** [Salida de la demo](salida-demo.md) reúne las tareas vigentes, las cuentas y la prueba de descarga. [Economía](curvas-de-costes-incrementales.md) y [rutas medidas](../practice/results/lectura.md) fijan la nueva referencia de dos horas al árbol 20 y el objetivo de dos a cuatro para unos 50 árboles, incluidos reinicios. Buena racha potencia las próximas flechas al acertar seguido. El prestigio conserva mejoras al reiniciar y permite cobrar medallas intermedias desde la segunda vuelta. Está integrado el diseño B. Queda [elegir acabado y rotura del tronco](arte-016/index.html). Las notas de versiones anteriores conservan el historial.
+**10 de diciembre · 0.17.0.** El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
+
+**Pendiente de campaña, después de la demo.** Sustituir ese reparto y ampliar el [árbol de Brizno con las mejoras ya estudiadas](prestigio.md#ampliación-después-de-la-demo). Sus ventajas tienen que ser necesarias para alcanzar el 100 % de unos 50 árboles en alrededor de cuatro horas. Sin ellas, el mismo contenido debe llevar muchísimo más. [Cómo medirlo](prestigio.md#cómo-comprobar-que-el-prestigio-hace-falta) · [Resultados actuales](../practice/results/lectura.md).
+
+Ya se integró Vidriera del alba, con los anillos de Brizno y ramas lineales. El propio tronco alterna entre apertura en V y desgarro diagonal. Ver [pendientes reales de la demo](salida-demo.md). Las notas de versiones anteriores conservan el historial.
 
 La build que se está equilibrando tiene veinte árboles. La primera demo pública debe incluir el prestigio, que permite reiniciar la vuelta con una mejora permanente. La campaña apunta a unos 50 árboles. La cantidad final y los jefes posteriores dependen de pruebas de duración. [Alcance](PRD.md) · [Backlog completo](proximas-tareas.md)
 

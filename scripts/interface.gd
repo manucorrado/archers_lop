@@ -16,6 +16,7 @@ signal settings_changed(options: Dictionary)
 signal audio_preview_requested(pattern: String)
 
 const Journal := preload("res://scripts/field_journal.gd")
+const PrestigeTree := preload("res://scripts/prestige_tree.gd")
 const Preferences := preload("res://scripts/play_preferences.gd")
 const Timbres := preload("res://scripts/arrow_timbres.gd")
 const UpgradeMap := preload("res://scripts/upgrade_map.gd")
@@ -411,6 +412,9 @@ func _build_overlay() -> void:
 	layer_root.add_child(cover)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay = cover
+	if submenu in ["prestige", "confirm_prestige"]:
+		_build_prestige(cover)
+		return
 	if current_view == "shop" and submenu.is_empty():
 		_build_shop(cover)
 		return
@@ -428,8 +432,6 @@ func _build_overlay() -> void:
 	var card := _sheet(binding, 30, 18, "folio")
 	var wide := submenu in ["test_times", "run_log"] or (submenu.is_empty() and current_view == "gift")
 	card.custom_minimum_size.x = 880 if wide else 500
-	if submenu in ["prestige", "confirm_prestige"]:
-		card.custom_minimum_size.x = 916 if submenu == "prestige" else 640
 	var content := _stack(card, 10)
 	if submenu == "run_log":
 		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS, profile_directory)
@@ -437,18 +439,12 @@ func _build_overlay() -> void:
 		_build_test_times(content)
 	elif submenu == "confirm_new":
 		_build_confirmation(content)
-	elif submenu in ["prestige", "confirm_prestige"]:
-		_build_prestige(content)
 	elif current_view == "gift":
 		_build_gifts(content)
 	_rule(content)
 	var foot := _row(content, 16)
 	if submenu in ["run_log", "test_times"]:
 		_entry(foot, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back").grab_focus()
-	elif submenu == "prestige":
-		_entry(foot, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back")
-	elif submenu == "confirm_prestige":
-		_entry(foot, _t("Volver a las mejoras", "Back to upgrades"), _open_submenu.bind("prestige"), "back").grab_focus()
 	elif current_view == "gift" and submenu.is_empty():
 		_entry(foot, _t("Guardar", "Save"), save_requested.emit)
 		_entry(foot, _t("Ajustes", "Settings"), _open_submenu.bind("settings"))
@@ -803,32 +799,88 @@ func _toggle_perk(id: String) -> void:
 	_render_view()
 
 
-func _build_prestige(content: Control) -> void:
+func _glass_action(parent: Control, caption: String, action: Callable) -> Button:
+	var button := _entry(parent, caption, action, "confirm")
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var fill := PrestigeTree.INK if state == "normal" else Color("#123a46")
+		if state == "disabled":
+			fill = Color("#e2e8e7")
+		button.add_theme_stylebox_override(state, Journal.box(fill, fill, 24, 10, 4))
+		var key := "font_color" if state == "normal" else "font_" + state + "_color"
+		button.add_theme_color_override(key, PrestigeTree.DIM if state == "disabled" else Color.WHITE)
+	button.add_theme_color_override("font_focus_color", Color.WHITE)
+	return button
+
+
+func _build_prestige(cover: Control) -> void:
 	var pending := int(values.get("pending_prestige_medals", 0))
 	var balance := int(values.get("prestige_medals", 0))
 	var invested: int = values.get("prestige_perks", []).size() * Run.PRESTIGE_PRICE
 	var spent := selected_prestige.size() * Run.PRESTIGE_PRICE
 	var left := balance + pending + invested - spent
-	var heading := _row(content, 16)
-	_label(heading, _t("Anillos de memoria", "Rings of memory"), 36, INK, title_font).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var wallet := _label(heading, _t("Medallas libres · %d", "Free medals · %d") % left, 24, INK, title_font)
+	var effects := {}
+	for id: String in Run.PRESTIGE_PERKS:
+		effects[id] = _prestige_effect(id)
+	var tree := PrestigeTree.new()
+	cover.add_child(tree)
+	tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", title_font, prestige_focus)
+	if submenu == "confirm_prestige":
+		tree.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+		tree.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		_confirm_prestige(cover, left)
+		return
+	tree.chosen.connect(_toggle_perk)
+	var head := PanelContainer.new()
+	cover.add_child(head)
+	head.add_theme_stylebox_override("panel", Journal.box(Color("#fffef9eb"), Color.TRANSPARENT, 60, 16))
+	head.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	var heading := _row(head, 16)
+	var title := _stack(heading, 0)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_label(title, _t("PRESTIGIO   ·   ÁRBOL %d", "PRESTIGE   ·   TREE %d") % values.stage, 15, ACCENT)
+	_label(title, _t("Vidriera del alba", "Dawn in stained glass"), 43, PrestigeTree.INK, title_font)
+	var purse := _stack(heading, 1)
+	purse.alignment = BoxContainer.ALIGNMENT_CENTER
+	var tally := _row(purse, 7)
+	tally.add_child(PrestigeTree.medal_icon())
+	var wallet := _label(tally, _t("Medallas libres · %d", "Free medals · %d") % left, 27, PrestigeTree.INK, title_font)
 	wallet.tooltip_text = _t("En mano %d · Invertidas %d · Hasta el árbol %d +%d · Selección −%d",
 		"Held %d · Invested %d · Tree %d +%d · Selection −%d") % [balance, invested, values.stage, pending, spent]
 	wallet.mouse_filter = Control.MOUSE_FILTER_PASS
 	wallet.accessibility_description = wallet.tooltip_text
-	if submenu == "prestige":
-		var effects := {}
-		for id: String in Run.PRESTIGE_PERKS:
-			effects[id] = _prestige_effect(id)
-		var tree := preload("res://scripts/prestige_tree.gd").new()
-		content.add_child(tree)
-		tree.chosen.connect(_toggle_perk)
-		tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", ui_font, prestige_focus)
-		var review := _row(content, 12)
-		_label(review, _t("Árbol %d  ·  +%d en esta vuelta", "Tree %d  ·  +%d this run") % [values.stage, pending], 18, MUTED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var proceed := _entry(review, _t("Revisar reinicio", "Review reset"), _open_submenu.bind("confirm_prestige"), "confirm")
-		proceed.disabled = selected_prestige.is_empty() or left < 0
-		return
+	var income := _label(purse, _t("+%d en esta vuelta", "+%d this run") % pending, 17, PrestigeTree.DIM)
+	income.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var foot := PanelContainer.new()
+	cover.add_child(foot)
+	var border := Journal.box(PrestigeTree.PAPER, Color("#bad0d4"), 60, 15)
+	border.set_border_width_all(0)
+	border.border_width_top = 1
+	foot.add_theme_stylebox_override("panel", border)
+	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var actions := _row(foot, 24)
+	_entry(actions, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back")
+	_language_link(actions)
+	var proceed := _glass_action(actions, _t("Revisar reinicio", "Review reset"), _open_submenu.bind("confirm_prestige"))
+	proceed.disabled = selected_prestige.is_empty() or left < 0
+
+
+func _confirm_prestige(cover: Control, left: int) -> void:
+	var veil := ColorRect.new()
+	veil.color = Color("#183843a3")
+	cover.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var holder := CenterContainer.new()
+	veil.add_child(holder)
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var card := PanelContainer.new()
+	holder.add_child(card)
+	card.custom_minimum_size.x = 640
+	card.add_theme_stylebox_override("panel", Journal.box(PrestigeTree.PAPER, PrestigeTree.GOLD, 32, 24, 8))
+	var content := _stack(card, 12)
+	var heading := _row(content, 16)
+	_label(heading, _t("¿Volvés al árbol 1?", "Return to tree 1?"), 33, PrestigeTree.INK, title_font).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_label(heading, _t("Medallas libres · %d", "Free medals · %d") % left, 21, PrestigeTree.INK, title_font)
 	for id: String in selected_prestige:
 		_label(content, _prestige_effect(id), 22, INK, title_font)
 	_rule(content)
@@ -848,7 +900,13 @@ func _build_prestige(content: Control) -> void:
 			"Next run, bosses 5, 10 and 15 each award one new medal. Keep going to claim them together."
 		), 17, ACCENT)
 		milestones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_entry(content, _t("Confirmar y volver al árbol 1", "Confirm and return to tree 1"), prestige_requested.emit.bind(selected_prestige), "confirm")
+	_glass_action(content, _t("Confirmar y volver al árbol 1", "Confirm and return to tree 1"), prestige_requested.emit.bind(selected_prestige))
+	var foot := _row(content, 16)
+	_entry(foot, _t("Volver a las mejoras", "Back to upgrades"), _open_submenu.bind("prestige"), "back").grab_focus()
+	_language_link(foot)
+	overlay_notice = _label(content, "", 16, ACCENT)
+	overlay_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	overlay_notice.hide()
 
 func _act_name(stage: int) -> String:
 	var index := clampi(ceili(stage / 5.0) - 1, 0, 3)

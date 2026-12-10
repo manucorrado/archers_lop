@@ -83,6 +83,16 @@ func _test() -> void:
 	_expect(study._pods.point(0).y < 2.0, "The single pod study keeps its original position")
 	study._physics_process(Wave.FIRST + 1.2)
 	_expect(study.sprouts.size() == 1 and not study._pods.pods[1].visible, "The alternate study keeps a single pod")
+	var results := []
+	study.finished.connect(func(stats): results.append(stats))
+	study._damage(study.health, study.trunk_point())
+	_expect(results.is_empty() and not study.playing, "The result menu waits for the fall")
+	study._physics_process(2.0)
+	_expect(results.size() == 1, "The study finishes after the animation")
+	var previous := study._fracture_variant
+	study.start_round("horquilla")
+	_expect(study._fracture_variant != previous, "The study alternates the break after a victory")
+	await preload("res://tests/stop_test_audio.gd").drain(study)
 	study.queue_free()
 	await process_frame
 	if not failed:

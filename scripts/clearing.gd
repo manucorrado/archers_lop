@@ -1,5 +1,7 @@
 extends Node3D
 
+const Fracture := preload("res://scripts/timber_fracture.gd")
+const BREAK_DURATION := Fracture.BREAK_DURATION
 const TARGET_POSITION := Vector3(0.0, 1.65, -5.0)
 const WORKSHOP_PICKUP := Vector3(-6.6, 0.0, 0.15)
 const DOG_POSITION := Vector3(-6.85, 0, 6.05)
@@ -20,9 +22,7 @@ const CORE_ROOTS: Array[Vector3] = [
 	Vector3(-1.93, 0.30, -2.96), Vector3(1.92, 0.30, -2.91), Vector3(0.0, 0.30, -2.47)
 ]
 const KIT = preload("res://assets/kit_claro.tres")
-const TimberFace = preload("res://scripts/timber_face.gd")
 const DARK_TIMBER_STAIN := 0.28
-const TimberTrunk = preload("res://scripts/timber_trunk.gd")
 const CUE_AUDIO := preload("res://scripts/bow_audio.gd")
 
 const BARK := Color("#533e32")
@@ -41,9 +41,9 @@ var _cube := BoxMesh.new()
 var sentinel := preload("res://scripts/sentinel.gd").new()
 var _dog = DOG.instantiate()
 var _rng := RandomNumberGenerator.new()
-var _knot := StaticBody3D.new()
-var _knot_geometry: Node3D
-var _knot_collider := CollisionShape3D.new()
+var _knot := Node3D.new()
+var _timber: Fracture
+var _saved_pose: Variant = null
 var _workshop := Node3D.new()
 var _workshop_collision: CollisionShape3D
 var _footings := Node3D.new()
@@ -58,13 +58,10 @@ var _chip_mesh := BoxMesh.new()
 var _stage := 0
 var _built := false
 var _wheel_time := 0.0
-var _crack: TimberFace
 var _cavities := Node3D.new()
 var _targets := {}
 var _seed_piles := {}
 var _audio_sources := {}
-var _split := false
-var _last_encounter_stage := 0
 var _flashes := 1.0
 var _world_volume := 1.0
 
@@ -98,10 +95,7 @@ func _ready() -> void:
 	_knot.name = "Nudo"
 	_knot.position = Vector3(TARGET_POSITION.x, 0, TARGET_POSITION.z)
 	add_child(_knot)
-	_knot.add_to_group("knot")
-	_knot.add_child(_knot_collider)
 	_make_encounter()
-	set_stage(1)
 	set_workshop(false)
 	set_piles(0, 0)
 	add_child(sentinel)
@@ -310,56 +304,37 @@ func _collider(parent: StaticBody3D, center: Vector3, size: Vector3) -> Collisio
 	parent.add_child(node)
 	return node
 
-func set_stage(stage: int) -> void:
-	if stage == _stage:
+func set_stage(stage: int, variant := 1) -> void:
+	if stage == _stage and _timber and variant == _timber.variant:
 		return
 	_stage = stage
-	if _knot_geometry != null:
-		_knot_geometry.hide()
-		_knot_geometry.queue_free()
-	var blocks := Blocks.new()
-	var growth := _growth()
-	TimberTrunk.build(blocks, Vector3(0, 0, -0.04), Vector3(2.18, 2.47, 1.96), stage)
-	# A sawn branch leaves a flat patch of end grain on the rounded trunk.
-	var face_widths := [0.42, 0.73, 0.92, 1.00, 0.93, 0.76, 0.44]
-	for i in range(7):
-		blocks.box(Vector3(0, 1.45 + (i - 3) * 0.22, 0.815),
-				Vector3(1.45 * float(face_widths[i]), 0.22, 0.34), BARK.lightened(0.07))
-	for side in [-1, 1]:
-		blocks.beam(Vector3(0.70 * side, 0.74, 0.06), Vector3(1.44 * side, 0.15, 0.32), 0.46, 0.68, BARK)
-		blocks.box(Vector3(1.33 * side, 0.11, 0.42), Vector3(0.64, 0.22, 0.63), WOOD.darkened(0.2))
-		blocks.beam(Vector3(0.76 * side, 1.87, -0.28), Vector3(1.18 * side, 2.73, -0.35), 0.23, 0.36, WOOD)
-		var root_base := Vector3(0.43 * side, 0.72, 0.70)
-		var root_knee := Vector3(0.58 * side, 0.24, 0.97)
-		var root_tip := Vector3(1.18 * side, 0.10, 1.18)
-		blocks.beam(root_base, root_knee, 0.29, 0.31, WOOD.darkened(0.23))
-		blocks.beam(root_knee, root_tip, 0.24, 0.21, WOOD.darkened(0.12))
-		blocks.beam(Vector3(0.88*side,0.57,0.45),Vector3(1.01*side,1.98,0.46),0.18,0.25,BARK.lightened(0.07))
-		blocks.beam(Vector3(0.80*side,1.79,0.05),Vector3(1.17*side,2.58 + 0.18*side,0.12),0.29,0.34,BARK)
-		blocks.box(Vector3(1.17*side,2.58 + 0.18*side,0.12),Vector3(0.27,0.065,0.32),CUT)
-	if stage == 5:
-		for facing in [-1.0, 1.0]:
-			blocks.beam(Vector3(facing * 0.47, 1.53, 0), Vector3(facing * 0.95, 2.98, -0.08), 0.54, 0.53, WOOD)
-			blocks.box(Vector3(facing * 0.95, 2.96, -0.08), Vector3(0.50, 0.11, 0.51), CUT)
-	# Stain the existing timber blocks so bark relief, growth rings and hit surfaces stay aligned.
-	if stage >= 10:
-		for i in blocks.tones.size():
-			blocks.tones[i] = blocks.tones[i].darkened(DARK_TIMBER_STAIN)
-	# Fresh shoots mark each stage along the jagged crown rather than covering the rings.
-	for i in range(mini(stage + 1, 6)):
-		var sprout := Vector3(-0.8 + i * 0.30, 2.40 + 0.08 * (i % 2), -0.5)
-		blocks.beam(sprout, sprout + Vector3(-0.08, 0.33, 0), 0.11, 0.11, MOSS)
-		blocks.box(sprout + Vector3(-0.20, 0.31, 0), Vector3(0.33, 0.13, 0.19), Color("#93a962"))
-	_knot_geometry = blocks.bake(_knot, _cube, "Madera y veta")
-	_knot_geometry.scale = growth
-	_crack = TimberFace.new()
-	if stage >= 10:
-		_crack.wood_tint = Color.WHITE.darkened(DARK_TIMBER_STAIN)
-	_crack.name = "Corte de madera"
-	_crack.position = Vector3(0, 1.45, 0.986)
-	_crack.scale = Vector3(0.68, 0.81, 1)
-	_knot_geometry.add_child(_crack)
-	_knot_collider.shape = TimberTrunk.collision(blocks, _cube, growth)
+	if _timber:
+		_knot.remove_child(_timber)
+		_timber.queue_free()
+	_timber = Fracture.new()
+	_knot.add_child(_timber)
+	_timber.build(_cube, _growth(), DARK_TIMBER_STAIN if stage >= 10 else 0.0, variant)
+	_timber.chips.connect(_tear_chips)
+
+
+func _tear_chips(point: Vector3) -> void:
+	_splinters(point, roundi(1 + 3 * _flashes), 0.7)
+
+
+func fracture_pose() -> Dictionary:
+	return _timber.snapshot() if _timber else {}
+
+
+func reset_fracture(saved: Variant = {}) -> void:
+	_saved_pose = saved
+	if _timber:
+		_timber.reset()
+
+
+func set_break_wait(remaining: float) -> void:
+	if _timber:
+		_timber.set_break_wait(remaining)
+
 
 func _growth() -> Vector3:
 	var progress := float(clampi(_stage, 1, 10) - 1) / 9.0
@@ -373,43 +348,6 @@ func _disc(blocks: Blocks, center: Vector3, radius: float, tone: Color) -> void:
 		blocks.box(center + Vector3(0, y, 0), Vector3(radius * 2.0 * float(widths[strip]), radius * 2.0 / 7.0 + 0.002, 0.045), tone)
 
 func _make_encounter() -> void:
-	for id: String in ["left", "right"]:
-		var side := -1.0 if id == "left" else 1.0
-		var lobe := _new_interactive(id)
-		lobe.add_to_group("knot")
-		lobe.position = Vector3(side * 1.16, 0, TARGET_POSITION.z)
-		var plates := Blocks.new()
-		TimberTrunk.build(plates, Vector3(-side * 0.17, 0.0, 0), Vector3(1.13, 3.12, 1.51),
-				15 if side < 0 else 16, -side * 0.11)
-		plates.beam(Vector3(-side * 0.22, 0.47, 0.08), Vector3(side * 0.44, 0.15, 0.99), 0.49, 0.45, WOOD)
-		plates.box(Vector3(side * 0.46, 0.13, 1.07), Vector3(0.61, 0.26, 0.55), BARK)
-		TimberTrunk.build(plates, Vector3(side * 0.15, 2.84, -0.08), Vector3(0.76, 0.80, 0.90),
-				25 if side < 0 else 26, -side * 0.29)
-		plates.beam(Vector3(side * 0.43,2.07,0.08),Vector3(side * 0.87,2.77,0.15),0.28,0.36,BARK)
-		plates.box(Vector3(side * 0.87,2.77,0.15),Vector3(0.27,0.08,0.35),CUT)
-		plates.beam(Vector3(-side*0.25,1.45,0.63),Vector3(-side*0.44,0.18,0.75),0.19,0.21,WOOD.darkened(0.22))
-		plates.beam(Vector3(side*0.16,1.08,0.60),Vector3(side*0.39,0.28,0.94),0.18,0.24,WOOD.darkened(0.12))
-		plates.box(Vector3(side*0.48,3.52,0.31),Vector3(0.43,0.12,0.21),MOSS)
-		plates.beam(Vector3(side*0.52,3.53,0.10),Vector3(side*0.66,3.89,0.08),0.085,0.095,MOSS)
-		plates.box(Vector3(side*0.72,3.85,0.08),Vector3(0.27,0.105,0.16),Color("#9fa879"))
-		for i in 5:
-			var x := (i - 2) * 0.24
-			var height := 1.49 - absf(x) * 0.87
-			plates.box(Vector3(x, 1.94 + side * x * 0.38, 0.76), Vector3(0.245, height, 0.27), CUT.darkened(0.07 * (i % 3)))
-		var lobe_scale := Vector3(1.10, 1.73, 1)
-		plates.bake(lobe, _cube, "Madera hendida").scale = lobe_scale
-		var mark := Blocks.new()
-		_target_rings(mark, 0.38)
-		var mark_mesh := mark.bake(lobe, _cube, "Blanco expuesto", false)
-		mark_mesh.position = Vector3(0, 1.94 * lobe_scale.y, 1.01)
-		var hull := CollisionShape3D.new()
-		hull.shape = TimberTrunk.collision(plates, _cube, lobe_scale)
-		lobe.add_child(hull)
-		var mark_collision := CollisionShape3D.new()
-		mark_collision.shape = TimberTrunk.collision(mark, _cube, Vector3.ONE)
-		mark_collision.position = mark_mesh.position
-		lobe.add_child(mark_collision)
-		_set_interactive(id, false)
 	_make_core_sockets()
 	var target := _new_interactive("target")
 	var ring := Blocks.new()
@@ -531,44 +469,29 @@ func seed_drop_position(id: String) -> Vector3:
 		_: return Vector3(3.45, 0, -1.56)
 
 func target_center(id: String) -> Vector3:
-	if id in ["left", "right"]:
-		return (_targets[id] as Node3D).position + Vector3(0, 1.94 * 1.73, 0.96)
+	if id in ["left", "right"] and _timber:
+		return _timber.aim(id)
 	if _targets.has(id):
 		return (_targets[id] as Node3D).position
 	return TARGET_POSITION + Vector3(0, 0, 1.05 * _growth().z)
 
 func target_id(collider: Object, _point: Vector3) -> String:
-	if collider == _knot and not _split:
-		return "body"
-	if collider is StaticBody3D and collider.visible:
+	if collider is StaticBody3D and collider.visible and collider.collision_layer != 0:
 		return str(collider.get_meta("target_id", ""))
 	return ""
 
 func sync_encounter(state: Dictionary) -> void:
-	set_stage(int(state.get("stage", 1)))
-	var was_split := _split
-	_split = bool(state.get("split", false))
-	if _split and not was_split and _last_encounter_stage == _stage:
-		for id: String in ["left", "right"]:
-			var lobe: StaticBody3D = _targets[id]
-			var side := -1.0 if id == "left" else 1.0
-			lobe.position.x = side * 0.57
-			var open := lobe.create_tween()
-			open.tween_property(lobe, "position:x", side * 1.16, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_last_encounter_stage = _stage
-	_knot_geometry.visible = not _split
-	_knot.collision_layer = 0 if _split else 1
-	var health_fraction := clampf(float(state.get("hp", 1)) / maxf(float(state.get("max_hp", 1)), 1), 0, 1)
-	_crack.set_damage(1.0 - health_fraction)
-	_set_interactive("left", _split and int(state.get("left_hp", 0)) > 0)
-	_set_interactive("right", _split and int(state.get("right_hp", 0)) > 0)
-	_set_interactive("target", bool(state.get("target_active", false)) and not _split)
+	set_stage(int(state.get("stage", 1)), int(state.get("fracture_variant", 1)))
+	_timber.sync(state, _saved_pose)
+	_saved_pose = null
+	var live := int(state.get("hp", 1)) > 0
+	_set_interactive("target", live and bool(state.get("target_active", false)) and not bool(state.get("split", false)))
 	var diana: StaticBody3D = _targets["target"]
 	var which := clampi(int(state.get("target_side", 0)), 0, 2)
 	var x := [-0.60, 0.62, -0.21]
 	var y := [0.28, -0.16, 0.64]
 	diana.position = target_center("body") + Vector3(float(x[which]) * _growth().x, float(y[which]), 0.19)
-	_cavities.visible = _stage == 10
+	_cavities.visible = live and _stage == 10
 	for i in CORE_SOCKETS.size():
 		var exposed := _stage == 10 and int(state.get("core_phase", 0)) == i and int(state.get("hp", 0)) > 0
 		_set_interactive("core_%d" % i, exposed)
@@ -780,11 +703,8 @@ func hit_feedback(point: Vector3) -> void:
 	_splinters(point, roundi(1 + 4 * _flashes), 0.37)
 
 func break_feedback() -> void:
-	var growth := _knot_geometry.scale.x
-	_splinters(TARGET_POSITION + Vector3(0.0, 0.12, 1.1 * growth), roundi(3 + 13 * _flashes), 1.35)
-	var collapse := _knot_geometry.create_tween().set_parallel(true)
-	collapse.tween_property(_knot_geometry, "scale", Vector3(growth * 1.06, 0.08, growth * 1.06), 0.36).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
-	collapse.tween_property(_knot_geometry, "rotation:z", 0.085, 0.34)
+	_splinters(target_center("body"), roundi(3 + 13 * _flashes), 1.35)
+
 
 func _splinters(point: Vector3, count: int, radius: float) -> void:
 	for i in count:

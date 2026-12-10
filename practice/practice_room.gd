@@ -21,6 +21,7 @@ var summary := Label.new()
 var measurements := Label.new()
 var status := Label.new()
 var stage_choice := OptionButton.new()
+var fracture_choice := OptionButton.new()
 var upgrade_choice := OptionButton.new()
 var upgrade_effect := Label.new()
 var search := LineEdit.new()
@@ -97,13 +98,18 @@ func _build_panel() -> void:
 		var route_button := _button(routes, "Ruta de " + route.to_lower(), _load_route.bind(route), "action")
 		route_button.name = "RutaTaller" if route == "Taller" else "RutaDano"
 	_text(setup, "Encuentro", 21, _serif)
-	var encounter := _row(setup)
-	encounter.add_child(stage_choice)
+	var options := _row(setup)
+	options.add_child(stage_choice)
 	stage_choice.name = "Arbol"
 	stage_choice.accessibility_name = "Árbol del encuentro"
 	for n in range(1, Run.HEALTH.size() + 1):
 		stage_choice.add_item("Árbol %d" % n, n)
-	_button(encounter, "Ir al árbol", _jump_to_stage).name = "IrAlArbol"
+	options.add_child(fracture_choice)
+	fracture_choice.accessibility_name = "Rotura al preparar el árbol"
+	fracture_choice.add_item("Alternar roturas", 0)
+	fracture_choice.add_item("R1 · Apertura en V", 1)
+	fracture_choice.add_item("R2 · Corte diagonal", 2)
+	_button(setup, "Ir al árbol", _jump_to_stage).name = "IrAlArbol"
 	_text(setup, "Punto de comparación", 21, _serif)
 	var snapshot := _row(setup)
 	_button(snapshot, "Capturar", _capture_current).name = "Capturar"
@@ -255,7 +261,7 @@ func _set_speed(speed: int) -> void:
 
 func _refresh() -> void:
 	var run := game.run
-	summary.text = "%s   ·   Árbol %d   ·   Semilla %d" % [_route, run.stage, run.run_seed]
+	summary.text = "%s   ·   Árbol %d   ·   R%d   ·   Semilla %d" % [_route, run.stage, run.fracture_variant(), run.run_seed]
 	measurements.text = "Vida %s / %s     ·     %d daño por flecha     ·     %.2f flechas/s producidas     ·     %.1f s de juego" % [
 		Amount.short(run.hp), Amount.short(run.max_hp()), run.damage(), run.production_rate() if run.workshop else 0.0, run.elapsed]
 	stage_choice.select(stage_choice.get_item_index(run.stage))
@@ -276,7 +282,7 @@ func _load_route(route: String) -> void:
 
 
 func _jump_to_stage() -> void:
-	if game.set_practice_stage(stage_choice.get_selected_id()):
+	if game.set_practice_stage(stage_choice.get_selected_id(), fracture_choice.get_selected_id()):
 		_refresh()
 		status.text = "Encuentro preparado con el árbol a vida completa."
 	else:

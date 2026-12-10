@@ -1,6 +1,6 @@
 # Árbol de mejoras de la demo
 
-**Prueba interna 0.16.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
+**Prueba interna 0.17.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
 
 La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno transmite daño doble al tronco. Si tenés Lluvia de flechas, que añade tres impactos por flecha, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
@@ -55,7 +55,7 @@ Hay **113 nodos y 141 niveles por 69.005.205 de savia**. Los ocho niveles de Dis
 
 **Continuar una partida.** Los árboles 1 a 11 mantienen su vida. Del 12 al 20 tienen menos. Si venís de 0.15, conservás la proporción de vida restante y el juego descuenta la savia ya acreditada al calcular el próximo cobro. Mantenés el saldo y las compras. Al devolver un nivel recuperás lo que pagaste.
 
-**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **1 h 59 min 54 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 23 s**. La ruta de daño con el suministro inicial tarda **3 h 50 min 22 s**. Falta cronometrar partidas reales con distintas compras, incluida Buena racha. Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
+**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **2 h 00 min 15 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 39 s**. La ruta de daño con el suministro inicial tarda **3 h 49 min 55 s**. Falta cronometrar partidas reales con distintas compras, incluida Buena racha. Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
 
 Acertar a la diana temporal del tronco aplica el daño de punto débil a ese impacto y consume la marca. El carcaj conserva las flechas restantes. Al entrar al sexto blanco hay una oportunidad de siete segundos.
 
@@ -75,11 +75,15 @@ Medir si se compran las puntas y sueltas exteriores tras redistribuir los costes
 
 Se propone convertir Cosecha doble, que hoy da 16 flechas como carta de rotura, en una compra con un botín mayor por árbol completo. El [índice para revisar todas las mejoras](lista-de-mejoras.md) indica qué se puede probar hoy y qué sigue en diseño.
 
+## Cómo se rompe la madera
+
+La grieta en V y el desgarro diagonal se alternan entre árboles. En el quinto se abre el propio tronco y podés seguir golpeando cada mitad hasta derribarla. Si ya viste esa división, al reiniciar se invierte el orden. Continuar conserva la variante y la postura. La sala de pruebas permite forzar cualquiera de las dos al preparar un encuentro.
+
 ## Mejoras de prestigio y Atlas extendido
 
-En el resumen del árbol 20, **Hablar con Brizno** abre **Anillos de memoria**, el árbol de prestigio de la opción B. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
+En el resumen del árbol 20, **Hablar con Brizno** abre **Vidriera del alba**, el árbol de prestigio con los anillos de Brizno y tres ramas lineales. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
 
-Desde el primer reinicio, romper los árboles 5, 10 y 15 aporta una medalla por hito, una sola vez. Después de elegir carta, si hay premio pendiente podés cobrar y reiniciar o seguir acumulando. Cada nuevo cierre del 20 suma una más. [Reglas del retiro y partidas anteriores](prestigio.md) · [Cuatro variantes del árbol y dos roturas en estudio](arte-016/index.html) · [Pendientes de la demo](salida-demo.md)
+Como ajuste estrictamente provisional de la demo, desde el primer reinicio romper los árboles 5, 10 y 15 aporta una medalla por hito, una sola vez. Después de elegir carta, si hay premio pendiente podés cobrar y reiniciar o seguir acumulando. Cada nuevo cierre del 20 suma una más. [Reglas del retiro y partidas anteriores](prestigio.md) · [Estudios originales de la vidriera y las dos roturas](arte-016/index.html) · [Pendientes de la demo](salida-demo.md)
 
 Las siguientes líneas siguen en estudio.
 

@@ -1,12 +1,12 @@
 # El arquero del claro
 
-Juego de arquería en primera persona para Windows, con veinte blancos. Los impactos te dan savia para mejorar tu arquero. El quinto árbol se parte en dos y el décimo tiene tres puntos débiles que se activan por turno. Desde el décimo, los troncos tienen corteza más oscura. Elegís una carta al romper los blancos 5, 10 y 15. La vuelta termina cuando rompés el 20. Podés cambiar entre español e inglés desde los menús.
+Juego de arquería en primera persona para Windows, con veinte blancos. Los impactos te dan savia para mejorar tu arquero. Los troncos alternan entre una grieta en V y un corte diagonal. El quinto árbol se parte en dos blancos independientes y el décimo tiene tres puntos débiles que se activan por turno. Desde el décimo, los troncos tienen corteza más oscura. Elegís una carta al romper los blancos 5, 10 y 15. La vuelta termina cuando rompés el 20. Podés cambiar entre español e inglés desde los menús.
 
 [Pendientes para publicar la demo](docs/salida-demo.md) · [Mediciones de las rutas](practice/results/lectura.md) · [Cuatro árboles de prestigio y dos roturas animadas](docs/arte-016/index.html)
 
 ## Jugar en Windows
 
-Abrí [El arquero del claro 0.16.0](build/windows/ElArqueroDelClaro.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.16.0/Probar-produccion.cmd) y [Daño](build/itch/0.16.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ElArqueroDelClaro-0.16.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
+Abrí [El arquero del claro 0.17.0](build/windows/ElArqueroDelClaro.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.17.0/Probar-produccion.cmd) y [Daño](build/itch/0.17.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ElArqueroDelClaro-0.17.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
 
 | Control | Acción |
 |---|---|
@@ -32,7 +32,7 @@ La huella te guía a Pipo hasta la primera compra o hasta los 90 segundos de jue
 
 A la derecha del sendero está **Brizno**, el mensajero alado. Al acercarte aparece la opción de hablar. Sus relatos cambian con lo que pasa en el claro y podés seguir una charla al reabrir el juego. Para escribirle más diálogos, editá [sus charlas bilingües](assets/charlas_de_brizno.tres) en el Inspector.
 
-**Prestigio.** Al romper el árbol 20, elegí **Hablar con Brizno** para repartir medallas entre mejoras permanentes. La primera vuelta da tres. Después, los hitos 5, 10 y 15 dan una cada uno por única vez y cada nuevo cierre del 20 suma una. Podés seguir y cobrar juntas las pendientes al reiniciar. Por dos medallas cada una, podés combinar +50 % de daño del arco, +50 % de cadencia y el doble de savia del árbol. Tocá un nodo elegido para recuperar sus medallas. Revisá el saldo antes de confirmar el regreso al árbol 1. [Probar el cierre](build/itch/0.16.0/Probar-prestigio.cmd) · [Diseño y candidatas](docs/prestigio.md) · [Probar cuatro acabados del diseño B ya integrado](docs/arte-016/index.html)
+**Prestigio.** Al romper el árbol 20, elegí **Hablar con Brizno** para repartir medallas entre mejoras permanentes. La pantalla **Vidriera del alba** conserva los anillos de Brizno y muestra las tres ramas disponibles. La primera vuelta da tres medallas. Como ajuste provisional de la demo, los hitos 5, 10 y 15 dan una cada uno por única vez y cada nuevo cierre del 20 suma una. Podés seguir y cobrar juntas las pendientes al reiniciar. Por dos medallas cada una, podés combinar +50 % de daño del arco, +50 % de cadencia y el doble de savia del árbol. Tocá un nodo elegido para recuperar sus medallas. Revisá el saldo antes de confirmar el regreso al árbol 1. [Probar el cierre](build/itch/0.17.0/Probar-prestigio.cmd) · [Diseño y candidatas](docs/prestigio.md) · [Estudios originales de arte](docs/arte-016/index.html)
 
 El Atlas de Pipo ocupa toda la pantalla y abre con **Nogal y latón (C)**. Podés cambiar a **Lino y tinta (A)** desde **Ajustes → Vista y lectura → Aspecto del Atlas**. La elección se guarda en este equipo. Pasá el mouse o enfocá un nodo con el teclado para ver su ficha. Cada compra revela los vecinos y otro tramo del dibujo. Al completar todos los niveles se destaca el dibujo del arco y el carcaj. **Buena racha** cuesta 100 de savia y habilita el combo, que aumenta hasta un 50 % el daño de las próximas flechas directas al encadenar aciertos. El décimo nivel de daño cuesta 1.600 y permite soltar hasta tres flechas a la vez. Después del arco largo podés comprar **Lluvia de flechas** por 6.400 para que caigan otras tres por cada flecha que sueltes.
 
@@ -62,6 +62,8 @@ Abrí la [Sala de pruebas para Windows](build/practice/SalaDePruebas.exe), o abr
 
 En el taller invertiste en producir más flechas para recoger. En la ruta de daño ya tenés el disparo triple, que gasta hasta tres flechas del carcaj por suelta. Probá disparar hasta vaciarlo y volver a abastecerte. Compará cuántas sueltas necesitás para romper el árbol y cuánto tardás en volver a disparar.
 
+Para comparar las roturas, elegí el **árbol 5**, seleccioná **R1 · Apertura en V** o **R2 · Corte diagonal** y pulsá **Ir al árbol**. En la campaña el orden se invierte al reiniciar después de haber visto la división del quinto. Continuar conserva la animación y su avance.
+
 Desde el panel podés elegir un árbol, fijar savia y flechas, cambiar niveles de mejora o jugar a ×1 y ×10. **Capturar** guarda tu propio punto en el perfil de práctica. **Restaurar captura** lo recupera incluso después de cerrar la sala. Los dos escenarios incluidos y los récords de la campaña se guardan por separado.
 
 La [comparación por árbol](practice/results/comparacion.csv) recoge tres recorridos simulados desde el inicio hasta el árbol 20. Para comprobar que los datos siguen coincidiendo con las reglas del juego, ejecutá `godot --headless --path . --script res://practice/compare_routes.gd`. Añadí `-- --write` para regenerar la tabla y las dos partidas después de un cambio de balance.
@@ -84,7 +86,7 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/ElArq
 
 Para generar el ejecutable privado de la sala, creá la carpeta `build/practice` y usá el preset **Sala de pruebas Windows**. La exportación de tienda excluye la sala y sus partidas.
 
-El [diseño de campaña](docs/PRD.md) apunta a unas dos horas hasta el árbol 20 con daño y suministro básico. El objetivo del 100 % es completar unos 50 árboles en dos a cuatro horas contando los reinicios. Las [reglas de la build](docs/arbol-de-la-demo.md), el [modelo de costes e ingreso de savia](docs/curvas-de-costes-incrementales.md), la [árbol de prestigio](docs/prestigio.md) y el [registro de decisiones pendientes](docs/decisiones-pendientes.md) documentan qué se juega hoy y qué está en diseño. Las [próximas tareas](docs/proximas-tareas.md) reúnen el corte de la demo, la build de práctica y la preparación de itch.io y Steam.
+El [diseño de campaña](docs/PRD.md) apunta a unas dos horas hasta el árbol 20 con daño y suministro básico. Las ventajas del prestigio deberán ser necesarias para completar el 100 % de unos 50 árboles en alrededor de cuatro horas contando los reinicios. Las [reglas de la build](docs/arbol-de-la-demo.md), el [modelo de costes e ingreso de savia](docs/curvas-de-costes-incrementales.md), la [árbol de prestigio](docs/prestigio.md) y el [registro de decisiones pendientes](docs/decisiones-pendientes.md) documentan qué se juega hoy y qué está en diseño. Las [próximas tareas](docs/proximas-tareas.md) reúnen el corte de la demo, la build de práctica y la preparación de itch.io y Steam.
 
 Para revisar los nombres, el [índice de mejoras, cartas, prestigios y fenómenos](docs/lista-de-mejoras.md) explica en una línea qué hace cada uno y en qué estado está.
 

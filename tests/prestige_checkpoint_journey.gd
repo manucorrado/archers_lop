@@ -47,15 +47,10 @@ func _run() -> void:
 	if not passed:
 		quit(1)
 		return
-	# Audio playback uses wall time even when the physics clock advances at fixed FPS.
-	for voice: AudioStreamPlayer in game.find_children("*", "AudioStreamPlayer", true, false):
-		voice.stop()
-	# Opening a conversation can pause a positional cue in the clearing.
-	for source: AudioStreamPlayer3D in game.find_children("*", "AudioStreamPlayer3D", true, false):
-		source.stop()
-	for frame in 4:
-		await process_frame
-		OS.delay_msec(30)
+	# Freeze the exact checkpoint under test. The next physics tick can launch
+	# a queued shot while the audio thread is finishing its last buffer.
+	game.set_physics_process(false)
+	await preload("res://tests/stop_test_audio.gd").drain(game)
 	print("PASS: ", phase, " · pid=", OS.get_process_id(), " tree=", game.run.stage,
 			" hp=", game.run.hp, " pending=", game.run.pending_prestige_medals(), " medals=", game.run.prestige_medals,
 			" perk=", game.run.prestige_perks, " topic=", game.dialogue.topic, " page=", game.dialogue.page,

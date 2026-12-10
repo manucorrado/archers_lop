@@ -1,6 +1,6 @@
 # Anillos de Brizno y rotura del árbol 5
 
-[Abrir la comparación local](index.html). Cada estudio de prestigio permite repartir medallas entre mejoras que se conservan al reiniciar. El reproductor compara las dos roturas al mismo tiempo, con velocidad regulable y selección de cuadro. Todo funciona localmente. La campaña usa [Anillos de memoria B](../prestigio-ui/b.html) adaptado a Godot. Estos seis estudios se conservan por separado hasta elegir.
+[Abrir la comparación local](index.html). Cada estudio de prestigio permite repartir medallas entre mejoras que se conservan al reiniciar. El reproductor compara las dos roturas al mismo tiempo, con velocidad regulable y selección de cuadro. Todo funciona localmente. Desde 0.17 la campaña usa Vidriera del alba (P2) con los anillos de Brizno y ramas lineales sin hojas. Se alternan las dos roturas. Aquí se conservan los estudios originales de 0.16.
 
 ## Cuatro acabados
 
@@ -13,7 +13,7 @@ Encargo común de arte. Conservar a Brizno, los anillos y las tres ramas de B. L
 | [P3 · Copa de nubes](p3/index.html) | La copa suspendida y las raíces sobre las nubes hacen que el reinicio parezca un lugar distinto. | Revisar el contraste de la rama más alta contra el halo. |
 | [P4 · Herbario de luz](p4/index.html) | Las capas blancas rodean a Brizno con luz cálida. Los sellos quedan despejados y conservan la disposición de B. | Verificar sombras y nitidez del personaje a tamaño de juego. |
 
-Recomiendo P4 para conservar la lectura de B y darle profundidad con la luz. P3 es la opción más celestial si se prefiere mostrar el árbol entero.
+La versión elegida conserva el vidrio de P2. El [árbol jugable](../../scripts/prestige_tree.gd) ilumina las ramas elegidas.
 
 ## Dos maneras de abrir el tronco
 
@@ -22,7 +22,7 @@ Encargo común de animación. Partir la madera visible del propio quinto árbol,
 - [R1 · Grieta de raíz a copa](rotura/r1/README.md) abre una V. Es mi recomendación para el 5 porque se entiende dónde apuntar en cuanto se separan las mitades. La caída lateral necesita espacio en pantalla. [Video](rotura/r1/rotura.webm).
 - [R2 · Desgarro en diagonal](rotura/r2/README.md) desplaza una cuña y derrumba el tronco por partes. Tiene más peso y deja dos blancos de tamaños distintos. Conviene revisar dónde cae el límite de impacto al acercarse. [Video](rotura/r2/rotura.webm).
 
-Los originales son geometría y animación por código en Godot. Usan recursos del proyecto, sin materiales externos nuevos. Se comprobó la reproducción de las dos secuencias en Godot y de sus exportaciones en Chrome. Aún falta adaptar impactos, cámara libre y guardado si se elige una para la campaña.
+Los originales son geometría y animación por código en Godot. Usan recursos del proyecto, sin materiales externos nuevos. Se comprobó la reproducción de las dos secuencias en Godot y de sus exportaciones en Chrome. La [adaptación jugable](../../scripts/timber_fracture.gd) mueve las colisiones con la madera y conserva la postura al guardar.
 
 ### Regenerar los videos
 
