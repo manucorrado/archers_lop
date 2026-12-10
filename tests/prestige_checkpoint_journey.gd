@@ -88,12 +88,25 @@ func _before_claim() -> bool:
 	_aim_at_body()
 	if not await _fire_until(func(): return game.view == "end", 180):
 		return false
+	var gesture = game.hud.invitation
+	if gesture == null or not gesture.is_processing() or not game.run.observations.has("brizno_invitation"):
+		return _fail("The first award must invite the player while the journal pauses the world")
+	for frame in 22:
+		await process_frame
+	if gesture.actor.position.y < 0.1 or absf(gesture.actor.rotation.y + 0.30) < 0.2:
+		return _fail("Brizno must rise and turn")
+	for frame in 56:
+		await process_frame
+	if gesture.is_processing() or absf(gesture.actor.position.y) > 0.001:
+		return _fail("Brizno must land and stop")
 	if not _awaiting_claim() or not await _preview_damage():
 		return _fail("The last target must leave the three medals pending until confirmation")
 	return _awaiting_claim() or _fail("Previewing the purchase spent the pending medals")
 
 
 func _after_purchase() -> bool:
+	if game.hud.invitation == null or game.hud.invitation.is_processing():
+		return _fail("Continuing the summary must keep Brizno visible without replaying the jump")
 	if game.view != "end" or not _awaiting_claim() or not await _preview_damage():
 		return _fail("Closing the purchase preview lost the unclaimed award")
 	if not await _press_button("Confirmar y volver al árbol 1"):

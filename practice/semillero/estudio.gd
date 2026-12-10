@@ -20,7 +20,7 @@ var _body_font := Journal.sans()
 
 
 func _ready() -> void:
-	get_window().title = "Semillero fugitivo · El arquero del claro · " + str(ProjectSettings.get_setting("application/config/version"))
+	get_window().title = "Semillero fugitivo · Archers Lop · " + str(ProjectSettings.get_setting("application/config/version"))
 	get_window().min_size = Vector2i(800, 450)
 	add_child(encounter)
 	var overlay := CanvasLayer.new()

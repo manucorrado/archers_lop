@@ -21,6 +21,13 @@ func _check() -> void:
 			or not OS.get_user_data_dir().begins_with(profile + "/"):
 		_fail("Unexpected version, scene or player profile: " + version + " " + scene)
 		return
+	# Renaming the title must not strand existing campaigns or settings.
+	if ProjectSettings.get_setting("application/config/name") != "Archers Lop" or Run.HEALTH.size() != 20:
+		_fail("Wrong title or final demo tree")
+		return
+	if OS.get_name() == "Windows" and not OS.get_user_data_dir().ends_with("/Godot/app_userdata/El arquero del claro"):
+		_fail("The Windows build lost its original save directory")
+		return
 	if ResourceLoader.exists(ROOM) != (scene == ROOM) or ResourceLoader.exists(STUDY) != (scene == STUDY) \
 			or FileAccess.file_exists("res://practice/scenarios/dano.json") != (scene == ROOM):
 		_fail("Incorrect private content for " + scene)

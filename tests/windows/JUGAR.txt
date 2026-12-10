@@ -1,6 +1,6 @@
-El arquero del claro · Windows 64 bits
+Archers Lop · Windows 64 bits
 
-Extraé todos los archivos y abrí ElArqueroDelClaro.exe.
+Extraé todos los archivos y abrí ArchersLop.exe.
 Movete con WASD, apuntá con el mouse y dispará con clic izquierdo.
 Con E cerca de Pipo podés mejorar el arco. El taller produce flechas para recoger.
 Si te quedás sin flechas, acercate al tronco y pulsá F para golpearlo con la rama.
@@ -8,7 +8,7 @@ Esc abre la pausa, el guardado y los ajustes. Podés cambiar el idioma en el men
 Con E junto a Brizno ves las mejoras permanentes. Otra E abre sus relatos.
 Al romper el árbol 20 podés cobrar medallas y reiniciar con una mejora.
 
-Extract all files and launch ElArqueroDelClaro.exe.
+Extract all files and launch ArchersLop.exe.
 Move with WASD, aim with the mouse and left-click to shoot.
 Press E near Pipo to upgrade your bow. The workshop makes arrows you can collect.
 Out of arrows? Approach the trunk and press F to strike it with your branch.

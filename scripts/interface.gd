@@ -17,6 +17,7 @@ signal settings_changed(options: Dictionary)
 signal audio_preview_requested(pattern: String)
 
 const Journal := preload("res://scripts/field_journal.gd")
+const Invitation := preload("res://scripts/brizno_invitation.gd")
 const PrestigeTree := preload("res://scripts/prestige_tree.gd")
 const Preferences := preload("res://scripts/play_preferences.gd")
 const Timbres := preload("res://scripts/arrow_timbres.gd")
@@ -178,6 +179,7 @@ var listening := ""
 var binding_buttons: Dictionary = {}
 var gift_buttons: Dictionary = {}
 var selected_gift := ""
+var invitation: Invitation
 var selected_prestige: Array = []
 var prestige_focus := ""
 var confirm_gift: Button
@@ -396,6 +398,7 @@ func _render_view() -> void:
 	upgrade_detail = null
 	selected_upgrade = ""
 	overlay_notice = null
+	invitation = null
 	end_stats = null
 	start_new = null
 	start_continue = null
@@ -526,7 +529,7 @@ func _book_page(pages: Control, verso: bool) -> VBoxContainer:
 	page.name = "Verso" if verso else "Recto"
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var content := _stack(page, 6)
-	var run := _t("El arquero del claro", "Archer of the Clearing") if verso else _t("Cuaderno de campo", "Field journal")
+	var run := str(ProjectSettings.get_setting("application/config/name")) if verso else _t("Cuaderno de campo", "Field journal")
 	if not verso and submenu == "settings":
 		run = _t("Ajustes del cuaderno", "Journal settings")
 	var header := _label(content, run, 15, MUTED, title_font)
@@ -569,8 +572,7 @@ func _build_start(parent: Control) -> void:
 	var content := _stack(leaf, 9)
 	_label(content, _t("CUADERNO DE CAMPO", "FIELD JOURNAL") + "   ·   " + str(ProjectSettings.get_setting("application/config/version")), 15, MUTED)
 	_rule(content)
-	var title := _label(content, _t("El arquero\ndel claro", "Archer of\nthe Clearing"), 58, INK, title_font)
-	title.add_theme_constant_override("line_spacing", -9)
+	_label(content, ProjectSettings.get_setting("application/config/name"), 58, INK, title_font)
 	var description := _label(content, _t(
 		"Rompé veinte blancos de madera. Elegí cómo mejorar tu arco y buscá los puntos débiles de los jefes.",
 		"Break twenty wooden targets. Upgrade your bow and find the weak points on the bosses."
@@ -674,6 +676,8 @@ func _build_shop(cover: Control) -> void:
 	shop_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shop_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if options.first_steps and not values.get("observations", {}).has("first_purchase") and available.get("damage", {}).get("cost", -1) == 0:
+		shop_notice.text = _t("Elegí la flecha del centro para mejorar el daño gratis.", "Select the center arrow for a free damage upgrade.")
 	for id: String in ["branch", "recurve", "longbow"]:
 		var button := _entry(equipment, _bow_name(id), equip_requested.emit.bind(id))
 		AtlasFinish.style_link(button, finish)
@@ -983,7 +987,17 @@ func _build_end(summary: Control, actions: Control) -> void:
 	end_stats = _label(summary, "", 18, INK)
 	end_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	end_stats.add_theme_constant_override("line_spacing", 5)
-	_label(actions, _t("Tu vuelta", "Your run"), 34, INK, title_font)
+	if prestige_available and not can_continue:
+		var heading := _row(actions, 8)
+		var caption := _stack(heading, 0)
+		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		caption.alignment = BoxContainer.ALIGNMENT_CENTER
+		_label(caption, _t("Fin de la demo", "Demo complete"), 34, INK, title_font)
+		_label(caption, _t("Medallas por cobrar · %d", "Medals to claim · %d") % values.pending_prestige_medals, 18, MUTED)
+		invitation = Invitation.new()
+		heading.add_child(invitation)
+	else:
+		_label(actions, _t("Tu vuelta", "Your run"), 34, INK, title_font)
 	if can_continue:
 		var proceed := _entry(actions, _t("Continuar al blanco %d", "Continue to target %d") % (stage + 1), next_act_requested.emit, "lead")
 		proceed.grab_focus()
@@ -1171,10 +1185,8 @@ func _guide() -> String:
 	if values.get("near_dog", false):
 		return ""
 	if values.get("split", false) and int(values.get("hp", 0)) > 0:
-		if int(values.get("left_hp", 0)) == 0:
-			return _t("Rompé la mitad derecha.", "Break the right half.")
-		if int(values.get("right_hp", 0)) == 0:
-			return _t("Rompé la mitad izquierda.", "Break the left half.")
+		if int(values.get("left_hp", 0)) == 0 or int(values.get("right_hp", 0)) == 0:
+			return _t("Rompé la mitad que queda en pie.", "Break the half still standing.")
 		return _t("¡Se partió! Disparale a cada mitad del tronco.", "It split! Shoot both halves of the trunk.")
 	if int(values.get("stage", 1)) == 10:
 		if values.get("core_needs_hit", false):
@@ -1194,8 +1206,7 @@ func _guide() -> String:
 			return _t("Buscá en el suelo las flechas que lanzó el taller.", "Look on the ground for the arrows launched by the workshop.")
 		if int(values.get("knot_stock", 0)) > 0:
 			return _t("Recogé las flechas al pie del tronco.", "Collect the arrows at the foot of the trunk.")
-		if not values.get("workshop", false):
-			return _t("%s · Acercate al tronco y golpeá con la rama.", "%s · Get close to the trunk and strike it.") % preferences.binding_name("strike")
+		return _t("%s · Golpeá el tronco de cerca para que caigan 4 flechas.", "%s · Strike the trunk up close to drop 4 arrows.") % preferences.binding_name("strike")
 	if values.get("workshop", false):
 		if int(values.get("arrows", 0)) >= int(values.get("capacity", 24)):
 			return _t("%s · Dispará para hacer lugar en el carcaj.", "%s · Shoot to make room in your quiver.") % shoot
@@ -1204,6 +1215,8 @@ func _guide() -> String:
 	if not history.has("buy_workshop") and values.get("offers", {}).get("workshop", {}).get("available", false):
 		return _t("Volvé con Pipo para comprar el taller de flechas.", "Go back to Pipo to buy the arrow workshop.")
 	if not history.has("buy_damage") and int(values.get("damage_rank", 0)) == 0 and values.get("offers", {}).get("damage", {}).get("available", false):
+		if not values.get("guide_to_dog", false):
+			return _t("Buscá a Pipo bajo el pino para tu primera mejora gratis.", "Find Pipo under the pine for your free first upgrade.")
 		return _t("Seguí la huella de Pipo. Tiene tu primera mejora gratis.", "Follow the paw print to Pipo for your free first upgrade.")
 	return ""
 

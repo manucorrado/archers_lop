@@ -1,4 +1,4 @@
-El arquero del claro · Prueba interna @VERSION@ para Windows
+Archers Lop · Prueba interna @VERSION@ para Windows
 
 Extraé el ZIP completo. Cada acceso usa un perfil de prueba independiente.
 Volvé a abrir el mismo acceso y elegí Continuar para recuperar tu partida.
@@ -21,5 +21,5 @@ Los tiempos de ese resumen son sintéticos. Para comprobar el guardado, confirm�
 una compra, cerrá el juego y volvé a entrar por el mismo acceso.
 
 Mantené override.cfg junto al ejecutable para separar incluso las partidas
-abiertas directamente desde ElArqueroDelClaro.exe. Los créditos de audio
+abiertas directamente desde ArchersLop.exe. Los créditos de audio
 están en CREDITOS.md.

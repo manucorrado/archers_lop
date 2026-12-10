@@ -87,15 +87,20 @@ func exercise() -> void:
 	await process_frame
 	game._start_campaign()
 	var marker := game.trail_marker
+	game.run.hits = 1
 	game.run.elapsed = 89.0
 	game._sync()
-	check(marker.show_dog_guide, "Early dog bearing")
+	check(marker.show_dog_guide and game.hud.guide_text.text.contains("huella"), "Early dog bearing")
 	game.run.elapsed = 90.0
 	game._sync()
-	check(not marker.show_dog_guide, "Expired dog bearing")
+	check(not marker.show_dog_guide and game.hud.guide_text.text.contains("pino"),
+			"After the bearing expires the hint points to a permanent landmark")
 	game.run.elapsed = 1.0
-	game.run.buy("damage")
-	game._sync()
+	game._set_view("shop")
+	check(game.hud.shop_notice.text.contains("gratis"), "First visit identifies the free center node")
+	game._change_upgrade("damage", false)
+	check(not game.hud.shop_notice.text.contains("gratis"), "Buying replaces the first hint")
+	game._set_view("play")
 	check(not marker.show_dog_guide, "Finding the first purchase ends the bearing early")
 	var point := game.clearing.target_center("body")
 	var numbers := game.hud.impact_numbers
@@ -113,9 +118,38 @@ func exercise() -> void:
 	game.hud.show_damage(20, point, "sentinel")
 	check(numbers.stamps.size() == 2, "Hidden damage numbers stay hidden")
 	check_atlas_preferences(game)
+	await check_empty_quiver(game)
+	await preload("res://tests/stop_test_audio.gd").drain(game)
 	if failures == 0:
-		print("PASS: world impacts, guidance expiry, five pickups, historical bow prices, 64-bit late health and persisted atlas finish.")
+		print("PASS: world impacts, first purchase, empty quiver recovery, five pickups, historical bow prices, 64-bit late health and persisted atlas finish.")
 	quit(1 if failures else 0)
+
+func check_empty_quiver(game: Game) -> void:
+	game._set_view("play")
+	game.set_physics_process(false)
+	game.run.arrows = 0
+	game.hud.preferences.bindings.strike = KEY_G
+	game._sync()
+	check(game.hud.guide_text.text.contains("G ·") and game.hud.guide_text.text.contains("4 flechas"),
+			"The first empty quiver shows the bound action and what it drops")
+	game.run.fired_after_collect = true
+	game.archer.restore_pose({"x": -0.3, "z": -1.7})
+	await physics_frame
+	game._shoot()
+	check(game.hud.notice_es.contains("(G)") and game.hud.notice_en.contains("(G)"),
+			"Trying to fire after the tutorial still shows the bound recovery action in both languages")
+	game._strike()
+	check(game.run.knot_stock == 4 and game.run.arrows == 0, "A nearby hit drops four arrows on the ground")
+	game.archer.restore_pose({"x": 0.9, "z": -2.85})
+	check(game._collect_nearby() and game.run.arrows == 4, "Walking over the bundle restores ammunition")
+	var hp := game.run.hp
+	game._shoot()
+	game._tick_flights(1.0)
+	check(game.run.arrows == 3 and game.run.hp < hp, "A recovered arrow can hit the tree")
+	game.hud.options.first_steps = false
+	game.run.arrows = 0
+	game._shoot()
+	check(game.hud.notice_es == "Carcaj vacío", "Turning hints off keeps the short message")
 
 func check_atlas_preferences(game: Game) -> void:
 	var hud := game.hud

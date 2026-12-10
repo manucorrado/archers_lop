@@ -1,6 +1,6 @@
 # Plan de producción del claro
 
-**10 de diciembre · 0.18.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+**10 de diciembre · 0.19.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
 
 El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
 
@@ -14,7 +14,7 @@ La build que se está equilibrando tiene veinte árboles. La primera demo públi
 
 ## Conversación de corte de demo
 
-El primer ensayo llega al árbol 20. Se comparan dos partidas desde cero, una dedicada a producir flechas y otra a aumentar el daño hasta poder encadenar sueltas de tres flechas. En la candidata pública también se debe poder reiniciar con Brizno, probar una compra permanente y encontrar su primera frase irreverente. El acuerdo y la regla para acortar la demo están en [decisiones pendientes](decisiones-pendientes.md#corte-de-demo).
+El árbol 20 cierra la demo de **Archers Lop**, confirmado el 10 de diciembre. Se comparan dos partidas desde cero, una dedicada a producir flechas y otra a aumentar el daño hasta poder encadenar sueltas de tres flechas. En la candidata pública también se debe poder reiniciar con Brizno, probar una compra permanente y encontrar su primera frase irreverente. Los motivos para demorar la publicación están en [decisiones pendientes](decisiones-pendientes.md#corte-de-demo).
 
 ## Diez prioridades para la demo
 
@@ -68,10 +68,12 @@ El primer reinicio jugable del paso 7 forma parte de la candidata del paso 5. El
 
 ### Cuenta y ficha de itch.io
 
+El panel de creador está accesible y muestra [Kenzah](https://kenzah.itch.io). Falta confirmar cómo firmar la ficha y su dirección.
+
 **Estado del 30 de noviembre.** El autor creó la cuenta con la que quiere publicar y ya tiene acceso al panel de creador. El panel aún ofrece crear el primer proyecto. Están preparados el texto bilingüe de abajo y un ZIP de la build Windows 0.13.0 con los créditos. El ejecutable extraído cargó la escena principal con un perfil de prueba. El próximo paso de distribución es guardar la ficha y comprobar la descarga privada. Para el lanzamiento se reemplaza ese ZIP por la versión con el reinicio y la despedida.
 
 1. **Cuenta de publicación creada.** El autor conserva el acceso y la recuperación en privado. [Panel de creador](https://itch.io/dashboard)
-2. **Borrador de la ficha.** Desde el panel, elegir **Create new game**. Usar el título «El arquero del claro» y probar la dirección `el-arquero-del-claro` en la cuenta. Elegir **Games**, **Downloadable** y dejar la visibilidad en **Draft**. Para esta demo se propone **No payments**, descarga gratuita sin donaciones. Incluir Windows de 64 bits, idiomas español e inglés, controles, una portada y capturas fieles a la versión. [Primera página](https://itch.io/docs/creators/getting-started) · [Opciones de precio](https://itch.io/docs/creators/pricing)
+2. **Borrador de la ficha.** Desde el panel, elegir **Create new game**. Usar el título «Archers Lop» y probar la dirección `archers-lop` en la cuenta. Elegir **Games**, **Downloadable** y dejar la visibilidad en **Draft**. Para esta demo se propone **No payments**, descarga gratuita sin donaciones. Incluir Windows de 64 bits, idiomas español e inglés, controles, una portada y capturas fieles a la versión. [Primera página](https://itch.io/docs/creators/getting-started) · [Opciones de precio](https://itch.io/docs/creators/pricing)
 3. **Prueba privada del canal.** Subir un ZIP con el ejecutable y los créditos de audio, marcar el archivo para Windows y pasar a **Restricted**. Usar una clave de descarga o acceso por contraseña para abrir la ficha desde otra sesión. Descargar, extraer, jugar, guardar y salir. Repetir con el ZIP de la candidata y comprobar que **Continuar** recupera esa partida. [Control de acceso](https://itch.io/docs/creators/access-control) · [Créditos de audio](../assets/audio/freesound/CREDITOS.md)
 4. **Lista para publicar.** El titular puede editar la ficha, la descarga privada funciona y la candidata supera los dos criterios del corte. En ese punto queda elegir **Public** el día del lanzamiento. Steam y la configuración de cobros pueden esperar. [Criterios de la demo](decisiones-pendientes.md#corte-de-demo)
 

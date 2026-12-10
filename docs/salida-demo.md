@@ -1,44 +1,49 @@
-# Salida de la demo en Windows
+# Archers Lop · Salida de la demo en Windows
 
-10 de diciembre de 2026 · Ensayo 0.18.0 · Primera publicación prevista en itch.io
+10 de diciembre de 2026 · Ensayo interno 0.19.0 · [Campaña](../build/versiones/0.19.0/windows/ArchersLop.exe) · [Probar el cierre con un perfil aparte](../build/itch/0.19.0/Probar-prestigio.cmd)
 
-**Lo primero que falta del autor es el texto de Brizno.** En paralelo se puede probar el ritmo, preparar la ficha y revisar la versión de Windows. Se ensaya un corte en el árbol 20. Los [dos motivos de demora acordados](decisiones-pendientes.md#corte-de-demo) son que las compras no cambien lo que hace el jugador o que se pierda el recorrido hasta la despedida.
+**El árbol 20 cierra la demo.** Ahí Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El panel de itch.io muestra [Kenzah](https://kenzah.itch.io). La dirección de la ficha sigue por elegir.
 
-## Orden de trabajo
+## P0 · Antes de cerrar el juego de la demo
 
-| Prioridad | Lo que necesita al autor | Lo que puede avanzar desarrollo | Para darlo por cerrado |
-|---|---|---|---|
-| 1 · Final de la demo | Escribir en español la primera frase irreverente de Brizno y elegir los pocos relatos que quedan en la demo. | Revisar el recorrido actual, traducir, integrar los textos y probar el orden, la lectura y la reanudación en ambos idiomas. | Una persona puede escuchar el remate después del primer árbol de la nueva vuelta, incluso si cerró el juego. |
-| 2 · Ritmo y corte | Jugar la versión corregida, valorar cuánto se espera y confirmar el último árbol. | Comparar rutas y registros, localizar esperas y ajustar el tramo que falle. Mantener el 20 como propuesta inicial. | Las dos estrategias muestran su ventaja y ambas llegan al reinicio. |
-| 3 · Ficha y contacto, en paralelo | Confirmar nombre público, dirección de la página, contacto, canal de devoluciones y descarga gratuita. Verificar el acceso a itch.io. | Preparar portada, seleccionar capturas, cerrar la [ficha ES/EN](ficha-demo.md), revisar créditos y preparar el paquete privado. | Ficha en borrador, identidad correcta y medio para recibir errores. |
-| 4 · Candidata privada | Autorizar la carga restringida y facilitar al menos una persona nueva para jugar. | Verificar Windows, descarga, actualización, guardado y rendimiento. Preparar la prueba sin pistas, recoger resultados y corregir bloqueos. | Alguien descarga, juega y puede explicar qué cambió al comprar y qué recuerda de Brizno. |
-| 5 · Salida | Aprobar la ficha, el ZIP exacto y la fecha. Autorizar el paso a público. | Congelar la revisión probada, conservar la anterior, comprobar la descarga pública y ordenar los primeros informes. | La versión aprobada se puede descargar, abrir, guardar y continuar desde una sesión externa. |
+| Orden | Autor | Desarrollo |
+|---|---|---|
+| 1 · Brizno | Completar en español la [despedida y revisión de los siete relatos](textos-de-brizno.md). Marcar cuáles quedan, cuáles salen y cuáles cambian. | Adaptar el inglés, integrar las páginas y probar que se retoman en orden. La primera irreverencia se habilita al romper el primer árbol del regreso. Todavía se usa texto de ensayo únicamente en pruebas. |
+| 2 · Ritmo | Terminar la partida que ya está en curso. Anotar versión, ruta, compras que cambiaron el juego y dónde hubo espera. Interesan especialmente 10–12 y 16–20. | Contrastar con las [mediciones de compras y munición](ritmo-demo.md). Ajustar después de esa devolución. La escasez hacia el 5 y la resistencia del 11 ya fueron aceptadas. |
+| 3 · Lectura | Conseguir una persona que pueda jugar sin indicaciones para la prueba privada. | Contrastar con esa persona el [inicio y los jefes](lectura-demo.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas y entiende dónde apuntar. |
 
-## Qué hace falta del autor
+Se demora la publicación si las compras no cambian cómo se juega o si se pierde el recorrido hasta la despedida. Ver los [criterios acordados](decisiones-pendientes.md#corte-de-demo).
 
-- [ ] **Texto.** Brizno todavía es afable al ofrecer el reinicio. Su primera irreverencia llega después de romper el primer árbol del retorno. Alcanza con entregar el texto en español, separado por páginas si importa el ritmo. Indicar también qué relatos actuales conservar, cambiar o retirar. Desarrollo prepara el inglés. Hoy existe la lógica de la despedida y en pruebas se usa una frase de ensayo. Falta el contenido definitivo en [los diálogos](../assets/charlas_de_brizno.tres).
-- [ ] **Criterio de juego.** Comparar dos partidas nuevas en 0.18, preferentemente con cartas distintas. Una prioriza daño y después suministro básico. La otra empieza por el taller, que produce flechas para recoger. Anotar cuándo se pudo pagar cada compra importante, cuándo se hizo, dónde se notó y cuándo hubo espera por savia o munición. Si falta tiempo, priorizar el paso 10–12 y el cierre. La escasez hacia el 5 y la resistencia del 11 ya fueron aceptadas.
-- [ ] **Corte.** Mantener el 20 si las dos rutas se disfrutan hasta ahí. Acortar si ya mostraron su mejor momento y sobra repetición. Si cambia, desarrollo adapta el primer cobro, los textos, la ficha y las pruebas.
-- [ ] **Identidad y cuenta.** La cuenta de creador de itch.io figura creada en el [registro del proyecto](plan-de-produccion.md#cuenta-y-ficha-de-itchio). No se consultó el panel privado en esta revisión. Verificar acceso, correo, recuperación, segundo factor y si ya hay borrador. Mantener las claves en privado. Confirmar firma del autor, dirección deseada, contacto y quién responde. Basta el correo actual si se quiere usarlo. Un alias de soporte es opcional.
-- [ ] **Prueba y publicación.** Elegir a quién invitar, autorizar la distribución privada y finalmente aprobar apertura al público.
+### Qué se comprobó en 0.19
 
-## Qué puede avanzar desarrollo
+- El primer cobro muestra a Brizno saltando y girando en el resumen. Se ve aunque el jugador esté mirando en otra dirección. Con balanceo y vibración en cero queda quieto. Volver de la Vidriera del alba, donde se eligen las mejoras permanentes, o cargar la partida conserva el retrato sin repetir el salto. Se revisó el cierre en ambos idiomas y la Vidriera con los efectos al mínimo.
+- El recorrido de guardado cubre el cobro, la compra y el regreso, incluida una interrupción a mitad de una despedida de prueba. Repetir con el guion definitivo y con una carta pendiente o medallas de un hito anterior.
+- Se corrigieron pistas de Pipo, que abre las compras de la vuelta, y de la rama, que permite recuperar flechas al golpear la madera de cerca. Falta observar a alguien nuevo.
+- El disparo triple, que consume hasta tres flechas por suelta, se sostuvo durante todo el árbol 9 en una prueba con reserva previa. La ruta corta de compras tarda cerca de dos horas en la simulación. Otra que reinvierte en más niveles baja de una hora y cuarto. Se mantuvieron precios, daño e ingresos para comparar con la partida del autor.
+- La campaña normal conserva la carpeta histórica de guardado. Cerrar la versión anterior antes de abrir otra con el mismo perfil. El [kit interno](../build/itch/ArchersLop-0.19.0-prueba-interna-win64.zip) usa perfiles de prueba por versión. Para terminar una comparación iniciada con 0.18, seguir con su acceso original.
 
-### Juego y comprobaciones
+### Verificación de Windows
 
-- [ ] Revisar el inicio sin explicaciones. Comprobar si se descubre la primera compra y cómo recuperar flechas golpeando el tronco con la rama al quedarse sin munición.
-- [ ] Probar durante un árbol entero el disparo triple, que gasta hasta tres flechas por suelta, a cadencia alta. Comprobar si recoger atados permite sostenerlo. Medir el tiempo sin flechas y la utilidad de Buena racha, que potencia los siguientes tiros al acertar seguido.
-- [ ] Comparar el ingreso por golpe en 10–12, el gasto en las ramas exteriores del Atlas de Pipo y el saldo al 20. El Atlas reúne mejoras de una sola vuelta. La ruta simulada de daño y suministro tarda **1 h 59 min 41 s**. Falta contrastar tiempos humanos y compras durante el combate. [Mediciones reproducibles](../practice/results/lectura.md).
-- [ ] Revisar las dos roturas del 5 al caminar y apuntar, las cavidades del 10 y los brotes del 15 que transmiten daño al tronco. Validar claridad del último golpe y lectura de la Vidriera con efectos reducidos. Evaluar el salto con giro de Brizno al primer premio si hace falta llamar la atención sobre el retiro.
-- [ ] Revisar textos provisionales, navegación, controles reasignados, audio rápido y volúmenes, escala y recortes ES/EN en ventana y pantalla completa. Medir estabilidad y objetivo de 60 FPS a 1080p en una escena cargada con Lluvia de flechas, que añade impactos desde arriba. Documentar equipo y mínimos observados. Probar sin red y revisar el aviso de cierre del exportador.
-- [ ] En cuanto llegue el texto, integrarlo y repetir guardado antes de cobrar, tras gastar, al llevar medallas de un hito anterior, con una carta pendiente y a mitad de despedida. Verificar que se acredita una vez, se percibe la mejora y sobreviven saldo, récords y página de lectura.
+Pasaron las 26 comprobaciones de juego y guardado. La campaña, la sala y el estudio arrancaron con los mismos scripts compartidos. Una partida de 0.18 continuó dos veces en 0.19 en el árbol 11, con 509 de savia y la misma vida restante. Los dos ZIP se extrajeron y arrancaron con perfiles de prueba. Godot avisó de tres objetos pendientes al salir durante el empaquetado. El aviso no apareció al abrir los ZIP.
+
+El [ZIP de ensayo de campaña](../build/itch/ArchersLop-0.19.0-demo-win64.zip) tiene la huella SHA-256 `31AB921B9DB4CDDF04B70296A967EB9CE399875B0E5E639A7C0AF0963EC5F5CB`. Todavía falta el guion para preparar la candidata privada.
+
+## P1 · Prueba privada y distribución a cargo del otro agente
+
+**Del autor.** Confirmar firma pública, dirección, contacto, recepción de comentarios y modalidad gratuita. Verificar recuperación y seguridad de la cuenta en privado. Elegir a quién invitar, autorizar la carga restringida y aprobar la ficha, el ZIP y la fecha antes de abrir la descarga. La cuenta de creador ya está creada.
+
+**Coordinación.** Usar una rama y un directorio de trabajo propios. Tomar la revisión de P0 desde staging antes de capturar o empaquetar. Mantener el informe de las pruebas por separado y coordinar cambios de interfaz, guion, exportación y documentos compartidos. Integrar por staging según las reglas del proyecto.
+
+### Comprobaciones de la candidata
+
+- [ ] Revisar navegación, controles reasignados, audio rápido y volúmenes, escala y recortes ES/EN en ventana y pantalla completa. Medir estabilidad y objetivo de 60 FPS a 1080p en una escena cargada con Lluvia de flechas, que añade impactos desde arriba. Documentar equipo y mínimos observados. Probar sin red y revisar el aviso de cierre del exportador.
 
 ### Material y configuración de itch.io
 
 - [x] Preparar [borrador ES/EN e informe de errores](ficha-demo.md) y [cuatro capturas de ensayo a 1920 × 1080](../build/itch/capturas-0.18/). Se prepararon estados de juego para las tomas. Son capturas del motor sin retoque. Compararlas con la candidata antes de subirlas.
 - [ ] Preparar portada de 630 × 500, confirmar 3–5 capturas definitivas y adaptar duración, alcance, requisitos, controles, instrucciones, versión, problemas conocidos y contacto. Reservar la despedida para el juego.
 - [ ] Revisar autoría y permisos de imágenes, tipografías, sonidos y textos. Incluir créditos del equipo, [grabaciones](../assets/audio/freesound/CREDITOS.md), [motor y bibliotecas](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html). Completar con el autor la declaración de IA según el uso efectivo en código y recursos publicados. [Pautas de itch.io](https://itch.io/docs/creators/quality-guidelines).
-- [ ] Con acceso y autorización, buscar primero el borrador en el [panel](https://itch.io/dashboard). Si falta, crear *El arquero del claro*. Probar la dirección `el-arquero-del-claro`, elegir **Games**, **Downloadable**, **Draft**, Windows x64, idiomas, estado de desarrollo, género y etiquetas. Se propone [No payments](https://itch.io/docs/creators/pricing). [Guía de la primera ficha](https://itch.io/docs/creators/getting-started).
+- [ ] Con acceso y autorización, buscar primero el borrador en el [panel](https://itch.io/dashboard). Si falta, crear *Archers Lop*. Probar la dirección `archers-lop`, elegir **Games**, **Downloadable**, **Draft**, Windows x64, idiomas, estado de desarrollo, género y etiquetas. Se propone [No payments](https://itch.io/docs/creators/pricing). [Guía de la primera ficha](https://itch.io/docs/creators/getting-started).
 - [ ] Configurar comentarios, correo o formulario según la elección del autor. Probar recepción y respuesta. Para balance alcanza compartir voluntariamente el registro local. Si se agrega medición remota, definir consentimiento, alcance y retención antes de activarla.
 
 ### Ensayo privado y lanzamiento
@@ -54,7 +59,7 @@
 - [x] **Savia**, la moneda de las compras de la vuelta. Los primeros 10.000 de daño efectivo pagan 509 en todos los árboles del 10 al 20. Los guardados 0.15–0.17 recuperan el faltante de la vuelta actual una sola vez. Se verificó el paso de 7 a 509 usando los paquetes 0.17 y 0.18 con la misma vida restante.
 - [x] **Arte**. Vidriera del alba con anillos y ramas lineales. El propio tronco alterna entre apertura en V y corte diagonal. Se conservan la variante y el avance al guardar.
 - [x] Pasaron 26 comprobaciones de juego y guardado. Se abrieron las tres builds de Windows y se comprobó la tasa en los scripts empaquetados. Se extrajeron y arrancaron los dos ZIP con perfiles aislados. Godot avisó de tres objetos pendientes al salir durante el empaquetado. El aviso no se reprodujo al abrir los ZIP.
-- [x] [Campaña](../build/windows/ElArqueroDelClaro.exe) y [ZIP de ensayo de distribución](../build/itch/ElArqueroDelClaro-0.18.0-demo-win64.zip) con el perfil normal. Huella del ZIP de este ensayo `A60C029288B726EA9EF0AAFAE8C835D31BB6B99F90770F31CB994205D4570515`. Al regenerarlo, registrar la nueva huella. El [kit interno](../build/itch/ElArqueroDelClaro-0.18.0-prueba-interna-win64.zip) usa perfiles separados por versión, incluye accesos de prueba y una partida preparada. La [sala de pruebas 0.18](../build/versiones/0.18.0/practice/SalaDePruebas.exe) también tiene su propio perfil. [Exportador](../tests/export-windows.ps1).
+- [x] [Campaña](../build/versiones/0.18.0/windows/ElArqueroDelClaro.exe) y [ZIP de ensayo de distribución](../build/itch/ElArqueroDelClaro-0.18.0-demo-win64.zip) con el perfil normal. Huella del ZIP de este ensayo `A60C029288B726EA9EF0AAFAE8C835D31BB6B99F90770F31CB994205D4570515`. Al regenerarlo, registrar la nueva huella. El [kit interno](../build/itch/ElArqueroDelClaro-0.18.0-prueba-interna-win64.zip) usa perfiles separados por versión, incluye accesos de prueba y una partida preparada. La [sala de pruebas 0.18](../build/versiones/0.18.0/practice/SalaDePruebas.exe) también tiene su propio perfil. [Exportador](../tests/export-windows.ps1).
 
 ## Después de la demo
 

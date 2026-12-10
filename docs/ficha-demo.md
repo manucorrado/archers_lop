@@ -1,4 +1,4 @@
-# El arquero del claro · Ficha de itch.io
+# Archers Lop · Ficha de itch.io
 
 Borrador local para la demo de Windows. Los bloques de español e inglés se pueden pegar en la ficha. Las notas del final son de trabajo. Ver [pendientes para publicar](salida-demo.md) y [acuerdo de alcance](decisiones-pendientes.md#corte-de-demo).
 
@@ -22,13 +22,13 @@ Podés montar un taller que fabrica flechas y reparte atados por el claro. Tambi
 
 Algunos troncos se parten y te dejan dos blancos. Otros cambian de punto débil mientras apuntás. Elegí cartas para esa vuelta y probá distintas compras contra el mismo árbol. Cuando vuelvas al sendero, acercate a Brizno. El mensajero te muestra las mejoras que podés conservar al empezar otra vuelta.
 
-La demo incluye el primer tramo de la campaña y permite probar ese reinicio. Podés guardar y seguir otro día.
+La demo llega hasta el árbol 20 y permite probar ese reinicio. Podés guardar y seguir otro día.
 
 **Para jugar**
 
 Windows de 64 bits, teclado y mouse. Para una persona. Se puede jugar sin conexión, en español o en inglés.
 
-1. Extraé todo el ZIP en una carpeta y abrí `ElArqueroDelClaro.exe`.
+1. Extraé todo el ZIP en una carpeta y abrí `ArchersLop.exe`.
 2. Movete con **WASD**, mirá con el mouse y saltá con **Espacio**.
 3. Usá **clic izquierdo** para disparar. Mantenelo apretado para repetir. Con el **botón derecho** acercás la mira.
 4. Usá **E** junto a Pipo o Brizno. Con Brizno, otra **E** abre el relato disponible. Si te quedás sin flechas, probá **F** cerca del tronco para darle con la rama.
@@ -44,13 +44,13 @@ You can build a workshop that makes arrows and sends bundles out across the clea
 
 Some trunks split into two separate targets. Others shift their weak spot as you aim. Pick cards for the current run and try different upgrades against the same tree. When you get back to the path, stop by Brizno. This little messenger can show you which upgrades you can carry into a new run.
 
-The demo covers the opening stretch of the campaign and lets you try that first reset. You can save and come back another day.
+The demo ends at tree 20 and lets you try that first reset. You can save and come back another day.
 
 **How to play**
 
 64-bit Windows, keyboard and mouse. Single player. Play offline in English or Spanish.
 
-1. Extract the entire ZIP into a folder and run `ElArqueroDelClaro.exe`. Select **English** in the menu to switch languages.
+1. Extract the entire ZIP into a folder and run `ArchersLop.exe`. Select **English** in the menu to switch languages.
 2. Move with **WASD**, look around with the mouse and jump with **Space**.
 3. **Left-click** to shoot. Hold to keep firing. Hold the **right mouse button** to zoom in.
 4. Press **E** near Pipo or Brizno to interact. With Brizno, press **E** again to hear an available story. If you run out of arrows, get close to the trunk and press **F** to hit it with your branch.
@@ -75,11 +75,11 @@ Copiar solo las preguntas que sirvan. En una prueba a ciegas, mostrarlas al term
 
 | Quién puede cerrarlo | Dato o material pendiente |
 |---|---|
-| Titular | Confirmar nombre público, perfil, dirección disponible del proyecto y canal de contacto. Agregar el enlace de soporte en ambos idiomas. Elegir si se habilitan comentarios. |
-| Titular y desarrollo | Confirmar el último árbol de la demo. Completar en ambos idiomas el alcance, una duración orientativa basada en partidas reales y los problemas conocidos de la candidata. |
+| Titular | El panel muestra [Kenzah](https://kenzah.itch.io). Confirmar firma, dirección disponible del proyecto y canal de contacto. Agregar el enlace de soporte en ambos idiomas. Elegir si se habilitan comentarios. |
+| Titular y desarrollo | Completar en ambos idiomas la duración orientativa según partidas reales y los problemas conocidos de la candidata. |
 | Desarrollo | Preparar portada y confirmar las capturas de la versión elegida. Mostrar el claro, una decisión de compra, el taller repartiendo flechas y un tronco partido. Reservar la última conversación para quien juega. |
 | Desarrollo | Anotar versión del ZIP de campaña, equipo probado y resultado de la descarga privada. Revisar controles, idioma inicial, guardado y actualización desde el archivo descargado. |
 | Titular y desarrollo | Verificar créditos y permisos del material publicado, documentar el uso efectivo de IA y completar la declaración correspondiente. El ZIP de campaña incluye los avisos de audio y motor. |
 | Titular | Confirmar modalidad gratuita, visibilidad y aprobación de la publicación. La [propuesta de distribución](plan-de-produccion.md#cuenta-y-ficha-de-itchio) prevé un ensayo restringido antes de abrir la descarga. |
 
-La aprobación del texto y el acceso al panel quedan a cargo del titular. Mantener fuera del repositorio contraseñas, códigos de recuperación y claves de descarga privada.
+La aprobación del texto y la publicación quedan a cargo del titular. Mantener fuera del repositorio contraseñas, códigos de recuperación y claves de descarga privada.

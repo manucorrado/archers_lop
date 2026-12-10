@@ -128,6 +128,12 @@ func _set_view(next: String) -> void:
 	else:
 		dialogue.hide()
 	if view == "end" and run.at_act_summary():
+		if hud.invitation != null and run.prestige_perks.is_empty() and not run.observations.has("brizno_invitation"):
+			run.mark("brizno_invitation")
+			if hud.options.shake > 0.0:
+				hud.invitation.celebrate()
+			if not checkpoint_due and not _save_campaign():
+				hud.notify("No se pudo guardar la partida.", "Could not save the game.")
 		if not SaveData.update_best_times(RunLog.splits(run.observations), profile_directory):
 			hud.notify("No se pudo guardar el récord local.", "Could not save the local best time.")
 
@@ -294,11 +300,12 @@ func _shoot() -> void:
 	if run.arrows == 0:
 		shot_wait = 0.5
 		archer.play_cue("empty")
-		if run.fired_after_collect:
-			hud.notify("Carcaj vacío", "Empty quiver")
+		if hud.options.first_steps:
+			var key := hud.preferences.binding_name("strike")
+			hud.notify("Sin flechas · Recogé un atado o golpeá el tronco (%s)." % key,
+				"Out of arrows · Collect a bundle or strike the trunk (%s)." % key)
 		else:
-			hud.notify("Sin flechas · Recogé un haz o golpeá el tronco con la rama.",
-				"Out of arrows · Pick up a bundle or strike the trunk with your branch.")
+			hud.notify("Carcaj vacío", "Empty quiver")
 		return
 	shot_wait = run.shot_interval()
 	run.begin_volley()
@@ -499,8 +506,8 @@ func _after_damage(previous_milestone: int, personal_hit := true) -> void:
 func _next_knot() -> void:
 	if run.stage == Run.HEALTH.size():
 		archer.play_cue("win")
-		_set_view("end")
 		checkpoint_due = true
+		_set_view("end")
 		return
 	if run.stage in Run.GIFT_STAGES:
 		run.prepare_gifts()
@@ -516,8 +523,8 @@ func _next_knot() -> void:
 		5: hud.notify("Quinto blanco · Tronco partido", "Fifth target · Twin Fork")
 		10: hud.notify("Décimo blanco · Apuntá al hueco encendido. El punto débil cambia de lugar.",
 			"Tenth target · Aim at the glowing hollow. The weak spot moves.")
-		15: hud.notify("La horquilla · Acertá a los brotes en fuga para hacer el doble de daño al tronco.",
-			"The fork · Hit fleeing sprouts to deal double damage to the trunk.")
+		15: hud.notify("La Horquilla · Mirá arriba. Cada brote acertado hace daño doble al tronco.",
+			"The Fork · Look up. Each sprout you hit deals double damage to the trunk.")
 		20: hud.notify("Último blanco del claro", "Final target in the clearing")
 	_sync_piles()
 	checkpoint_due = true
@@ -536,8 +543,8 @@ func _continue_act() -> void:
 	_redraw_world()
 	_set_view("play")
 	match run.stage:
-		6: hud.notify("Segundo acto · Acertale a la diana temporal con el arco para recuperar hasta 3 flechas.",
-			"Second act · Hit a timed bullseye with your bow to recover up to 3 arrows.")
+		6: hud.notify("Segundo acto · Acertale a la diana a tiempo para hacer más daño.",
+			"Second act · Hit the bullseye before it fades to deal extra damage.")
 		11: hud.notify("Tercer acto · Blanco 11", "Third act · Target 11")
 		16: hud.notify("Cuarto acto · Blanco 16", "Fourth act · Target 16")
 
@@ -691,6 +698,7 @@ func _sync() -> void:
 	var state := run.snapshot()
 	state.break_wait = break_wait
 	state.near_dog = clearing.is_near_dog(archer.position)
+	state.guide_to_dog = hud.options.first_steps and run.prestige_perks.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage")
 	state.near_brizno = clearing.is_near_brizno(archer.position)
 	if view == "brizno":
 		state.story_status = dialogue.story_status(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked())
@@ -712,7 +720,7 @@ func _sync() -> void:
 	var supply: Variant = null if pile.is_empty() else piles[pile] + Vector3.UP * 0.35
 	trail_marker.update_targets(view == "play", supply, state.near_dog, hud.language,
 			hud.preferences.binding_name("shop"), hud.preferences.binding_name("pet_dog") if run.rank_of("pet") > 0 else "",
-			hud.options.first_steps and run.prestige_perks.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage"))
+			state.guide_to_dog)
 
 
 func _save_campaign() -> bool:

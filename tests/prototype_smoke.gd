@@ -249,6 +249,9 @@ func _run() -> void:
 	if not _expect(game.view == "play" and game.trail_marker.visible and game.run.stage == 6 and game.run.first_gift == offer[0],
 			"Continuing enters the second act with the saved reward"):
 		return
+	if not _expect(game.hud.notice_es.contains("daño") and game.hud.notice_en.contains("damage"),
+			"The second act explains the timed target's actual reward in both languages"):
+		return
 	for stage in range(6, 11):
 		for upgrade in ["rate", "rate_step_01", "rate_step_02", "longbow", "capacity", "pickup", "leap", "wheel", "damage", "rain"]:
 			if upgrade == "rate" and game.run.rank_of("rate") > 0:

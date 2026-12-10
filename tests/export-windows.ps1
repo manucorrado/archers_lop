@@ -47,7 +47,7 @@ try {
     $editorProfile = $env:APPDATA
     Invoke-Engine import @('--import')
     $variants = @(
-        @('windows','Windows Desktop','ElArqueroDelClaro.exe','res://main.tscn'),
+        @('windows','Windows Desktop','ArchersLop.exe','res://main.tscn'),
         @('practice','Sala de pruebas Windows','SalaDePruebas.exe','res://practice/practice_room.tscn'),
         @('semillero','Semillero Windows','SemilleroFugitivo.exe','res://practice/semillero/estudio.tscn')
     )
@@ -71,17 +71,17 @@ try {
         }
     }
 
-    Copy-Item "$out\windows\ElArqueroDelClaro.exe","$project\assets\audio\freesound\CREDITOS.md" $kit
+    Copy-Item "$out\windows\ArchersLop.exe","$project\assets\audio\freesound\CREDITOS.md" $kit
     Copy-Item "$work\windows\GODOT.txt" $kit
     foreach ($folder in 'windows','practice','semillero') {
         Copy-Item "$kit\GODOT.txt","$kit\CREDITOS.md" "$out\$folder"
     }
     # Store rehearsal uses the ordinary campaign profile across upgrades. Keep
     # the synthetic save, profile override and developer shortcuts out of it.
-    $clean = "$out\itch\ElArqueroDelClaro-$version-demo-win64.zip"
-    Compress-Archive "$kit\ElArqueroDelClaro.exe","$kit\CREDITOS.md","$kit\GODOT.txt","$PSScriptRoot\windows\JUGAR.txt" $clean
+    $clean = "$out\itch\ArchersLop-$version-demo-win64.zip"
+    Compress-Archive "$kit\ArchersLop.exe","$kit\CREDITOS.md","$kit\GODOT.txt","$PSScriptRoot\windows\JUGAR.txt" $clean
     Copy-Item "$work\windows\arbol20.save" "$kit\datos"
-    $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ElArqueroDelClaro-Prueba-$version`"`n"
+    $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ArchersLop-Prueba-$version`"`n"
     [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)
     $readme = [IO.File]::ReadAllText("$PSScriptRoot\windows\LEEME.txt").Replace('@VERSION@',$version)
     [IO.File]::WriteAllText("$kit\LEEME.txt", $readme, $utf8)
@@ -93,7 +93,7 @@ try {
     foreach ($mode in 'horquilla','vaina') {
         Write-Cmd "$out\semillero\Empezar-por-la-$mode.cmd" ('@start "" "%~dp0SemilleroFugitivo.exe" -- --'+$mode)
     }
-    Compress-Archive "$kit\*" "$out\itch\ElArqueroDelClaro-$version-prueba-interna-win64.zip"
+    Compress-Archive "$kit\*" "$out\itch\ArchersLop-$version-prueba-interna-win64.zip"
     Compress-Archive "$out\semillero\*" "$work\SemilleroFugitivo-Windows.zip"
     Move-Item -LiteralPath "$work\SemilleroFugitivo-Windows.zip" -Destination "$out\semillero"
 
