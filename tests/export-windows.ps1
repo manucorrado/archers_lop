@@ -97,11 +97,39 @@ try {
     Compress-Archive "$out\semillero\*" "$work\SemilleroFugitivo-Windows.zip"
     Move-Item -LiteralPath "$work\SemilleroFugitivo-Windows.zip" -Destination "$out\semillero"
 
-    # Only replace playable files once every variant has passed. Keep unrelated files and saves.
+    # Keep a launchable copy even when Windows locks a previous build in play.
+    # These use the regular profiles. The separate test kit keeps its override.
+    $versioned = Join-Path $build "versiones\$version"
+    foreach ($variant in $variants) {
+        $folder = $variant[0]
+        $destination = Join-Path $versioned $folder
+        New-Item -ItemType Directory -Force $destination | Out-Null
+        foreach ($name in $variant[2], 'CREDITOS.md', 'GODOT.txt') {
+            Copy-Item -LiteralPath "$out\$folder\$name" -Destination $destination -Force
+        }
+    }
+
+    # Update independent shortcuts even if one executable is still running.
+    $locked = @()
     foreach ($file in Get-ChildItem -LiteralPath $out -Recurse -File) {
         $target = Join-Path $build $file.FullName.Substring($out.Length + 1)
         New-Item -ItemType Directory -Force (Split-Path -Parent $target) | Out-Null
+        if ($file.Extension -eq '.exe' -and (Test-Path -LiteralPath $target)) {
+            try {
+                $handle = [IO.File]::Open($target, 'Open', 'ReadWrite', 'None')
+                $handle.Dispose()
+            }
+            catch [IO.IOException] {
+                if (($_.Exception.HResult -band 0xffff) -notin 32, 33) { throw }
+                $locked += $target
+                continue
+            }
+        }
         Move-Item -LiteralPath $file.FullName -Destination $target -Force
+    }
+    foreach ($target in $locked) {
+        $alternate = Join-Path $versioned $target.Substring($build.Length + 1)
+        Write-Warning "Still in use, left unchanged: $target. Launch $alternate instead."
     }
     Write-Host "Windows $version verified. Packages in $build. Logs in $work"
 }

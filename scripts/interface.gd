@@ -11,6 +11,7 @@ signal next_act_requested
 signal save_requested
 signal gift_requested(id: String)
 signal prestige_requested(perks: Array)
+signal story_requested
 signal equip_requested(id: String)
 signal settings_changed(options: Dictionary)
 signal audio_preview_requested(pattern: String)
@@ -358,6 +359,9 @@ func set_view(view: String) -> void:
 	selected_gift = ""
 	selected_prestige = []
 	prestige_focus = ""
+	if view == "brizno":
+		_open_submenu("prestige")
+		return
 	if is_instance_valid(layer_root):
 		_render_view()
 
@@ -601,8 +605,8 @@ func _build_confirmation(content: Control) -> void:
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if current_view == "start" or int(values.get("pending_prestige_medals", 0)) > 0:
 		var pending := _label(content, _t(
-			"Al empezar de nuevo perdés las medallas pendientes. Podés cobrarlas con Brizno en un resumen con premio.",
-			"Starting over forfeits pending medals. Claim them with Brizno at a milestone with a reward."
+			"Al empezar de nuevo perdés las medallas pendientes. Podés cobrarlas al reiniciar con Brizno en el claro o desde el resumen.",
+			"Starting over forfeits pending medals. Claim them by resetting with Brizno in the clearing or from the results."
 		), 18, INK)
 		pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_entry(content, _t("Conservar partida", "Keep this run"), _open_submenu.bind(""), "lead").grab_focus()
@@ -791,6 +795,8 @@ func _prestige_effect(id: String) -> String:
 	return ""
 
 func _toggle_perk(id: String) -> void:
+	if int(values.get("pending_prestige_medals", 0)) <= 0:
+		return
 	prestige_focus = id
 	if id in selected_prestige:
 		selected_prestige.erase(id)
@@ -812,8 +818,34 @@ func _glass_action(parent: Control, caption: String, action: Callable) -> Button
 	return button
 
 
+func _leave_prestige() -> void:
+	if current_view == "brizno":
+		resume_requested.emit()
+	else:
+		_open_submenu("")
+
+
+func _story_button(actions: Control) -> Button:
+	var caption := ""
+	match values.get("story_status", ""):
+		"resume": caption = _t("Retomar el relato", "Resume story")
+		"new": caption = _t("Brizno tiene algo que decirte", "Brizno has news for you")
+		"listen": caption = _t("Escuchar a Brizno", "Listen to Brizno")
+	if not caption.is_empty() and int(preferences.bindings.shop) > 0:
+		caption = preferences.binding_name("shop") + " · " + caption
+	var available := not caption.is_empty()
+	if not available:
+		caption = _t("Sin relatos por ahora", "No stories right now")
+	var button := _glass_action(actions, caption, story_requested.emit)
+	button.name = "ListenToBrizno"
+	button.disabled = not available
+	return button
+
+
 func _build_prestige(cover: Control) -> void:
 	var pending := int(values.get("pending_prestige_medals", 0))
+	var visiting := current_view == "brizno"
+	var preview := pending <= 0
 	var balance := int(values.get("prestige_medals", 0))
 	var invested: int = values.get("prestige_perks", []).size() * Run.PRESTIGE_PRICE
 	var spent := selected_prestige.size() * Run.PRESTIGE_PRICE
@@ -823,7 +855,7 @@ func _build_prestige(cover: Control) -> void:
 		effects[id] = _prestige_effect(id)
 	var tree := PrestigeTree.new()
 	cover.add_child(tree)
-	tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", title_font, prestige_focus)
+	tree.build(effects, selected_prestige, left, Run.PRESTIGE_PRICE, language == "en", title_font, prestige_focus, preview)
 	if submenu == "confirm_prestige":
 		tree.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		tree.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
@@ -839,6 +871,13 @@ func _build_prestige(cover: Control) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label(title, _t("PRESTIGIO   ·   ÁRBOL %d", "PRESTIGE   ·   TREE %d") % values.stage, 15, ACCENT)
 	_label(title, _t("Vidriera del alba", "Dawn in stained glass"), 43, PrestigeTree.INK, title_font)
+	if visiting:
+		var hint := _t("Al reiniciar con Brizno, conservás las mejoras que elijas.",
+			"Reset with Brizno to keep the upgrades you choose.")
+		if not preview:
+			hint = _t("Podés reiniciar ahora o seguir hasta el árbol %d para sumar otra medalla.",
+				"Reset now or break tree %d to earn another medal.") % values.next_prestige_stage
+		_label(title, hint, 18, PrestigeTree.DIM)
 	var purse := _stack(heading, 1)
 	purse.alignment = BoxContainer.ALIGNMENT_CENTER
 	var tally := _row(purse, 7)
@@ -848,7 +887,14 @@ func _build_prestige(cover: Control) -> void:
 		"Held %d · Invested %d · Tree %d +%d · Selection −%d") % [balance, invested, values.stage, pending, spent]
 	wallet.mouse_filter = Control.MOUSE_FILTER_PASS
 	wallet.accessibility_description = wallet.tooltip_text
-	var income := _label(purse, _t("+%d en esta vuelta", "+%d this run") % pending, 17, PrestigeTree.DIM)
+	var earnings := _t("+%d en esta vuelta", "+%d this run") % pending
+	if preview:
+		if invested == 0:
+			earnings = _t("Ganás tus primeras %d medallas al romper el árbol %d.",
+				"Earn your first %d medals by breaking tree %d.") % [Run.FIRST_PRESTIGE_REWARD, values.next_prestige_stage]
+		else:
+			earnings = _t("Próxima medalla al romper el árbol %d.", "Next medal at tree %d.") % values.next_prestige_stage
+	var income := _label(purse, earnings, 19, PrestigeTree.INK)
 	income.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var foot := PanelContainer.new()
 	cover.add_child(foot)
@@ -859,8 +905,18 @@ func _build_prestige(cover: Control) -> void:
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var actions := _row(foot, 24)
-	_entry(actions, _t("Volver al resumen", "Back to results"), _open_submenu.bind(""), "back")
+	var back_caption := _t("Volver al claro", "Back to the clearing") if visiting else _t("Volver al resumen", "Back to results")
+	var back := _entry(actions, back_caption, _leave_prestige, "back")
 	_language_link(actions)
+	if visiting:
+		var story := _story_button(actions)
+		if preview or (values.get("story_status") == "new" and prestige_focus.is_empty()):
+			if story.disabled:
+				back.grab_focus()
+			else:
+				story.grab_focus()
+	if preview:
+		return
 	var proceed := _glass_action(actions, _t("Revisar reinicio", "Review reset"), _open_submenu.bind("confirm_prestige"))
 	proceed.disabled = selected_prestige.is_empty() or left < 0
 
@@ -1107,7 +1163,9 @@ func _update_hud() -> void:
 
 func _guide() -> String:
 	if values.get("near_brizno", false):
-		return _t("%s · Hablar con Brizno", "%s · Talk to Brizno") % preferences.binding_name("shop")
+		if int(values.get("hp", 0)) <= 0:
+			return ""
+		return _t("%s · Brizno · Prestigio y relatos", "%s · Brizno · Prestige and stories") % preferences.binding_name("shop")
 	if values.get("near_sentinel", false):
 		return _t("%s · Cargar ballesta · %d/%d flechas", "%s · Load crossbow · %d/%d arrows") % [preferences.binding_name("shop"), values.get("sentinel_ammo", 0), values.get("sentinel_capacity", 12)]
 	if values.get("near_dog", false):
@@ -1433,6 +1491,11 @@ func _listen(action: String) -> void:
 func _input(event: InputEvent) -> void:
 	if submenu.is_empty():
 		return
+	if current_view == "brizno" and submenu == "prestige" and event is InputEventKey and event.is_action_pressed("shop"):
+		get_viewport().set_input_as_handled()
+		if not values.get("story_status", "").is_empty():
+			story_requested.emit()
+		return
 	if not listening.is_empty():
 		var code := 0
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -1467,7 +1530,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		_open_submenu("prestige" if submenu == "confirm_prestige" else "")
+		if submenu == "prestige":
+			_leave_prestige()
+		else:
+			_open_submenu("prestige" if submenu == "confirm_prestige" else "")
 
 func _reset_bindings() -> void:
 	preferences.bindings = Preferences.DEFAULT_BINDINGS.duplicate()

@@ -11,11 +11,12 @@ const HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 35731
 const ORIGINAL_LATE_HEALTH := [343971, 682439, 1241118, 2224036, 5675221, 5405481,
 	10656062, 19868582, 35171092, 83825374]
 const PICKUP_NOTICE_LIMIT := 5
-# Fixed rewards keep health tuning independent of buying power. Move half of
-# the last reward into trees 17–19 so players can use it before the ending.
-const SAP_BUDGET := [20, 23, 53, 120, 378, 587, 1280, 2773, 5973, 20_239,
-	26_880, 56_320, 117_760, 245_760, 724_077, 1_064_960, 5_488_640, 11_141_120,
-	19_333_120, 19_660_800]
+# Through N10 the opening keeps its original payouts. Beyond that point
+# the same amount of effective damage must always earn as much as at N10.
+const OPENING_SAP := [20, 23, 53, 120, 378, 587, 1280, 2773, 5973, 20_239]
+const LEGACY_LATE_SAP := [26_880, 56_320, 117_760, 245_760, 724_077, 1_064_960,
+	5_488_640, 11_141_120, 19_333_120, 19_660_800]
+static var SAP_BUDGET := _sap_budgets()
 static var POWER := _stage_powers()
 const SHOT_INTERVAL := 1.0
 const PICKUP_RADIUS := 1.5
@@ -136,6 +137,25 @@ var _session_focused := true
 var _at_workshop := false
 
 
+static func _sap_budgets() -> Array:
+	var result := OPENING_SAP.duplicate()
+	for i in range(OPENING_SAP.size(), HEALTH.size()):
+		@warning_ignore("integer_division")
+		var total: int = HEALTH[i] * int(OPENING_SAP.back()) / HEALTH[OPENING_SAP.size() - 1]
+		result.append(total)
+	return result
+
+
+# Round the cumulative damage payment once. The last hit also earns the
+# remaining share of the total (about 10%). No per-hit minimum or lost dust.
+static func _sap_for_damage(tree: int, removed: int) -> int:
+	var basis := mini(tree, OPENING_SAP.size()) - 1
+	@warning_ignore("integer_division")
+	var combat: int = OPENING_SAP[basis] * 9 / 10
+	@warning_ignore("integer_division")
+	return removed * combat / HEALTH[basis]
+
+
 static func _stage_powers() -> Array[float]:
 	var powers: Array[float] = []
 	for exponent in HEALTH.size():
@@ -188,20 +208,32 @@ func fracture_variant() -> int:
 
 # DEMO ONLY. Replace the three one-off milestones when balancing the full
 # permanent tree against the time to finish with and without its upgrades.
+func _claimed_milestones() -> int:
+	var earned := prestige_medals + prestige_perks.size() * PRESTIGE_PRICE
+	return clampi(earned - FIRST_PRESTIGE_REWARD, 0, GIFT_STAGES.size())
+
+
+func _passed_boss(boss: int) -> bool:
+	return stage > boss or (stage == boss and hp == 0)
+
+
+func next_prestige_stage() -> int:
+	if not prestige_perks.is_empty():
+		for i in range(_claimed_milestones(), GIFT_STAGES.size()):
+			if not _passed_boss(GIFT_STAGES[i]):
+				return GIFT_STAGES[i]
+	return HEALTH.size()
+
+
 func pending_prestige_medals() -> int:
 	var finished := stage == HEALTH.size() and hp == 0
 	if prestige_perks.is_empty():
 		return FIRST_PRESTIGE_REWARD if finished else 0
-	# After the first reset, each intermediate boss fills one of the three
-	# remaining slots in the medal budget. Owned medals count even if reassigned.
-	# Older saves with repeat awards already have credit toward those slots.
-	var earned := prestige_medals + prestige_perks.size() * PRESTIGE_PRICE
-	var claimed := clampi(earned - FIRST_PRESTIGE_REWARD, 0, GIFT_STAGES.size())
-	var reached := 0
-	for boss: int in GIFT_STAGES:
-		if stage > boss or (stage == boss and hp == 0):
-			reached += 1
-	return maxi(0, reached - claimed) + (REPEAT_PRESTIGE_REWARD if finished else 0)
+	var pending := REPEAT_PRESTIGE_REWARD if finished else 0
+	for i in range(_claimed_milestones(), GIFT_STAGES.size()):
+		if _passed_boss(GIFT_STAGES[i]):
+			pending += 1
+	return pending
 
 
 func prestige_farewell_unlocked() -> bool:
@@ -247,7 +279,7 @@ func prestige_successor(perks: Array) -> RefCounted:
 	# Between laps, previously invested medals are free to reassign.
 	var pending := pending_prestige_medals()
 	var balance := prestige_medals + pending + (prestige_perks.size() - perks.size()) * PRESTIGE_PRICE
-	if not at_act_summary() or pending == 0 or perks.is_empty() or not valid_perks(perks) or balance < 0:
+	if (hp <= 0 and not at_act_summary()) or pending == 0 or perks.is_empty() or not valid_perks(perks) or balance < 0:
 		return null
 	# The caller stores this whole new lap before replacing the current one.
 	var next_run = replay_successor() if not prestige_perks.is_empty() else _new_lap_with_learned_hints()
@@ -600,19 +632,12 @@ func damage_part(amount: int, id: String, source := "other") -> int:
 		return 0
 	# Difference of cumulative entitlements makes rounding independent of the
 	# hit size, split limbs and reloads. Even the last product fits in int64.
-	var budget: int = SAP_BUDGET[stage - 1]
-	@warning_ignore("integer_division")
-	var combat_budget := budget * 9 / 10
 	var maximum := max_hp()
 	var multiplier := 2 if "sap" in prestige_perks else 1
-	@warning_ignore("integer_division")
-	var before := combat_budget * (maximum - hp) / maximum
+	var before := _sap_for_damage(stage, maximum - hp)
 	hp -= effective
-	@warning_ignore("integer_division")
-	var after := combat_budget * (maximum - hp) / maximum
+	var after: int = SAP_BUDGET[stage - 1] if hp == 0 else _sap_for_damage(stage, maximum - hp)
 	sap += multiplier * (after - before)
-	if hp == 0:
-		sap += multiplier * (budget - combat_budget)
 	damage_by_source[source] += effective
 	if split:
 		if id == "left":
@@ -903,7 +928,7 @@ func choose_gift(id: String) -> bool:
 
 
 func save_state() -> Dictionary:
-	var data := {"session_elapsed_us": session_elapsed_us, "sap_budget_rule": true,
+	var data := {"session_elapsed_us": session_elapsed_us, "sap_budget_rule": true, "sap_rate_from_ten": true,
 		"prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
 		"target_max_hp": max_hp(), "pickup_notices": pickup_notices, "reverse_fractures": reverse_fractures,
 		"purchased_rain_rule": true, "last_volley_size": last_volley_size,
@@ -1027,25 +1052,22 @@ func _valid_observed_run(data: Dictionary) -> bool:
 	return entry.ranks is Dictionary and entry.paid_prices is Dictionary and _valid_holdings(entry.ranks, entry.paid_prices)
 
 
-func _rescaled_hp(saved_max: int, uses_budget: bool) -> int:
-	if hp == 0:
-		return 0
-	var current_max := max_hp()
-	# Multiplying the two 64-bit health totals directly could overflow.
-	var scaled := maxi(1, roundi(float(hp) * current_max / saved_max))
-	if uses_budget:
-		# Preserve the exact number of sap units already earned. Rounding
-		# across a payout boundary can otherwise repeat or skip one unit.
-		@warning_ignore("integer_division")
-		var budget: int = SAP_BUDGET[stage - 1] * 9 / 10
-		@warning_ignore("integer_division")
-		var earned := budget * (saved_max - hp) / saved_max
-		@warning_ignore("integer_division")
-		var lower := (budget - earned - 1) * current_max / budget + 1
-		@warning_ignore("integer_division")
-		var upper := (budget - earned) * current_max / budget
-		scaled = clampi(scaled, lower, upper)
-	return scaled
+# 0.15–0.17 paid smaller fixed budgets after N10. Credit only the shortfall
+# on this lap, including already broken trees. Use the original HP for what
+# was paid and the restored HP for the new entitlement. Purchases stay paid.
+func _legacy_sap_credit(saved_max: int, saved_hp: int) -> int:
+	var difference := 0
+	for i in range(OPENING_SAP.size(), stage):
+		var old_total: int = LEGACY_LATE_SAP[i - OPENING_SAP.size()]
+		if i < stage - 1 or saved_hp == 0:
+			difference += int(SAP_BUDGET[i]) - old_total
+		else:
+			@warning_ignore("integer_division")
+			var old_combat := old_total * 9 / 10
+			@warning_ignore("integer_division")
+			var paid := old_combat * (saved_max - saved_hp) / saved_max
+			difference += _sap_for_damage(stage, max_hp() - hp) - paid
+	return maxi(0, difference) * (2 if "sap" in prestige_perks else 1)
 
 
 func restore_state(data: Dictionary) -> bool:
@@ -1056,7 +1078,7 @@ func restore_state(data: Dictionary) -> bool:
 			return false
 	if data.stage < 1 or data.stage > HEALTH.size():
 		return false
-	if not data.get("reverse_fractures", false) is bool:
+	if not data.get("sap_rate_from_ten", false) is bool or not data.get("reverse_fractures", false) is bool:
 		return false
 	# 0.14 stored a single permanent choice.
 	var legacy = data.get("prestige_perk", "")
@@ -1132,8 +1154,10 @@ func restore_state(data: Dictionary) -> bool:
 	if data.has("bonus_fraction"):
 		max_combo = 1.0 if stage == HEALTH.size() and hp == 0 else combo
 	pickup_notices = notices
-	if saved_max != full_hp:
-		hp = _rescaled_hp(saved_max, data.has("sap_budget_rule"))
+	if saved_max != full_hp and hp > 0:
+		hp = maxi(1, roundi(float(hp) * full_hp / saved_max))
+	if data.has("sap_budget_rule") and not data.get("sap_rate_from_ten", false):
+		sap += _legacy_sap_credit(saved_max, data.hp)
 	paid_prices = history.duplicate(true)
 	# Fill missing receipts at the old tariff before applying older exceptions.
 	# An explicit receipt always wins, including a zero-cost unlock.
@@ -1197,7 +1221,7 @@ func restore_state(data: Dictionary) -> bool:
 
 func snapshot() -> Dictionary:
 	return {"stage": stage, "fracture_variant": fracture_variant(), "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
-		"pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
+		"next_prestige_stage": next_prestige_stage(), "pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,
 		"sentinel_capacity": SENTINEL_CAPACITY, "sentinel_load_size": sentinel_load_size(),

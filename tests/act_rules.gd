@@ -115,9 +115,9 @@ func _test_damage_to_sap() -> void:
 	last.hp = last.max_hp()
 	last.prestige_perks = ["sap"]
 	last.damage_part(last.hp - 1, "body")
-	_expect(last.sap == 2 * (17_694_720 - 1), "Even the last point of 64-bit health withholds its combat unit")
+	_expect(last.sap == 2 * 341_552_596, "64-bit damage pays the N10 rate until the last point")
 	last.strike_part(100, "body")
-	_expect(last.sap == 2 * 19_660_800, "Permanent income doubles the combat and break portions")
+	_expect(last.sap == 2 * 379_504_969, "Permanent income doubles the combat and break portions")
 	var streak := Run.new()
 	streak.ranks.combo = 1
 	var volley := {}
@@ -462,16 +462,18 @@ func _test_tree_costs() -> void:
 	var earned := 0
 	for budget: int in Run.SAP_BUDGET:
 		earned += budget
-	_expect(earned == 57_890_883 and full_price == 69_005_205 and full_price > earned,
+	_expect(earned == 711_427_502 and full_price == 740_054_805 and full_price > earned,
 		"Twenty trees leave part of the Atlas unbought")
 	_expect(Run.TREE.rate_step_01.costs == [67] and Run.TREE.rate_step_02.costs == [134],
 		"Opening connectors retain their reference price")
 	var extra_shots := 0
 	for i in 8:
 		var price: int = Run.TREE.rate_flat.costs[i]
-		_expect(price == (i + 1) * 409_600, "Extra release prices grow linearly")
+		_expect(price == 409_600 + i * 4_096_000, "Extra release prices grow linearly")
 		extra_shots += price
 	_expect(extra_shots * 4 < full_price, "One node no longer consumes most of the Atlas budget")
+	_expect(Run.TREE.damage_mult.costs[1] + Run.TREE.rate_flat.costs[0] < Run.SAP_BUDGET[10],
+		"Tree 11 alone funds both the second damage multiplier and the first extra release")
 	_expect(Run.TREE.damage.costs[9] == 1600 and Run.TREE.rain.costs == [6400], "Combat milestones have explicit prices")
 
 
@@ -532,12 +534,12 @@ func _test_refunds() -> void:
 		and reload.refund("rain") and reload.sap == 409_600 + 320 + 45 + 555,
 		"Missing receipts use the previous tariff and explicit receipts take priority")
 	_expect(reload.restore_state(reload.save_state()) and reload.offers().rate_flat.refund_cost == 260
-		and reload.offers().rate_flat.cost == 819_200, "Historical refunds and new purchase prices survive a second load")
+		and reload.offers().rate_flat.cost == 4_505_600, "Historical refunds and new purchase prices survive a second load")
 	var prior := Run.new().save_state()
 	prior.ranks = {"refund": 1, "rate_flat": 4}
 	prior.paid_prices = {"refund": [6], "rate_flat": [409_600, 819_200, 1_638_400, 3_276_800]}
 	_expect(reload.restore_state(prior) and reload.refund("rate_flat") and reload.sap == 3_276_800
-		and reload.offers().rate_flat.cost == 1_638_400, "A 0.15 receipt is refundable at its paid price after repricing")
+		and reload.offers().rate_flat.cost == 12_697_600, "A 0.15 receipt is refundable at its paid price after repricing")
 
 
 func _test_volley_and_cadence() -> void:

@@ -121,6 +121,7 @@
 		"run_seed": 1129,
 		"sap": 181,
 		"sap_budget_rule": true,
+		"sap_rate_from_ten": true,
 		"seed_drops": {},
 		"seed_hits": 0,
 		"seeds": [],

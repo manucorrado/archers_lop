@@ -37,6 +37,15 @@ func _check() -> void:
 	if hashes.is_empty():
 		_fail("No compiled game scripts to compare")
 		return
+	# Inspect the actual packed rules in all three builds, including the study.
+	for tree in range(10, Run.HEALTH.size() + 1):
+		var sample := Run.new()
+		sample.stage = tree
+		sample.hp = sample.max_hp()
+		sample.damage_part(10_000, "body", "bow")
+		if sample.sap != 509:
+			_fail("Packed sap rate changed at tree %d" % tree)
+			return
 	if scene == "res://main.tscn":
 		if not _write_notices(profile):
 			_fail("Cannot write engine notices")
@@ -60,6 +69,22 @@ func _check() -> void:
 		current_scene._resume_campaign()
 		if current_scene.view != "end" or current_scene.run.pending_prestige_medals() != 3:
 			_fail("The packaged campaign cannot resume at the prestige choice")
+			return
+		# Also check the ordinary interaction in the clearing. The end-of-lap
+		# shortcut alone did not catch the missing entry in 0.17.
+		current_scene.run = Run.new()
+		current_scene.archer.position = current_scene.clearing.BRIZNO_POSITION + Vector3(0, 0, 1)
+		current_scene._redraw_world()
+		current_scene._set_view("play")
+		for down in [true, false]:
+			var key := InputEventKey.new()
+			key.keycode = KEY_E
+			key.physical_keycode = KEY_E
+			key.pressed = down
+			root.push_input(key, true)
+			await process_frame
+		if current_scene.view != "brizno" or current_scene.hud.submenu != "prestige":
+			_fail("The packaged campaign cannot open prestige from Brizno")
 			return
 	print("PASS: ", version, " ", scene, " +1 shot/s costs ", Run.TREE.rate_flat.costs[0])
 	var report := FileAccess.open(profile + "/scripts.sha256", FileAccess.WRITE)

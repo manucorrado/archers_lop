@@ -23,14 +23,14 @@ var chosen_text := ""
 
 
 func build(effects: Dictionary, allocation: Array, available: int, price: int,
-		english: bool, font: Font, focus_id: String) -> void:
+		english: bool, font: Font, focus_id: String, preview := false) -> void:
 	face = font
 	selected = allocation
 	chosen_text = "Selected" if english else "Elegida"
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for id: String in effects:
 		var active := id in allocation
-		var locked := not active and available < price
+		var locked := preview or (not active and available < price)
 		var button := Button.new()
 		button.name = id
 		button.text = effects[id]
@@ -38,6 +38,8 @@ func build(effects: Dictionary, allocation: Array, available: int, price: int,
 		button.mouse_default_cursor_shape = CURSOR_ARROW if locked else CURSOR_POINTING_HAND
 		var hint := ("Selected. Press to refund" if english else "Elegida. Pulsá para devolver") if active else (
 			("Need medals" if english else "Faltan medallas") if locked else ("Available" if english else "Disponible"))
+		if preview:
+			hint = ("Active" if english else "Activa") if active else ("Choose on reset" if english else "Elegí al reiniciar")
 		button.accessibility_name = "%s · %s · %d %s" % [button.text, hint, price, "medals" if english else "medallas"]
 		button.tooltip_text = button.accessibility_name
 		button.add_theme_font_override("font", font)

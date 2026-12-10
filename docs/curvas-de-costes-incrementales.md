@@ -1,29 +1,33 @@
 # Curva de vida, savia y compras del claro
 
-## Economía jugable en 0.17.0
+## Economía jugable en 0.18.0
 
-**Primera vuelta.** Priorizar daño y comprar después abastecimiento básico debe llevar unas dos horas hasta el árbol 20. En 0.17 el [piloto reproducible](../practice/results/lectura.md) tarda **2 h 00 min 15 s**. Invertir primero en el taller que produce flechas lleva 2 h 40 min 39 s. Priorizar daño sin ampliar el suministro lleva 3 h 49 min 55 s. Se conservan la apertura, la escasez de flechas hacia el 5 y la barrera de vida del 11. En 0.16 se ajustó la vida del 12 al 20 por árbol. El último pasó de 83.825.374.000 a 6.700.000.000. Las partidas anteriores conservan la proporción de vida restante, sus compras, el importe pagado a devolver y el saldo. La migración de 0.15 también respeta el último pago de daño para evitar cobrarlo dos veces.
+**Primera vuelta.** Priorizar daño y comprar después abastecimiento básico debe llevar unas dos horas hasta el árbol 20. En 0.18 el [piloto reproducible](../practice/results/lectura.md) tarda **1 h 59 min 41 s**. Invertir primero en el taller que produce flechas lleva 2 h 40 min 03 s. Priorizar daño sin ampliar el suministro lleva 3 h 48 min 47 s. Se conservan la apertura, la escasez de flechas hacia el 5 y la barrera de vida del 11. En 0.16 se ajustó la vida del 12 al 20 por árbol. El último pasó de 83.825.374.000 a 6.700.000.000. Las partidas anteriores conservan la proporción de vida restante, sus compras, el importe pagado a devolver y el saldo. La migración de 0.15 también respeta el último pago de daño para evitar cobrarlo dos veces.
 
 **Presupuesto de campaña.** Se prevén unos 50 árboles en dos a cuatro horas. **Lograr el 100 % en unas cuatro horas debe requerir las ventajas del prestigio**, que se conservan al reiniciar con Brizno. Sin ellas, los mismos encuentros deberían llevar muchísimo más. Comparar tiempo real con y sin ventajas, incluidos viajes, compras, menús y repeticiones. Separar las barreras de tiempo de los requisitos de desbloqueo. [Prueba de ambas rutas](prestigio.md#cómo-comprobar-que-el-prestigio-hace-falta).
 
 **Reparto provisional que hay que sustituir.** Tras el primer retiro, la demo paga una medalla extra por superar cada uno de los árboles 5, 10 y 15 una sola vez. Esto permite reunir las tres compras permanentes en la segunda vuelta. Se introdujo para probarlas sin cuatro cierres completos, que en la simulación de 0.16 llevaban casi seis horas. Al ampliar el [árbol permanente](prestigio.md#ampliación-después-de-la-demo), rediseñar los premios, los costes y el incentivo para avanzar antes de cobrar. Mantener el saldo y reconocer las inversiones de las partidas anteriores al migrar.
 
-**Coste de volver.** Tras dos horas en los primeros veinte quedarían como máximo otras dos horas para los treinta restantes y las repeticiones. Sin repetir serían unos cuatro minutos por árbol. En la [medición con prestigio](../practice/results/lectura.md#cuánto-cuestan-las-repeticiones) de 0.17, el segundo retiro y las tres compras permanentes llegan a las 2 h 36 min 39 s. Al regresar al 20 siguiendo el plan original sobran apenas 6 min 10 s. Reinvirtiendo hasta completar el Atlas, el árbol de compras de la vuelta, se llega a las **3 h 24 min 40 s** y quedan **35 min 20 s**, unos 71 segundos por árbol futuro. Registrar ese margen al añadir cada tramo. La versión actual solo llega al 20.
+**Coste de volver.** Tras dos horas en los primeros veinte quedarían como máximo otras dos horas para los treinta restantes y las repeticiones. Sin repetir serían unos cuatro minutos por árbol. En la [medición con prestigio](../practice/results/lectura.md#cuánto-cuestan-las-repeticiones) de 0.18, el segundo retiro y las tres compras permanentes llegan a las 2 h 34 min 13 s. Al regresar al 20 siguiendo el plan original sobran apenas 10 min 30 s. Reinvirtiendo hasta completar el Atlas, el árbol de compras de la vuelta, se llega a las **3 h 20 min 16 s** y quedan **39 min 44 s**, unos 79 segundos por árbol futuro. Registrar ese margen al añadir cada tramo. La versión actual solo llega al 20.
 
 ### Qué se paga y qué se compra
 
-El ingreso base sigue en **57.890.883** de savia, la moneda de la vuelta. Cada árbol tiene un presupuesto fijo. El daño efectivo acredita el 90 % redondeado hacia abajo y la rotura paga el resto. Se mantiene la variante que adelanta ingresos a los árboles 17, 18 y 19. El último aporta 19.660.800, de los que 1.966.080 llegan al cierre. La mejora permanente de ingreso duplica ambas porciones. Buena racha aumenta el daño de la siguiente suelta al encadenar aciertos. Así acelera el cobro sin aumentar el presupuesto. [Reglas de cobro y migración](../scripts/run.gd)
+En 0.17 se repartía un presupuesto fijo entre los puntos de vida. Al pasar del 10 al 11 se multiplicaba la resistencia y apenas aumentaba el presupuesto. Por eso los primeros 10.000 de daño pasaban de pagar 509 a pagar 7. Ahora pagan 509 en todos los árboles del 10 al 20.
 
-| Compra | Antes | Desde 0.16 |
+Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes.
+
+Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
+
+| Concepto | 0.17 | 0.18 |
 |---|---:|---:|
-| Atlas completo, las 141 compras que se pagan durante una vuelta | 110.677.227 | 69.005.205 |
-| Disparo adicional, una suelta más por segundo en cualquier arco, ocho niveles en total | 104.448.000 | 14.745.600 |
-| Peso de ese nodo en el gasto total | 94,4 % | 21,4 % |
-| Último nivel de ese nodo | 52.428.800 | 3.276.800 |
+| Árbol 11 completo | 26.880 | 1.948.338 |
+| Ingreso base de los veinte árboles | 57.890.883 | 711.427.502 |
+| Atlas completo, las 141 compras que se pagan durante una vuelta | 69.005.205 | 740.054.805 |
+| Disparo adicional, una suelta más por segundo en cualquier arco, ocho niveles en total | 14.745.600 | 117.964.800 |
+| Peso de ese nodo en el gasto total | 21,4 % | 15,94 % |
+| Último nivel de ese nodo | 3.276.800 | 29.081.600 |
 
-El primer nivel sigue en 409.600. Cada nivel suma otros 409.600 al precio. Las cinco últimas profundidades de los engranajes, que producen más flechas en el taller, cuestan de 1.800 a 6.200 para poder volver a invertir en daño antes del 11. Los tramos exteriores de daño y velocidad empiezan en 8.000 a profundidad 7. El sobrecoste relativo disminuye hacia el borde. Potencia multiplicada, que aumenta un 20 % el daño actual por nivel, termina en 4.915.200. [Tabla jugable](arbol-de-la-demo.md) · [Tarifas por rama y profundidad](../scripts/upgrade_paths.gd)
-
-El presupuesto base cubre el **83,9 %** del precio completo, incluida la última rotura. Falta validar en partida qué compras compensan. Los 31 aumentos planos de daño suman 23.206.307 y los 36 aumentos pequeños de velocidad suman 22.690.743. Los rangos exteriores pueden resultar caros para su efecto. Revisar dónde se deja de invertir y cuánto saldo sobra al llegar al 20.
+Se mantuvieron los precios de apertura, el taller y el primer nivel de Disparo adicional (409.600). Cada siguiente nivel suma 4.096.000 al precio. Potencia multiplicada, que aumenta un 20 % el daño actual por nivel, cuesta 6.400, 832.000 y 108.160.000. Solo el ingreso del 11 ya alcanza para su segundo nivel y la primera suelta adicional si se tienen los requisitos. Las compras exteriores de daño y velocidad absorben parte del ingreso nuevo para que queden decisiones al final. El ingreso base cubre el 96,1 % del Atlas. Comprobar en juego si esos últimos niveles justifican su precio. [Tabla jugable](arbol-de-la-demo.md) · [Tarifas](../scripts/upgrade_paths.gd) · [Pagos y migración](../scripts/run.gd)
 
 ## Experimento de diseño y referencia histórica
 

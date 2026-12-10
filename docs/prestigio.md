@@ -1,10 +1,12 @@
 # Prestigio y Medallas de prestigio
 
-**0.17.0 · 10 de diciembre de 2026.** Prestigiar permite volver al principio con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
+**0.18.0 · 10 de diciembre de 2026.** Prestigiar permite volver al principio con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
 
 > **Pendiente de rediseño para la campaña.** Las medallas extra del 5, 10 y 15 después del primer retiro se mantienen **exclusivamente como ajuste provisional de la demo**. Hay que sustituir ese reparto al ampliar el árbol de Brizno. Quedan por decidir dónde conviene retirarse, cuánto paga avanzar más y cuánto cuesta cada rama. La ampliación y el nuevo reparto pueden esperar hasta después de la demo.
 
 ## Lugar en la campaña
+
+Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
 
 La dirección elegida es **Vidriera del alba**, una simplificación de [P2](arte-016/p2/index.html) sobre [Anillos de memoria](prestigio-ui/b.html). Conserva los anillos de crecimiento alrededor de Brizno y dibuja ramas lineales con menos ornamento. Cada nodo resume su efecto. Las consecuencias del reinicio se leen al confirmar.
 
@@ -13,7 +15,7 @@ La dirección elegida es **Vidriera del alba**, una simplificación de [P2](arte
 | Primera rotura del árbol 20 | Elegí **Hablar con Brizno** en el resumen. Hay tres medallas pendientes. Cada rama cuesta dos y admite una compra. Elegí una y guardá la medalla libre. |
 | Después del primer retiro | **Provisional.** Romper el 5, el 10 y el 15 aporta una medalla por hito, una sola vez. Tras elegir una carta que modifica el resto de la vuelta, podés usar **Reiniciar con Brizno** si hay premio pendiente o seguir acumulando. Cada nuevo cierre del 20 añade una medalla. |
 | Al cobrar | Reasigná gratis las medallas invertidas y confirmá al menos una rama. Volvés al árbol 1. Se guardan juntas las mejoras permanentes y las medallas libres. La pausa muestra qué llevás. |
-| Si seguís | Conservás el premio pendiente hasta otro resumen con retiro. Empezar de nuevo sin cobrar descarta ese premio. |
+| Si seguís | Conservás el premio pendiente y podés cobrarlo con Brizno en el claro o desde otro resumen con retiro. Empezar de nuevo sin cobrar descarta ese premio. |
 
 Por ejemplo, tras el primer retiro te queda una medalla libre. Si cobrás al romper el 5 ya podés llevar dos ramas. Si seguís hasta el 15 y cobrás ahí, sumás tres a la que guardaste y podés llevar las tres ramas al mismo tiempo.
 
@@ -62,18 +64,18 @@ El primer recorrido hasta el árbol 20 debe llevar unas dos horas al priorizar d
 
 ### Qué se puede medir hoy
 
-La [simulación de 0.17](../practice/results/lectura.md#cuánto-cuestan-las-repeticiones) termina en el 20 y usa las medallas provisionales. Las dos últimas filas son alternativas para el mismo regreso.
+La [simulación de 0.18](../practice/results/lectura.md#cuánto-cuestan-las-repeticiones) termina en el 20 y usa las medallas provisionales. Las dos últimas filas son alternativas para el mismo regreso.
 
 | Recorrido | Duración del tramo | Acumulado desde cero | Margen hasta cuatro horas |
 |---|---:|---:|---:|
-| Primera vuelta al 20 con daño y después suministro básico | 2 h 00 min 15 s | 2 h 00 min 15 s | 1 h 59 min 45 s |
-| Segunda vuelta con daño permanente hasta el 15. Al cobrar se reúnen las tres mejoras | 36 min 24 s | 2 h 36 min 39 s | 1 h 23 min 21 s |
-| Regreso al 20 con las tres mejoras y la lista de compras original | 1 h 17 min 11 s | 3 h 53 min 50 s | 6 min 10 s |
-| Regreso al 20 con las tres mejoras y los 141 niveles del Atlas | 48 min 01 s | **3 h 24 min 40 s** | **35 min 20 s** |
+| Primera vuelta al 20 con daño y después suministro básico | 1 h 59 min 41 s | 1 h 59 min 41 s | 2 h 00 min 19 s |
+| Segunda vuelta con daño permanente hasta el 15. Al cobrar se reúnen las tres mejoras | 34 min 33 s | 2 h 34 min 13 s | 1 h 25 min 47 s |
+| Regreso al 20 con las tres mejoras y la lista de compras original | 1 h 15 min 16 s | 3 h 49 min 30 s | 10 min 30 s |
+| Regreso al 20 con las tres mejoras y los 141 niveles del Atlas | 46 min 02 s | **3 h 20 min 16 s** | **39 min 44 s** |
 
-Con la misma semilla y el mismo orden de prioridades para completar el Atlas, una vuelta al 20 **sin mejoras permanentes** tarda **1 h 19 min 07 s** y compra 133 niveles. Con las tres activas tarda **48 min 01 s** y compra los 141. Ir sin ellas lleva **1,65 veces** el tiempo. Esta comparación aísla una vuelta. Para validar la campaña hace falta contar también cuánto cuesta conseguir las ventajas y comparar el mismo contenido hasta el final.
+Con la misma semilla y el mismo orden de prioridades para completar el Atlas, una vuelta al 20 **sin mejoras permanentes** tarda **1 h 14 min 17 s** y compra 135 niveles. Con las tres activas tarda **46 min 02 s** y compra los 141. Ir sin ellas lleva **1,61 veces** el tiempo. Esta comparación aísla una vuelta. Para validar la campaña hace falta contar también cuánto cuesta conseguir las ventajas y comparar el mismo contenido hasta el final.
 
-Incluso reinvirtiendo hasta completar el Atlas, quedarían unos 71 segundos por árbol para los treinta previstos. Ensayar cómo recuperar terreno más rápido y medir el margen para el 21–50 a medida que exista ese contenido. El objetivo completo sigue sin validar.
+Incluso reinvirtiendo hasta completar el Atlas, quedarían unos 79 segundos por árbol para los treinta previstos. Ensayar cómo recuperar terreno más rápido y medir el margen para el 21–50 a medida que exista ese contenido. El objetivo completo sigue sin validar.
 
 ## Criterios de diseño
 

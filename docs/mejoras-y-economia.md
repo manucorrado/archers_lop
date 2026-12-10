@@ -1,6 +1,8 @@
 # Sistemas de mejoras, economía y cartas
 
-**10 de diciembre · 0.17.0.** La [tabla jugable](arbol-de-la-demo.md) y las [rutas medidas](../practice/results/lectura.md) actualizan el diseño de noviembre. Las compras de la vuelta escalan por profundidad. El daño entrega el 90 % del presupuesto de savia de cada árbol y la rotura paga el resto. Buena racha potencia las próximas flechas al acertar seguido. La rueda duplica la frecuencia base de envío de tres flechas.
+**10 de diciembre · 0.18.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+
+La [tabla jugable](arbol-de-la-demo.md) y las [rutas medidas](../practice/results/lectura.md) actualizan el diseño de noviembre. Las compras de la vuelta escalan por profundidad. El daño entrega aproximadamente el 90 % del presupuesto de savia de cada árbol y la rotura paga el resto. Buena racha potencia las próximas flechas al acertar seguido. La rueda duplica la frecuencia base de envío de tres flechas.
 
 **Campaña posterior a la demo.** El prestigio conserva mejoras al reiniciar con Brizno. Esas ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debe llevar muchísimo más. Ampliar las tres ramas del ensayo y sustituir las medallas provisionales del 5, 10 y 15 posteriores al primer retiro. [Inventario y prueba de ritmo](prestigio.md) · [Economía](curvas-de-costes-incrementales.md) · [Salida de la demo](salida-demo.md)
 

@@ -50,7 +50,16 @@ func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 				"Taller" if route == "taller" else "Daño", tree], "run": run.save_state(),
 				"pose": {"x": pos.x, "y": pos.y, "z": pos.z, "yaw": atan2(-aim.x, -aim.z), "pitch": 0.0},
 				"shot_wait": maxf(0.0, next_shot - run.elapsed)}
+		# The final tree can fund the last purchases before it falls. Visit once
+		# when the entire outstanding basket is affordable, in both Atlas runs.
+		var finish_cost := _unbought_cost() if route == "atlas" and tree == Run.HEALTH.size() else 0
 		while run.hp > 0:
+			if finish_cost > 0 and run.sap >= finish_cost:
+				_visit_shop(tree)
+				if not failure.is_empty():
+					return false
+				finish_cost = 0
+				continue
 			if run.elapsed - active_start > 7.0 * 86400.0:
 				failure = "Árbol %d sin terminar tras siete días simulados" % tree
 				return false
@@ -131,6 +140,15 @@ func _build_plan(route: String) -> void:
 	_append_levels("rate", 9)
 	_append_levels("damage_mult", 2)
 	_append_levels("rate_flat", 8)
+
+
+func _unbought_cost() -> int:
+	var total := 0
+	for id: String in Run.TREE:
+		var costs: Array = Run.TREE[id].costs
+		for i in range(run.rank_of(id), costs.size()):
+			total += int(costs[i])
+	return total
 
 
 func _plan_cheapest_level() -> void:

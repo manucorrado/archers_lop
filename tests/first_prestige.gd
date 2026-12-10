@@ -93,8 +93,9 @@ func _initialize() -> void:
 		_expect(saved_pair.pending_prestige_medals() == 0, "A second visit to the same milestone earns nothing")
 		saved_pair.stage = 11
 		saved_pair.hp = saved_pair.max_hp()
-		_expect(saved_pair.pending_prestige_medals() == 1 and saved_pair.prestige_successor([perk]) == null,
-				"Continuing keeps the next award pending until a summary")
+		_expect(saved_pair.pending_prestige_medals() == 1 and saved_pair.next_prestige_stage() == 15
+				and saved_pair.prestige_successor([perk]) != null,
+				"After continuing, Brizno can pay the banked award before the next boss")
 		_expect(Save.store_campaign({"run": resumed.save_state()}), "Restore the eligible lap for the next choice")
 	var invalid := resumed.save_state()
 	invalid.prestige_medals = 3

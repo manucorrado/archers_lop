@@ -61,6 +61,7 @@ func _ready() -> void:
 	hud.resume_requested.connect(_resume_play)
 	hud.restart_requested.connect(_restart)
 	hud.prestige_requested.connect(_accept_prestige)
+	hud.story_requested.connect(_begin_dialogue)
 	hud.quit_requested.connect(_quit)
 	hud.buy_requested.connect(_change_upgrade.bind(false))
 	hud.refund_requested.connect(_change_upgrade.bind(true))
@@ -180,9 +181,8 @@ func _input(event: InputEvent) -> void:
 		elif clearing.is_near_dog(archer.position):
 			_set_view("shop")
 		elif clearing.is_near_brizno(archer.position):
-			if dialogue.begin(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked()):
-				_set_view("dialogue")
-				_save_campaign()
+			if run.hp > 0:
+				_set_view("brizno")
 		else:
 			hud.notify("Acercate a Pipo, bajo el pino de la izquierda.", "Walk up to Pipo under the pine on the left.")
 	elif view == "play":
@@ -213,6 +213,14 @@ func _equip(id: String) -> void:
 	if view in ["shop", "play"] and run.equip(id):
 		archer.set_bow(run.bow)
 		_sync()
+
+
+func _begin_dialogue() -> void:
+	if view != "brizno" or hud.submenu != "prestige":
+		return
+	if dialogue.begin(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked()):
+		_set_view("dialogue")
+		_save_campaign()
 
 
 func _advance_dialogue() -> void:
@@ -684,6 +692,8 @@ func _sync() -> void:
 	state.break_wait = break_wait
 	state.near_dog = clearing.is_near_dog(archer.position)
 	state.near_brizno = clearing.is_near_brizno(archer.position)
+	if view == "brizno":
+		state.story_status = dialogue.story_status(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked())
 	state.has_save = has_save
 	state.near_sentinel = clearing.sentinel.is_within_reach(archer.position)
 	var hint_time := run.hint_elapsed()
@@ -802,7 +812,11 @@ func _restart() -> void:
 
 
 func _accept_prestige(perks: Array) -> void:
-	if not campaign_started or view != "end" or hud.submenu != "confirm_prestige":
+	if not campaign_started or hud.submenu != "confirm_prestige":
+		return
+	var at_summary := view == "end" and run.at_act_summary()
+	var at_brizno := view == "brizno" and run.hp > 0 and clearing.is_near_brizno(archer.position)
+	if not at_summary and not at_brizno:
 		return
 	var next_run: Run = run.prestige_successor(perks)
 	if next_run != null:

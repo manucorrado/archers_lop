@@ -1,0 +1,127 @@
+extends SceneTree
+## Visit the same messenger before unlocking medals and after passing a paying milestone.
+const Run := preload("res://scripts/run.gd")
+const Save := preload("res://scripts/save_data.gd")
+var failed := false
+
+
+func _initialize() -> void:
+	var qa := OS.get_environment("ARCHER_QA_DIR").replace("\\", "/")
+	if qa.is_empty() or not OS.get_user_data_dir().begins_with(qa + "/"):
+		printerr("Use an isolated profile")
+		quit(1)
+		return
+	_test.call_deferred()
+
+
+func _check(ok: bool, message: String) -> void:
+	if not ok:
+		failed = true
+		printerr("FAIL: ", message)
+
+
+func _tap(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = down
+		root.push_input(event, true)
+		await process_frame
+	await process_frame
+
+
+func _visit() -> void:
+	var game = current_scene
+	game.archer.position = game.clearing.BRIZNO_POSITION + Vector3(0, 0, 1.4)
+	await _tap(KEY_E)
+	_check(game.view == "brizno" and game.hud.submenu == "prestige" and paused,
+		"Interacting with Brizno opens the permanent tree and pauses combat")
+
+
+func _has_label(part: String) -> bool:
+	for label: Label in current_scene.hud.overlay.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and label.text.contains(part):
+			return true
+	return false
+
+
+func _click(caption: String) -> void:
+	for button: Button in current_scene.hud.overlay.find_children("*", "Button", true, false):
+		if button.text != caption or button.disabled or not button.is_visible_in_tree():
+			continue
+		var point := button.get_global_rect().get_center()
+		for down in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.position = point
+			event.global_position = point
+			event.pressed = down
+			root.push_input(event, true)
+			await process_frame
+			await process_frame
+		return
+	_check(false, "Missing enabled button " + caption)
+
+
+func _test() -> void:
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	var game = current_scene
+	game._start_campaign()
+	await _visit()
+	_check(_has_label("Medallas libres · 0") and _has_label("3 medallas al romper el árbol 20"),
+		"The first visit explains the first award")
+	for id: String in Run.PRESTIGE_PERKS:
+		var button := game.hud.overlay.find_child(id, true, false) as Button
+		_check(button != null and button.disabled and button.visible, "Inspect a locked branch " + id)
+	_check(game.dialogue.topic.is_empty() and game.dialogue.heard.is_empty(), "Preview never consumes a story")
+	await _click("English")
+	_check(_has_label("3 medals by breaking tree 20"), "The preview changes language in place")
+	await _click("Español")
+	await _tap(KEY_ESCAPE)
+	_check(game.view == "play" and game.run.prestige_medals == 0, "Escape resumes without a reward")
+	await _visit()
+	await _click("E · Escuchar a Brizno")
+	_check(game.view == "dialogue" and game.dialogue.page == 0, "The story button opens on page one")
+	await _tap(KEY_ESCAPE)
+
+	# Return with one active purchase and one medal left. Pass the next
+	# milestone, choose a card and keep playing instead of claiming there.
+	var finished := Run.new()
+	finished.stage = Run.HEALTH.size()
+	finished.hp = 0
+	game.run = finished.prestige_successor(["damage"])
+	game._redraw_world()
+	await _visit()
+	_check(_has_label("Próxima medalla al romper el árbol 5") and game.hud.overlay.find_child("damage", true, false).disabled,
+		"An active branch stays locked until a new award is due")
+	await _click("Volver al claro")
+	game.run.stage = 5
+	game.run.hp = 0
+	game.run.prepare_gifts()
+	game.run.choose_gift(game.run.gift_offer[0])
+	_check(game.run.next_knot(), "Continue past the reward")
+	game._redraw_world()
+	_check(game._save_campaign(), "Save before visiting the messenger")
+	await _visit()
+	_check(_has_label("Medallas libres · 2") and _has_label("árbol 10 para sumar otra medalla"),
+		"Include the unclaimed milestone and show the next one")
+	await _click("Savia del árbol ×2")
+	await _click("Revisar reinicio")
+	await _tap(KEY_ESCAPE)
+	_check(game.hud.submenu == "prestige" and Save.load_campaign().run.stage == 6,
+		"Review and cancel must leave the run intact")
+	await _click("Revisar reinicio")
+	await _click("Confirmar y volver al árbol 1")
+	await process_frame
+	var saved := Run.new()
+	_check(saved.restore_state(Save.load_campaign().run) and saved.stage == 1 and
+		saved.prestige_perks == ["damage", "sap"] and saved.prestige_medals == 0 and
+		saved.pending_prestige_medals() == 0 and saved.next_prestige_stage() == 10,
+		"Confirmation spends the carried reward once and begins a new lap")
+	unload_current_scene()
+	await process_frame
+	if not failed:
+		print("PASS: visit Brizno, preview in both languages, read, cancel and retire with carried medals.")
+	quit(1 if failed else 0)

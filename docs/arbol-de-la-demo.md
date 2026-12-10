@@ -1,6 +1,6 @@
 # Árbol de mejoras de la demo
 
-**Prueba interna 0.17.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
+**Prueba interna 0.18.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
 
 La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno transmite daño doble al tronco. Si tenés Lluvia de flechas, que añade tres impactos por flecha, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
@@ -35,13 +35,13 @@ En los tramos intermedios, cada vértice es una compra de un nivel. El precio de
 
 | Mejora | Dónde aparece | Precio en savia | Qué cambia |
 |---|---|---|---|
-| Punta reforzada | 31 vértices | 34–5.600.000 por vértice | Suma 1 al daño de la flecha antes de aplicar los multiplicadores. |
-| Suelta ágil | 36 vértices | 67–4.600.000 por vértice | Suma un 2 % de la cadencia base del arco. |
+| Punta reforzada | 31 vértices | 34–95.000.000 por vértice | Suma 1 al daño de la flecha antes de aplicar los multiplicadores. |
+| Suelta ágil | 36 vértices | 67–70.000.000 por vértice | Suma un 2 % de la cadencia base del arco. |
 | Engranaje del taller | 24 vértices | 67–6.200 por vértice | El taller produce 0,025 flechas más por segundo. |
 | Semillas aladas | Primer engranaje de la rama que baja de la Rueda de savia hacia el fondo del carcaj | 200 | Habilita tandas de tres semillas con caídas de 8, 9 y 10 segundos. Cada acierto deja cuatro flechas para recoger. Si acertás las tres, la última deja 16, lo que lleva la cosecha total a 24. El taller mantiene los 0,025 flechas/s de este engranaje. |
 | Ballesta del claro | Después de los cuatro engranajes que bajan desde la Rueda hacia el extremo derecho de la flecha | 3.200 | Instala una ballesta a la derecha del sendero y suma otras 0,025 flechas/s al taller. |
-| Potencia multiplicada | Extremo de la rama que pasa por Golpe crítico | 6.400, 102.400, 4.915.200 | Cada nivel multiplica el daño que ya tiene la flecha por 1,2. Los tres juntos aplican ×1,728. |
-| Disparo adicional | Después del arco largo | 409.600, 819.200, 1.228.800, 1.638.400, 2.048.000, 2.457.600, 2.867.200, 3.276.800 | Suma un disparo por segundo por nivel, para cualquiera de los tres arcos. |
+| Potencia multiplicada | Extremo de la rama que pasa por Golpe crítico | 6.400, 832.000, 108.160.000 | Cada nivel multiplica el daño que ya tiene la flecha por 1,2. Los tres juntos aplican ×1,728. |
+| Disparo adicional | Después del arco largo | 409.600, 4.505.600, 8.601.600, 12.697.600, 16.793.600, 20.889.600, 24.985.600, 29.081.600 | Suma un disparo por segundo por nivel, para cualquiera de los tres arcos. |
 
 Al devolver un nivel conservás las otras compras. Para comprar otro nivel vuelven a contar los requisitos que tengas en ese momento. Los arcos comparten munición. Devolver capacidad con el carcaj lleno te deja gastar las flechas que ya cargaste. Los atados en el aire y en el suelo se conservan si devolvés el taller.
 
@@ -49,13 +49,13 @@ Al devolver un nivel conservás las otras compras. Para comprar otro nivel vuelv
 
 ## Ritmo y prueba de juego
 
-Cada árbol tiene un presupuesto fijo de savia. El daño efectivo reparte el 90 % redondeado hacia abajo. Al romper el árbol cobrás el resto una sola vez, incluso si tiene dos mitades. En el primero son 18 por daño y 2 por rotura. Buena racha permite cobrar antes ese mismo presupuesto al quitar más vida por flecha.
+Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes.
 
-Hay **113 nodos y 141 niveles por 69.005.205 de savia**. Los ocho niveles de Disparo adicional suman 14.745.600. Su peso en el precio del Atlas completo bajó del 94,4 % al 21,4 %. El ingreso base acumulado llega a **11.207** al entrar al décimo blanco y a **57.890.883** al romper el último, incluidos 1.966.080 del cierre. Una primera vuelta deja compras por hacer.
+Hay **113 nodos y 141 niveles por 740.054.805 de savia**. Disparo adicional, una suelta más por segundo, suma 117.964.800 entre sus ocho niveles (15,94 % del Atlas). El ingreso base acumulado es 11.207 al entrar al 10 y 711.427.502 al romper el 20. Una primera vuelta deja compras por hacer.
 
-**Continuar una partida.** Los árboles 1 a 11 mantienen su vida. Del 12 al 20 tienen menos. Si venís de 0.15, conservás la proporción de vida restante y el juego descuenta la savia ya acreditada al calcular el próximo cobro. Mantenés el saldo y las compras. Al devolver un nivel recuperás lo que pagaste.
+**Continuar una partida.** Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
 
-**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **2 h 00 min 15 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 39 s**. La ruta de daño con el suministro inicial tarda **3 h 49 min 55 s**. Falta cronometrar partidas reales con distintas compras, incluida Buena racha. Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
+**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **1 h 59 min 41 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 03 s**. La ruta de daño con el suministro inicial tarda **3 h 48 min 47 s**. Falta cronometrar partidas reales con distintas compras, incluida Buena racha. Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
 
 Acertar a la diana temporal del tronco aplica el daño de punto débil a ese impacto y consume la marca. El carcaj conserva las flechas restantes. Al entrar al sexto blanco hay una oportunidad de siete segundos.
 
@@ -80,6 +80,8 @@ Se propone convertir Cosecha doble, que hoy da 16 flechas como carta de rotura, 
 La grieta en V y el desgarro diagonal se alternan entre árboles. En el quinto se abre el propio tronco y podés seguir golpeando cada mitad hasta derribarla. Si ya viste esa división, al reiniciar se invierte el orden. Continuar conserva la variante y la postura. La sala de pruebas permite forzar cualquiera de las dos al preparar un encuentro.
 
 ## Mejoras de prestigio y Atlas extendido
+
+Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
 
 En el resumen del árbol 20, **Hablar con Brizno** abre **Vidriera del alba**, el árbol de prestigio con los anillos de Brizno y tres ramas lineales. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
 

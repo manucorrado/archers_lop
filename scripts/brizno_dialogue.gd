@@ -57,6 +57,15 @@ func _ready() -> void:
 	_next.pressed.connect(func(): advance_requested.emit())
 	_leave.pressed.connect(func(): leave_requested.emit())
 
+func story_status(stage: int, workshop: bool, split: bool, farewell_unlocked: bool) -> String:
+	# Opening the tree never starts a story or changes its bookmark.
+	if not Stories.find_story(topic).is_empty():
+		return "resume"
+	var next := Stories.choose(heard, stage, workshop, split, farewell_unlocked)
+	if next == Stories.PRESTIGE_FAREWELL:
+		return "new"
+	return "listen" if not next.is_empty() else ""
+
 func begin(stage: int, workshop: bool, split: bool, farewell_unlocked := false) -> bool:
 	if topic.is_empty() or Stories.find_story(topic).is_empty():
 		topic = Stories.choose(heard, stage, workshop, split, farewell_unlocked)
@@ -75,8 +84,8 @@ func display(language: String, interact_key: String, pause_key: String) -> void:
 	line.text = text[page]
 	_counter.text = "%d / %d" % [page + 1, text.size()]
 	var final_page := page + 1 == text.size()
-	_next.text = "%s · %s" % [interact_key, ("Despedirse" if language == "es" else "Say goodbye") if final_page else ("Seguir" if language == "es" else "Next")]
-	_leave.text = "%s · %s" % [pause_key, "Salir" if language == "es" else "Leave"]
+	_next.text = "%s · %s" % [interact_key, ("Volver al claro" if language == "es" else "Back to the clearing") if final_page else ("Seguir" if language == "es" else "Next")]
+	_leave.text = "%s · %s" % [pause_key, "Volver al claro" if language == "es" else "Back to the clearing"]
 	_leave.visible = not final_page
 	show()
 	_next.grab_focus()

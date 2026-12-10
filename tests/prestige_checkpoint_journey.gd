@@ -141,6 +141,9 @@ func _open_farewell() -> bool:
 			return false
 		_install_story_if_missing()
 		await _tap(KEY_E)
+		if not root.gui_get_focus_owner().text.contains("Brizno tiene algo que decirte"):
+			return _fail("Brizno must highlight his new story after the first tree")
+		await _tap(KEY_E)
 	if game.view != "dialogue" or game.dialogue.topic != FAREWELL or game.dialogue.page != 0:
 		return _fail("Brizno did not offer the pending farewell after reopening at tree two")
 	var pages: Array = Stories.find_story(FAREWELL).es
@@ -193,6 +196,9 @@ func _preview_damage() -> bool:
 func _visit_brizno() -> bool:
 	if not await _walk_to(game.clearing.BRIZNO_POSITION + Vector3(0, 0, 1.2)):
 		return false
+	await _tap(KEY_E)
+	if game.view != "brizno" or game.hud.submenu != "prestige":
+		return _fail("Interacting with Brizno did not open the permanent tree")
 	await _tap(KEY_E)
 	return (game.view == "dialogue" and not game.dialogue.topic.is_empty()) or _fail("Interacting with Brizno did not open a conversation")
 

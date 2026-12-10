@@ -11,6 +11,9 @@ Probar-taller.cmd
 Probá la Rueda de savia, que duplica la frecuencia de envío de atados de tres
 flechas. Los atados que ya salieron conservan su contenido.
 
+En cualquier partida, E junto a Brizno abre las mejoras permanentes. Otra E
+permite escuchar sus relatos. Las primeras medallas se ganan al romper el 20.
+
 Probar-prestigio.cmd y Probar-guardado.cmd
 Elegí Continuar y después Hablar con Brizno. El guardado de ensayo empieza
 con el árbol 20 roto y tres medallas pendientes para comprar mejoras permanentes.

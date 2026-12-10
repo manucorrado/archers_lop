@@ -1,6 +1,8 @@
 # Plan de producción del claro
 
-**10 de diciembre · 0.17.0.** El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
+**10 de diciembre · 0.18.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+
+El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
 
 **Pendiente de campaña, después de la demo.** Sustituir ese reparto y ampliar el [árbol de Brizno con las mejoras ya estudiadas](prestigio.md#ampliación-después-de-la-demo). Sus ventajas tienen que ser necesarias para alcanzar el 100 % de unos 50 árboles en alrededor de cuatro horas. Sin ellas, el mismo contenido debe llevar muchísimo más. [Cómo medirlo](prestigio.md#cómo-comprobar-que-el-prestigio-hace-falta) · [Resultados actuales](../practice/results/lectura.md).
 

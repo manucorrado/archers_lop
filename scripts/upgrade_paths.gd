@@ -165,7 +165,7 @@ const SEED_NODE := "wheel_step_11"
 # Early connectors cost 20 seconds at (5/6) * 2^depth sap per second.
 # Keep the workshop affordable before tree 11. Spread the late budget over
 # the outer arrow and quiver branches, with smaller relative steps at the rim.
-const OUTER_COSTS := [8_000, 64_000, 360_000, 1_600_000, 2_600_000, 3_600_000, 4_600_000, 5_600_000]
+const OUTER_COSTS := [8_000, 80_000, 800_000, 8_000_000, 24_000_000, 45_000_000, 70_000_000, 95_000_000]
 const GEAR_COSTS := [1_800, 2_600, 3_600, 4_800, 6_200]
 const COSTS := {
 	"damage": [0, 9, 14, 21, 31, 46, 69, 104, 156, 1600],
@@ -173,8 +173,10 @@ const COSTS := {
 	"weak": [14], "workshop": [17], "refund": [6], "recurve": [100], "longbow": [3200],
 	"spark": [18], "crit": [400], "combo": [100], "rain": [6400], "steady": [200],
 	"wheel": [21], "capacity": [7, 24], "pickup": [67], "pace": [67], "leap": [400],
-	"pet": [3_276_800], "damage_mult": [6400, 102_400, 4_915_200],
-	"rate_flat": [409_600, 819_200, 1_228_800, 1_638_400, 2_048_000, 2_457_600, 2_867_200, 3_276_800],
+	# After tree 11 the damage route can afford the next multiplier and the
+	# first extra release together. Later releases add a fixed 4,096,000.
+	"pet": [3_276_800], "damage_mult": [6400, 832_000, 108_160_000],
+	"rate_flat": [409_600, 4_505_600, 8_601_600, 12_697_600, 16_793_600, 20_889_600, 24_985_600, 29_081_600],
 	SENTINEL_NODE: [3200], SEED_NODE: [200],
 }
 

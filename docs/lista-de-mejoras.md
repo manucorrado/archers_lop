@@ -1,6 +1,6 @@
 # Lista de mejoras para revisar
 
-**Versión 0.17.0 · 10 de diciembre de 2026.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
+**Versión 0.18.0 · 10 de diciembre de 2026.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
 
 - [Arcos y disparo](#arcos-y-disparo) · [Puntería, partes y trayectorias](#puntería-partes-y-trayectorias) · [Fuego, congelación y otros estados](#fuego-congelación-y-otros-estados) · [Taller y carcaj](#taller-y-carcaj)
 - [Movimiento y golpe de rama](#movimiento-y-golpe-de-rama) · [Combo, savia y reembolso](#combo-savia-y-reembolso) · [Ballestas y carga](#ballestas-y-carga) · [Chispa y grandes ataques](#chispa-y-grandes-ataques)
@@ -20,7 +20,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | **Corteza viva** | Cada flecha manual hace un 20 % más de daño durante la vuelta. | Jugable. Carta D04 |
 | **Velocidad de ataque · Ritmo de suelta** | Aumenta un 12 % de la cadencia base del arco por nivel. | Jugable. Atlas y campaña A2 · Ficha 2 · Of. 07 |
 | **Suelta ágil** | Aumenta un 2 % de la cadencia base por vértice. Hoy hay 36. | Jugable. Reagrupar vértices. Atlas · T05 |
-| **Disparo adicional** | Suma una suelta por segundo con cualquier arco por cada nivel exterior. | Jugable. Ocho niveles de 409.600 a 3.276.800 de savia, con un aumento fijo de 409.600 entre niveles. Atlas · T06 |
+| **Disparo adicional** | Suma una suelta por segundo con cualquier arco por cada nivel exterior. | Jugable. Ocho niveles de 409.600 a 29.081.600 de savia, con un aumento fijo de 4.096.000 entre niveles. Atlas · T06 |
 | **Pulso de liebre** | Multiplica por 1,5 la velocidad de disparo de todos los arcos de la vuelta. | Jugable. Carta D01 |
 | **Arco de rama** | El arco inicial dispara una flecha por vez y ayuda a cuidar el carcaj. | Jugable. Ventaja tardía en revisión. Equipo inicial · T07 |
 | **Arco rápido · Arco recurvo** | Dispara 2,5 veces por segundo y mantiene la presión a cambio de consumir más flechas. | Jugable. Atlas y campaña A5 · Ficha 3 |
@@ -93,7 +93,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
 | **Taller de flechas · Primer taller** | Construye el taller que arroja munición a varios lugares del claro para que puedas ir a recogerla. | Jugable. Atlas y campaña L1 · Ficha 19 |
-| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y mantiene tres por atado, con envíos el doble de frecuentes. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.17.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
+| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y mantiene tres por atado, con envíos el doble de frecuentes. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.18.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
 | **Manantial** | La carta multiplica por 1,30 la producción de cada taller. | Jugable. Rebalancear con nuevos talleres. Carta D03 |
 | **Tandas más grandes** | El taller arroja más flechas en cada lote. La versión a probar también aumenta la cantidad producida por minuto. | A probar. Ficha 23 · L04 · Posible prestigio X09 |
 | **Selector de caída** | Permite elegir dónde cae la próxima tanda y, más adelante, fijar dos o tres sectores. | A probar. Ficha 24 · L05 · Posible prestigio X09 |
@@ -211,14 +211,14 @@ El prestigio permite reiniciar con mejoras permanentes. Las tres ramas de la dem
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Medallas de prestigio** | Romper el árbol 20 habilita el primer retiro. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable en 0.17.0. Prestigio P02–P10 |
+| **Medallas de prestigio** | E junto a Brizno muestra las ramas desde el comienzo y una segunda pulsación permite escuchar sus relatos. Romper el árbol 20 habilita el primer retiro. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable en 0.18.0. Prestigio P02–P10 |
 | **Prima por primer hito** | Después del primer retiro, romper el 5, el 10 y el 15 suma una medalla por hito, una sola vez. Podés retirarte tras elegir carta o seguir acumulando. Cada nuevo cierre del 20 añade otra medalla. | **Provisional. Sustituir el reparto del 5, 10 y 15** al ampliar la campaña. Prestigio P09–P10 |
 | **Hazañas con recompensa limitada** | Podrían premiar la primera rotura con rama, un combo alto, completar el Atlas, elegir cartas, lograr un tiempo o construir infraestructura. Se descarta reunir 500 flechas en el piso como hito. | En revisión. Prestigio P14–P15 |
 | **Medallas por savia conservada** | Una compra podría conceder medallas extra por cada X de savia que todavía tenés al reiniciar. | En revisión. Prestigio P06 |
 | **Herencia inicial** | Empezar la vuelta con un beneficio intercambiable, por ejemplo arco o taller. | A probar una sola herencia. Prestigio X06 |
-| **Daño permanente** | Aumenta un 50 % el daño del arco. La primera flecha al cuerpo pasa de 10 a 15. | Jugable en 0.17.0. Prestigio X14 |
-| **Cadencia permanente** | Permite un 50 % más de sueltas por segundo. El arco inicial pasa de una a 1,5. | Jugable en 0.17.0. Prestigio X14 |
-| **Ingreso permanente** | Duplica la savia por daño y rotura. El primer árbol entrega 40 de savia en lugar de 20. | Jugable en 0.17.0. Prestigio X14 |
+| **Daño permanente** | Aumenta un 50 % el daño del arco. La primera flecha al cuerpo pasa de 10 a 15. | Jugable en 0.18.0. Prestigio X14 |
+| **Cadencia permanente** | Permite un 50 % más de sueltas por segundo. El arco inicial pasa de una a 1,5. | Jugable en 0.18.0. Prestigio X14 |
+| **Ingreso permanente** | Duplica la savia por daño y rotura. El primer árbol entrega 40 de savia en lugar de 20. | Jugable en 0.18.0. Prestigio X14 |
 | **Atlas extendido o segundo árbol** | Comprar una permanente puede habilitar ramas nuevas que después se pagan con savia. Se estudia otra lámina al completar el arco y el carcaj. | En revisión. Prestigio X07 · I01 |
 | **Reservar una carta** | Guarda una carta conocida para que se ofrezca en una elección posterior. | A probar. Prestigio X12 |
 | **Volver a sortear cartas** | Permite cambiar las opciones de una oferta mediante una facultad de prestigio. | En revisión. Prestigio D26 |

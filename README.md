@@ -6,7 +6,7 @@ Juego de arquería en primera persona para Windows, con veinte blancos. Los impa
 
 ## Jugar en Windows
 
-Abrí [El arquero del claro 0.17.0](build/windows/ElArqueroDelClaro.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.17.0/Probar-produccion.cmd) y [Daño](build/itch/0.17.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ElArqueroDelClaro-0.17.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
+Abrí [El arquero del claro 0.18.0](build/windows/ElArqueroDelClaro.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.18.0/Probar-produccion.cmd) y [Daño](build/itch/0.18.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ElArqueroDelClaro-0.18.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
 
 | Control | Acción |
 |---|---|
@@ -16,7 +16,7 @@ Abrí [El arquero del claro 0.17.0](build/windows/ElArqueroDelClaro.exe). Para u
 | Botón derecho mantenido | Acercar la mira |
 | 1, 2, 3 o la rueda del mouse | Equipar el arco de rama, el rápido o el largo, entre los comprados |
 | E cerca de Pipo | Abrir las mejoras. E o Esc para volver al claro |
-| E cerca de Brizno | Hablar con el mensajero o pasar de página. Esc cierra la charla |
+| E cerca de Brizno | Abrir el prestigio, escuchar el relato o pasar de página. Esc cierra la charla |
 | E junto a la ballesta | Pasar hasta la mitad de las flechas del carcaj a las plazas libres del depósito |
 | Clic izquierdo / derecho en un nodo | Comprar un nivel / devolver un nivel después de desbloquear los reembolsos |
 | Rueda sobre el árbol / arrastrar el fondo | Acercar o alejar el dibujo / recorrerlo. Inicio recupera la vista completa |
@@ -30,9 +30,13 @@ El taller cuesta 17 de savia. Produce 1,25 flechas por segundo y lanza tandas de
 
 La huella te guía a Pipo hasta la primera compra o hasta los 90 segundos de juego activo. Después, al acercarte y mirarlo, sigue apareciendo la tecla de interacción. Durante los primeros diez minutos la mira también puede señalar un atado cuando te hacen falta flechas. Después, un atado que lleva al menos 90 segundos sin recoger puede recibir un aviso de ocho segundos. Las primeras cinco recogidas muestran la cantidad obtenida. Cada recogida actualiza el carcaj. Entre dos sonidos de recogida hay una pausa aleatoria de 240 a 520 ms. Al acertar con la rama se oye un golpe de madera además del movimiento.
 
-A la derecha del sendero está **Brizno**, el mensajero alado. Al acercarte aparece la opción de hablar. Sus relatos cambian con lo que pasa en el claro y podés seguir una charla al reabrir el juego. Para escribirle más diálogos, editá [sus charlas bilingües](assets/charlas_de_brizno.tres) en el Inspector.
+A la derecha del sendero está **Brizno**, el mensajero alado. Al acercarte aparece la opción de hablar. Primero se abre la Vidriera. Pulsá E otra vez para escucharlo. Sus relatos cambian con lo que pasa en el claro y podés seguir una charla al reabrir el juego. Para escribirle más diálogos, editá [sus charlas bilingües](assets/charlas_de_brizno.tres) en el Inspector.
 
-**Prestigio.** Al romper el árbol 20, elegí **Hablar con Brizno** para repartir medallas entre mejoras permanentes. La pantalla **Vidriera del alba** conserva los anillos de Brizno y muestra las tres ramas disponibles. La primera vuelta da tres medallas. Como ajuste provisional de la demo, los hitos 5, 10 y 15 dan una cada uno por única vez y cada nuevo cierre del 20 suma una. Podés seguir y cobrar juntas las pendientes al reiniciar. Por dos medallas cada una, podés combinar +50 % de daño del arco, +50 % de cadencia y el doble de savia del árbol. Tocá un nodo elegido para recuperar sus medallas. Revisá el saldo antes de confirmar el regreso al árbol 1. [Probar el cierre](build/itch/0.17.0/Probar-prestigio.cmd) · [Diseño y candidatas](docs/prestigio.md) · [Estudios originales de arte](docs/arte-016/index.html)
+**Prestigio.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
+
+Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes. Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
+
+Como ajuste provisional de la demo, los hitos 5, 10 y 15 dan una cada uno por única vez y cada nuevo cierre del 20 suma una. Podés seguir y cobrar juntas las pendientes al reiniciar. Por dos medallas cada una, podés combinar +50 % de daño del arco, +50 % de cadencia y el doble de savia del árbol. Tocá un nodo elegido para recuperar sus medallas. Revisá el saldo antes de confirmar el regreso al árbol 1. [Probar el cierre](build/itch/0.18.0/Probar-prestigio.cmd) · [Diseño y candidatas](docs/prestigio.md) · [Estudios originales de arte](docs/arte-016/index.html)
 
 El Atlas de Pipo ocupa toda la pantalla y abre con **Nogal y latón (C)**. Podés cambiar a **Lino y tinta (A)** desde **Ajustes → Vista y lectura → Aspecto del Atlas**. La elección se guarda en este equipo. Pasá el mouse o enfocá un nodo con el teclado para ver su ficha. Cada compra revela los vecinos y otro tramo del dibujo. Al completar todos los niveles se destaca el dibujo del arco y el carcaj. **Buena racha** cuesta 100 de savia y habilita el combo, que aumenta hasta un 50 % el daño de las próximas flechas directas al encadenar aciertos. El décimo nivel de daño cuesta 1.600 y permite soltar hasta tres flechas a la vez. Después del arco largo podés comprar **Lluvia de flechas** por 6.400 para que caigan otras tres por cada flecha que sueltes.
 
@@ -58,7 +62,7 @@ Para pedir una corrección puntual, sacá una captura desde donde lo viste al ju
 
 ## Comparar las rutas de taller y daño
 
-Abrí la [Sala de pruebas para Windows](build/practice/SalaDePruebas.exe), o abrí [la escena de práctica](practice/practice_room.tscn) en Godot y pulsá **F6**. Elegí **Ruta de taller** y pulsá **Jugar**. Con **F2** volvés al panel en cualquier momento. Elegí **Ruta de daño** para repetir el árbol 8 con la otra partida. Al cargar una ruta recuperás su punto de partida original.
+Abrí la [Sala de pruebas para Windows](build/versiones/0.18.0/practice/SalaDePruebas.exe), o abrí [la escena de práctica](practice/practice_room.tscn) en Godot y pulsá **F6**. Elegí **Ruta de taller** y pulsá **Jugar**. Con **F2** volvés al panel en cualquier momento. Elegí **Ruta de daño** para repetir el árbol 8 con la otra partida. Al cargar una ruta recuperás su punto de partida original.
 
 En el taller invertiste en producir más flechas para recoger. En la ruta de daño ya tenés el disparo triple, que gasta hasta tres flechas del carcaj por suelta. Probá disparar hasta vaciarlo y volver a abastecerte. Compará cuántas sueltas necesitás para romper el árbol y cuánto tardás en volver a disparar.
 
@@ -67,6 +71,8 @@ Para comparar las roturas, elegí el **árbol 5**, seleccioná **R1 · Apertura 
 Desde el panel podés elegir un árbol, fijar savia y flechas, cambiar niveles de mejora o jugar a ×1 y ×10. **Capturar** guarda tu propio punto en el perfil de práctica. **Restaurar captura** lo recupera incluso después de cerrar la sala. Los dos escenarios incluidos y los récords de la campaña se guardan por separado.
 
 La [comparación por árbol](practice/results/comparacion.csv) recoge tres recorridos simulados desde el inicio hasta el árbol 20. Para comprobar que los datos siguen coincidiendo con las reglas del juego, ejecutá `godot --headless --path . --script res://practice/compare_routes.gd`. Añadí `-- --write` para regenerar la tabla y las dos partidas después de un cambio de balance.
+
+Las exportaciones también dejan una copia de cada ejecutable en `build/versiones`, agrupada por versión. Si Windows tiene un ejecutable anterior abierto, usá la copia de la versión nueva después de cerrar la anterior. Los accesos internos separan perfiles por versión. Para retomar una campaña normal, usá **Continuar** desde el ejecutable normal.
 
 ## Verificar y exportar
 
