@@ -12,8 +12,8 @@ const MASK := Color("#473833")
 const NOSE := Color("#302e2c")
 const SCARF := Color("#507d70")
 
-var _head := Node3D.new()
-var _tail := Node3D.new()
+@onready var _head := Node3D.new()
+@onready var _tail := Node3D.new()
 var _time := 0.0
 var _happy := 0.0
 var _delight := 0.0

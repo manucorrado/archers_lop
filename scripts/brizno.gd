@@ -12,7 +12,7 @@ const VEIN := Color("#95ad77")
 const SATCHEL := Color("#9d5a38")
 const AMBER := Color("#e7a248")
 
-var _body := Node3D.new()
+@onready var _body := Node3D.new()
 var _wings: Array[Node3D] = []
 var _elapsed := 0.0
 
