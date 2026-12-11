@@ -1,15 +1,15 @@
 # Archers Lop · Salida de la demo en Windows
 
-10 de diciembre de 2026 · Ensayo interno 0.19.0 · [Campaña](../build/versiones/0.19.0/windows/ArchersLop.exe) · [Probar el cierre con un perfil aparte](../build/itch/0.19.0/Probar-prestigio.cmd)
+11 de diciembre de 2026 · Ensayo interno 0.19.0 · [Campaña](../build/versiones/0.19.0/windows/ArchersLop.exe) · [Probar el cierre con un perfil aparte](../build/itch/0.19.0/Probar-prestigio.cmd)
 
-**El árbol 20 cierra la demo.** Ahí Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El panel de itch.io muestra [Kenzah](https://kenzah.itch.io). La dirección de la ficha sigue por elegir.
+**El árbol 20 cierra la demo.** Ahí Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
 
 ## P0 · Antes de cerrar el juego de la demo
 
 | Orden | Autor | Desarrollo |
 |---|---|---|
 | 1 · Brizno | Completar en español la [despedida y revisión de los siete relatos](textos-de-brizno.md). Marcar cuáles quedan, cuáles salen y cuáles cambian. | Adaptar el inglés, integrar las páginas y probar que se retoman en orden. La primera irreverencia se habilita al romper el primer árbol del regreso. Todavía se usa texto de ensayo únicamente en pruebas. |
-| 2 · Ritmo | Terminar la partida que ya está en curso. Anotar versión, ruta, compras que cambiaron el juego y dónde hubo espera. Interesan especialmente 10–12 y 16–20. | Contrastar con las [mediciones de compras y munición](ritmo-demo.md). Ajustar después de esa devolución. La escasez hacia el 5 y la resistencia del 11 ya fueron aceptadas. |
+| 2 · Ritmo | Terminar la partida en curso. En los árboles 13–18, anotar qué compra se estaba ahorrando y qué otra parecía valer la pena. En el 20, identificar cuándo recoger flechas empezó a sentirse repetitivo y qué se intentó para volver a disparar. | Contrastar esa experiencia con las mediciones de compras, viajes y esperas. Conservar la posibilidad de sostener tres flechas por suelta a alta cadencia durante un árbol entero. [Pruebas de ritmo](ritmo-demo.md) |
 | 3 · Lectura | Conseguir una persona que pueda jugar sin indicaciones para la prueba privada. | Contrastar con esa persona el [inicio y los jefes](lectura-demo.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas y entiende dónde apuntar. |
 
 Se demora la publicación si las compras no cambian cómo se juega o si se pierde el recorrido hasta la despedida. Ver los [criterios acordados](decisiones-pendientes.md#corte-de-demo).
@@ -30,7 +30,7 @@ El [ZIP de ensayo de campaña](../build/itch/ArchersLop-0.19.0-demo-win64.zip) t
 
 ## P1 · Prueba privada y distribución a cargo del otro agente
 
-**Del autor.** Confirmar firma pública, dirección, contacto, recepción de comentarios y modalidad gratuita. Verificar recuperación y seguridad de la cuenta en privado. Elegir a quién invitar, autorizar la carga restringida y aprobar la ficha, el ZIP y la fecha antes de abrir la descarga. La cuenta de creador ya está creada.
+**Del autor.** Elegir dirección, contacto, recepción de comentarios y modalidad de descarga. Verificar recuperación y seguridad de la cuenta en privado. Elegir a quién invitar, autorizar la carga restringida y aprobar la ficha, el ZIP y la fecha antes de abrir la descarga. La cuenta de creador ya está creada.
 
 **Coordinación.** Usar una rama y un directorio de trabajo propios. Tomar la revisión de P0 desde staging antes de capturar o empaquetar. Mantener el informe de las pruebas por separado y coordinar cambios de interfaz, guion, exportación y documentos compartidos. Integrar por staging según las reglas del proyecto.
 

@@ -1,8 +1,55 @@
 # Archers Lop · Ritmo hasta el árbol 20
 
-10 de diciembre de 2026 · Prueba interna 0.19.0 · Se conservaron los precios y las recompensas de 0.18.
+11 de diciembre de 2026 · Pruebas sobre la versión 0.19.0
 
-**Dos cosas para observar jugando.** En el 13–18, ¿seguís encontrando compras que quieras hacer? En el 20, ¿buscar flechas todavía se siente como una decisión? La ruta de referencia tarda casi dos horas, pero pasa una hora entera sin comprar y dos tercios del último combate con el carcaj vacío. Otra ruta llega al mismo cierre en 73 minutos.
+## Primera vuelta y regresos
+
+En la primera vuelta, Brizno ofrece el **prestigio**, un reinicio con una mejora permanente, una vez que cae el árbol 20. Quien está en el 13 o todavía pelea contra el 20 depende de las compras y las flechas de esa vuelta. La demo conserva el momento de poder confirmado por el autor, cuando la inversión en el arco y en munición permite sostener tres flechas por suelta durante un árbol entero.
+
+### Qué podía comprar entre el 13 y el 18
+
+La ruta de daño y abastecimiento básico pasó **60 min 07 s sin comprar** desde el inicio del árbol 13 hasta el final del 18. Al comenzar cada uno había diez mejoras distintas al alcance. Al entrar al 13 llevaba **4.410.605 de savia**, la moneda de la vuelta. Podía comprar **Buena racha**, que aumenta el daño por aciertos consecutivos, por 100, **Salto al atado**, que acerca al arquero a las flechas que está mirando, por 400, o el primer **Disparo adicional**, que suma una suelta por segundo, por 409.600. El piloto dejó pasar esas compras mientras ahorraba 108.160.000 para el último nivel de **Potencia multiplicada**, que aumenta el daño un 20 %.
+
+Repetimos las mismas compras hasta el árbol 12. Desde el 13, el piloto compró Buena racha y priorizó los ocho niveles de Disparo adicional en cuanto pudo pagarlos. Dentro del tramo hizo nueve compras y el intervalo más largo sin comprar bajó a **9 min 59 s**. Si se mide entre compras reales a ambos lados de los límites, el mayor intervalo baja de **1 h 06 min 41 s a 13 min 55 s**. Llegó al 20 en **1 h 49 min 47 s**. En la prueba humana interesa si se ve una alternativa que cambie cómo se juega y si vale la pena desviarse de la compra planeada. [Reproducir la comparación de compras](../tests/late_purchase_pacing.gd)
+
+### Qué aporta retirarse
+
+Con el primer premio actual se puede elegir una ventaja. Repetimos la misma ruta de compras con la misma semilla y medimos el combate final. Las tres ventajas se probaron por separado.
+
+| Ventaja al comenzar la vuelta | Duración del combate del 20 | Parte con el carcaj vacío |
+|---|---:|---:|
+| Primera vuelta | 22 min 17 s | 14 min 43 s |
+| Daño del arco +50 %, que reduce los impactos necesarios | 14 min 44 s | 9 min 42 s |
+| Cadencia del arco +50 %, que permite disparar más seguido | 22 min 15 s | 14 min 56 s |
+| Savia del árbol ×2, que adelanta las compras | 22 min 21 s | 14 min 45 s |
+
+Con daño permanente, la ruta de ahorro también atraviesa los árboles 13–18 en 40 min 02 s sin comprar. La ventaja acorta los combates. La decisión de ahorrar sigue produciendo un largo tramo sin visitas a la tienda.
+
+**Variante hipotética.** ¿Qué pasaría si Brizno ofreciera el daño permanente antes del 20? Sumamos el tiempo hasta retirarse y la vuelta completa desde el árbol 1 con el mismo plan de compras. El modelo incluye los menús de compra y las cartas de ambas vueltas. El diálogo y el tiempo personal para decidir quedarían por añadir.
+
+| Cuándo retirarse por primera vez | Tiempo hasta retirarse | Regreso con daño +50 % | Tiempo total hasta el primer 20 |
+|---|---:|---:|---:|
+| Avanzar directamente al 20 | — | — | 1 h 59 min 41 s |
+| Al terminar el 10 | 10 min 17 s | 1 h 19 min 56 s | 1 h 30 min 13 s |
+| Al terminar el 15 | 51 min 34 s | 1 h 19 min 56 s | 2 h 11 min 30 s |
+
+Para la demo, mantener el primer retiro en el 20 conserva el encuentro acordado con Brizno. Adelantarlo al 15 haría repetir bastante juego para obtener la ventaja. La alternativa en el 10 merece un ensayo para la campaña completa, donde también habrá que medir el tiempo necesario para conseguir cada mejora permanente. [Reglas del retiro](prestigio.md)
+
+### Qué hacía el arquero cuando se quedaba sin flechas
+
+En el árbol 20 de la primera vuelta, el piloto disparó 1.456 veces. Los **14 min 43 s con el carcaj vacío** se dividieron en **689 episodios** caminando hacia flechas disponibles. El período vacío más largo duró **2,50 s**. La espera inmóvil por producción sumó **0 s**. El tiempo total caminando, también con flechas en el carcaj, fue **21 min 26 s de los 22 min 17 s** de combate. El riesgo para el ritmo es la cantidad de veces que se repite la búsqueda.
+
+Con las mismas compras y la misma producción, probamos juntar hasta 24 flechas antes de reanudar el tiro, eligiendo el montón visiblemente mayor si el desvío era corto. Si ya había flechas en el carcaj y se acababan los montones, el piloto volvía a disparar.
+
+| Durante el 20 | Recoger el atado más cercano y disparar | Juntar hasta 24 y disparar en ráfagas |
+|---|---:|---:|
+| Episodios con el carcaj vacío | 689 | 156 |
+| Tiempo con el carcaj vacío | 14 min 43 s | 4 min 49 s |
+| Tiempo total caminando | 21 min 26 s | 20 min 51 s |
+| Mayor intervalo entre dos sueltas | 2,88 s | 9,26 s |
+| Mayor ráfaga de triples a cadencia máxima | 6 | 11 |
+
+Ambas formas de recoger llevaron unos 22 minutos de combate. Juntar una reserva dio ráfagas más largas. El ahorro efectivo de caminata fue de **35 s**. Una primera vuelta que además reinvierte en más ramas sí acorta el último árbol, a **13 min 44 s** con menús y **6 min 26 s** de carcaj vacío. Son modelos con puntería y recorridos programados. En la prueba humana conviene observar cuándo volver al mismo puesto deja de ser una elección interesante. Si se repite el problema, la primera comparación de balance sería mejorar cuánto se recoge por viaje en el tramo final y comprobar que la inversión en el arco sigue permitiendo disfrutar una ráfaga completa. [Reproducir la prueba de abastecimiento](../tests/late_supply_pacing.gd)
 
 ## Un árbol entero a cuatro sueltas por segundo
 
@@ -39,7 +86,6 @@ El **Atlas de Pipo** reúne las compras de una vuelta. **Potencia multiplicada**
 - **El orden importa más que adelantar la visita.** En la ruta de referencia, volver apenas alcanza ahorra 2 min 48 s. Sumar Buena racha a esa variante ahorra otros 11 min 48 s. Al comparar las dos estrategias del Atlas, adelantar las visitas permite comprar cinco niveles más y ahorra 1 min 05 s.
 - **La referencia concentra el gasto.** De sus 226.979.245 de savia gastados, 117.964.800 van a los ocho niveles de Disparo adicional y 108.160.000 al último de Potencia. Es el 99,6 % del gasto entre esas dos compras. Del 13 al 18 pasan 60 min 07 s sin comprar. En el 18 ya alcanza para Potencia a los 22 s de combate, pero el piloto posterga la visita hasta el 19. Si prioriza velocidad, reparte compras entre el 11 y el 19 y tarda prácticamente lo mismo.
 - **El saldo depende de dónde se invierta.** La ruta que explora y vuelve durante el combate gasta 631.894.805 en total, incluidos 325 millones en cinco niveles del borde durante el 20. Solo queda el último de Potencia. Incluso contando lo que paga la rotura final faltarían 28.627.303 para comprarlo. La savia cobrada al romper el 20 ya no sirve para comprar en esa vuelta.
-- **Faltan flechas en el cierre.** En el 20 de referencia, el carcaj está vacío 14 min 43 s de 22 min 17 s activos. Ese tiempo incluye caminar a buscar atados. Se solapan las mediciones de caminar, ahorrar para la siguiente compra y estar sin munición. No se pueden sumar como tiempo perdido. Conviene distinguir en la prueba humana si el problema es esperar producción o recorrer siempre el mismo circuito.
 
 ## Ingreso entre los árboles 10 y 12
 
@@ -65,6 +111,8 @@ $env:APPDATA = Join-Path $env:ARCHER_QA_DIR 'mediciones'
 New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
 godot --headless --path . --script res://tests/sap_continuity.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/demo_pacing.gd
+godot --headless --path . --script res://tests/late_purchase_pacing.gd
+godot --headless --path . --script res://tests/late_supply_pacing.gd
 ```
 
 Para jugar el 9 con Buena racha en otro perfil de prueba, seguí en esa ventana. El preparador requiere un perfil sin campaña previa.

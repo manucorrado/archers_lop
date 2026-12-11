@@ -68,7 +68,7 @@ El primer reinicio jugable del paso 7 forma parte de la candidata del paso 5. El
 
 ### Cuenta y ficha de itch.io
 
-El panel de creador está accesible y muestra [Kenzah](https://kenzah.itch.io). Falta confirmar cómo firmar la ficha y su dirección.
+El 11 de diciembre el autor confirmó que firmará la ficha como **Kenzah**. Queda por elegir la dirección del proyecto. [Perfil de itch.io](https://kenzah.itch.io)
 
 **Estado del 30 de noviembre.** El autor creó la cuenta con la que quiere publicar y ya tiene acceso al panel de creador. El panel aún ofrece crear el primer proyecto. Están preparados el texto bilingüe de abajo y un ZIP de la build Windows 0.13.0 con los créditos. El ejecutable extraído cargó la escena principal con un perfil de prueba. El próximo paso de distribución es guardar la ficha y comprobar la descarga privada. Para el lanzamiento se reemplaza ese ZIP por la versión con el reinicio y la despedida.
 

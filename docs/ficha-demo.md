@@ -1,5 +1,7 @@
 # Archers Lop · Ficha de itch.io
 
+Firma pública confirmada el 11 de diciembre de 2026 · [Kenzah](https://kenzah.itch.io)
+
 Borrador local para la demo de Windows. Los bloques de español e inglés se pueden pegar en la ficha. Las notas del final son de trabajo. Ver [pendientes para publicar](salida-demo.md) y [acuerdo de alcance](decisiones-pendientes.md#corte-de-demo).
 
 ## Capturas para el borrador
@@ -75,7 +77,7 @@ Copiar solo las preguntas que sirvan. En una prueba a ciegas, mostrarlas al term
 
 | Quién puede cerrarlo | Dato o material pendiente |
 |---|---|
-| Titular | El panel muestra [Kenzah](https://kenzah.itch.io). Confirmar firma, dirección disponible del proyecto y canal de contacto. Agregar el enlace de soporte en ambos idiomas. Elegir si se habilitan comentarios. |
+| Titular | Elegir la dirección disponible del proyecto, el canal de contacto y si se habilitan los comentarios. Agregar el enlace de soporte en ambos idiomas. |
 | Titular y desarrollo | Completar en ambos idiomas la duración orientativa según partidas reales y los problemas conocidos de la candidata. |
 | Desarrollo | Preparar portada y confirmar las capturas de la versión elegida. Mostrar el claro, una decisión de compra, el taller repartiendo flechas y un tronco partido. Reservar la última conversación para quien juega. |
 | Desarrollo | Anotar versión del ZIP de campaña, equipo probado y resultado de la descarga privada. Revisar controles, idioma inicial, guardado y actualización desde el archivo descargado. |
