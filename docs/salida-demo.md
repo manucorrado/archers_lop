@@ -34,6 +34,8 @@ El [ZIP de ensayo de campaña](../build/itch/ArchersLop-0.19.0-demo-win64.zip) t
 
 **Coordinación.** Usar una rama y un directorio de trabajo propios. Tomar la revisión de P0 desde staging antes de capturar o empaquetar. Mantener el informe de las pruebas por separado y coordinar cambios de interfaz, guion, exportación y documentos compartidos. Integrar por staging según las reglas del proyecto.
 
+[Informe independiente del ensayo P1 0.19.0](pruebas/p1-demo/0.19.0.md) · [Portada, cuatro capturas y preparación de la ficha](distribucion/p1/README.md). La revisión de staging `94c60f3` corrige el control reasignado de Brizno y el aviso de cierre del exportador. La candidata privada espera el guion definitivo.
+
 ### Comprobaciones de la candidata
 
 - [ ] Revisar navegación, controles reasignados, audio rápido y volúmenes, escala y recortes ES/EN en ventana y pantalla completa. Medir estabilidad y objetivo de 60 FPS a 1080p en una escena cargada con Lluvia de flechas, que añade impactos desde arriba. Documentar equipo y mínimos observados. Probar sin red y revisar el aviso de cierre del exportador.
