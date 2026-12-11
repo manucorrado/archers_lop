@@ -16,5 +16,6 @@ Esc opens pause, save and settings. You can change the language in the menu.
 Press E near Brizno to see permanent upgrades and E again for stories.
 Break tree 20 to claim medals and restart with an upgrade.
 
+Un juego de Kenzah · A game by Kenzah
 Audio · CREDITOS.md
 Godot Engine · GODOT.txt

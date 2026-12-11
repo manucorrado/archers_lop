@@ -46,20 +46,27 @@ func _has_label(part: String) -> bool:
 	return false
 
 
+func _mouse_click(index: MouseButton, point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	root.push_input(motion, true)
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = index
+		event.position = point
+		event.global_position = point
+		event.pressed = down
+		root.push_input(event, true)
+		await process_frame
+		await process_frame
+
+
 func _click(caption: String) -> void:
 	for button: Button in current_scene.hud.overlay.find_children("*", "Button", true, false):
 		if button.text != caption or button.disabled or not button.is_visible_in_tree():
 			continue
-		var point := button.get_global_rect().get_center()
-		for down in [true, false]:
-			var event := InputEventMouseButton.new()
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.position = point
-			event.global_position = point
-			event.pressed = down
-			root.push_input(event, true)
-			await process_frame
-			await process_frame
+		await _mouse_click(MOUSE_BUTTON_LEFT, button.get_global_rect().get_center())
 		return
 	_check(false, "Missing enabled button " + caption)
 
@@ -76,14 +83,31 @@ func _test() -> void:
 		var button := game.hud.overlay.find_child(id, true, false) as Button
 		_check(button != null and button.disabled and button.visible, "Inspect a locked branch " + id)
 	_check(game.dialogue.topic.is_empty() and game.dialogue.heard.is_empty(), "Preview never consumes a story")
+	# With the usual click assigned to Interact, journal buttons must still receive it.
+	var prefs = game.hud.preferences
+	prefs.bindings.shoot = KEY_E
+	prefs.bindings.shop = -MOUSE_BUTTON_LEFT
+	prefs.apply_bindings()
 	await _click("English")
 	_check(_has_label("3 medals by breaking tree 20"), "The preview changes language in place")
 	await _click("Español")
+	prefs.bindings.shoot = -MOUSE_BUTTON_LEFT
+	prefs.bindings.shop = KEY_E
+	prefs.apply_bindings()
 	await _tap(KEY_ESCAPE)
 	_check(game.view == "play" and game.run.prestige_medals == 0, "Escape resumes without a reward")
 	await _visit()
 	await _click("E · Escuchar a Brizno")
 	_check(game.view == "dialogue" and game.dialogue.page == 0, "The story button opens on page one")
+	await _tap(KEY_ESCAPE)
+
+	await _visit()
+	prefs.bindings.shop = -MOUSE_BUTTON_XBUTTON1
+	prefs.apply_bindings()
+	await _mouse_click(MOUSE_BUTTON_XBUTTON1, Vector2(30, 30))
+	_check(game.view == "dialogue" and game.dialogue.page == 0, "Mouse-bound Interact opens the available story")
+	prefs.bindings.shop = KEY_E
+	prefs.apply_bindings()
 	await _tap(KEY_ESCAPE)
 
 	# Return with one active purchase and one medal left. Pass the next

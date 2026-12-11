@@ -1504,7 +1504,9 @@ func _listen(action: String) -> void:
 func _input(event: InputEvent) -> void:
 	if submenu.is_empty():
 		return
-	if current_view == "brizno" and submenu == "prestige" and event is InputEventKey and event.is_action_pressed("shop"):
+	if current_view == "brizno" and submenu == "prestige" and event.is_action_pressed("shop"):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and get_viewport().gui_get_hovered_control() is BaseButton:
+			return
 		get_viewport().set_input_as_handled()
 		if not values.get("story_status", "").is_empty():
 			story_requested.emit()
