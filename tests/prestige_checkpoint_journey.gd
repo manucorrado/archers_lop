@@ -65,11 +65,14 @@ func _prepare_last_tree() -> bool:
 	if Save.has_campaign():
 		return _fail("Start this journey in a fresh profile")
 	var run := Run.new()
-	run.stage = Run.HEALTH.size()
+	run.stage = Run.FIRST_PRESTIGE_STAGE
 	run.hp = 1
+	run.core_phase = 2
+	run.core_hit = true
+	run.first_gift = "D01"
 	var checkpoint := {"run": run.save_state(), "pose": {}, "brizno": {},
 		"shot_wait": 0.0, "branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
-	return Save.store_campaign(checkpoint) or _fail("Could not prepare the last tree at one remaining HP")
+	return Save.store_campaign(checkpoint) or _fail("Could not prepare the first prestige threshold at one remaining HP")
 
 
 func _install_story_if_missing() -> void:
@@ -82,11 +85,26 @@ func _install_story_if_missing() -> void:
 
 
 func _before_claim() -> bool:
-	if game.view != "pause" or game.run.stage != 20 or game.run.hp != 1:
-		return _fail("The isolated campaign must resume on the last live target")
+	if game.view != "pause" or game.run.stage != Run.FIRST_PRESTIGE_STAGE or game.run.hp != 1:
+		return _fail("The isolated campaign must resume at the first prestige threshold")
 	await _tap(KEY_ESCAPE)
 	_aim_at_body()
-	if not await _fire_until(func(): return game.view == "end", 180):
+	if not await _fire_until(func(): return game.view == "gift", 180):
+		return false
+	game.hud.gift_buttons[game.run.gift_offer[0]].grab_focus()
+	await _tap(KEY_ENTER)
+	if not await _press_button("Confirmar"):
+		return false
+	if game.view != "end":
+		return _fail("Choosing the card must open the first prestige invitation")
+	for button: Button in game.hud.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree() and not game.hud.layer_root.get_global_rect().encloses(button.get_global_rect()):
+			return _fail("The early invitation must keep every action visible")
+	if root.gui_get_focus_owner().text != "Hablar con Brizno":
+		return _fail("Brizno should be the first action at the damage barrier")
+	if game.run.stage >= Run.HEALTH.size():
+		return _fail("The first retirement must be available before the demo ends")
+	if game.run.pending_prestige_medals() != Run.FIRST_PRESTIGE_REWARD:
 		return false
 	var gesture = game.hud.invitation
 	if gesture == null or not gesture.is_processing() or not game.run.observations.has("brizno_invitation"):
@@ -100,7 +118,7 @@ func _before_claim() -> bool:
 	if gesture.is_processing() or absf(gesture.actor.position.y) > 0.001:
 		return _fail("Brizno must land and stop")
 	if not _awaiting_claim() or not await _preview_damage():
-		return _fail("The last target must leave the three medals pending until confirmation")
+		return _fail("The first threshold must leave three medals pending until confirmation")
 	return _awaiting_claim() or _fail("Previewing the purchase spent the pending medals")
 
 
@@ -191,7 +209,7 @@ func _after_farewell() -> bool:
 
 
 func _awaiting_claim() -> bool:
-	return (game.run.stage == 20 and game.run.hp == 0 and game.run.pending_prestige_medals() == 3
+	return (game.run.stage == Run.FIRST_PRESTIGE_STAGE and game.run.hp == 0 and game.run.pending_prestige_medals() == 3
 		and game.run.prestige_medals == 0 and game.run.prestige_perks.is_empty())
 
 

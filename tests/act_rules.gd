@@ -462,7 +462,7 @@ func _test_tree_costs() -> void:
 	var earned := 0
 	for budget: int in Run.SAP_BUDGET:
 		earned += budget
-	_expect(earned == 711_427_502 and full_price == 740_054_805 and full_price > earned,
+	_expect(earned == 711_427_502 and full_price == 742_054_805 and full_price > earned,
 		"Twenty trees leave part of the Atlas unbought")
 	_expect(Run.TREE.rate_step_01.costs == [67] and Run.TREE.rate_step_02.costs == [134],
 		"Opening connectors retain their reference price")

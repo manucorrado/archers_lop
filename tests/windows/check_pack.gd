@@ -58,13 +58,14 @@ func _check() -> void:
 			_fail("Cannot write engine notices")
 			return
 		var run := Run.new()
-		run.stage = Run.HEALTH.size()
+		run.stage = Run.FIRST_PRESTIGE_STAGE
 		run.hp = 1
-		run.damage_part(1, "body", "bow")
-		var checkpoint := {"run": run.save_state(), "pose": {}, "brizno": {}, "shot_wait": 0.0,
+		run.core_phase = 2
+		run.core_hit = true
+		var checkpoint := {"run": run.save_state(), "pose": {"x": 0.0, "z": 5.0, "yaw": 0.0, "pitch": 0.0}, "brizno": {}, "shot_wait": 0.0,
 			"branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
 		if Save.has_campaign() or not Save.store_campaign(checkpoint) \
-				or DirAccess.copy_absolute(ProjectSettings.globalize_path(Save.SLOTS[0]), profile + "/arbol20.save") != OK:
+				or DirAccess.copy_absolute(ProjectSettings.globalize_path(Save.SLOTS[0]), profile + "/arbol10.save") != OK:
 			_fail("Cannot prepare the isolated prestige checkpoint")
 			return
 	if change_scene_to_file(scene) != OK:
@@ -74,8 +75,28 @@ func _check() -> void:
 	await physics_frame
 	if scene == "res://main.tscn":
 		current_scene._resume_campaign()
-		if current_scene.view != "end" or current_scene.run.pending_prestige_medals() != 3:
-			_fail("The packaged campaign cannot resume at the prestige choice")
+		if current_scene.view != "pause" or current_scene.run.stage != Run.FIRST_PRESTIGE_STAGE or current_scene.run.hp != 1:
+			_fail("The packaged campaign cannot resume before the first prestige")
+			return
+		current_scene._resume_play()
+		var pose: Dictionary = current_scene.archer.save_pose()
+		var aim: Vector3 = current_scene.archer.camera.global_position.direction_to(current_scene.clearing.target_center("body"))
+		pose.yaw = atan2(-aim.x, -aim.z)
+		pose.pitch = asin(aim.y)
+		current_scene.archer.restore_pose(pose)
+		Input.action_press("shoot")
+		for frame in 180:
+			if current_scene.view == "gift":
+				break
+			await physics_frame
+		Input.action_release("shoot")
+		if current_scene.view != "gift":
+			_fail("The last hit of tree 10 must lead to the card choice")
+			return
+		current_scene._choose_gift(current_scene.run.gift_offer[0])
+		if current_scene.view != "end" or current_scene.run.pending_prestige_medals() != 3 \
+				or current_scene.hud.invitation == null:
+			_fail("Choosing the card must offer the first prestige before tree 11")
 			return
 		# Also check the ordinary interaction in the clearing. The end-of-lap
 		# shortcut alone did not catch the missing entry in 0.17.
@@ -99,6 +120,9 @@ func _check() -> void:
 	report.close()
 	unload_current_scene()
 	await process_frame
+	await process_frame
+	# Fixed-FPS checks can finish before the audio thread releases the last shot.
+	OS.delay_msec(100)
 	await process_frame
 	quit()
 

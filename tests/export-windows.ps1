@@ -14,7 +14,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $version = (Select-String '^config/version="([0-9.]+)"' "$root\project.godot").Matches.Groups[1].Value
 if (!$version) { throw 'Missing project version' }
 $kit = "$out\itch\$version"
-$profiles = 'produccion','dano','taller','prestigio','guardado'
+$profiles = 'produccion','dano','taller','prestigio','guardado','atados-base','atados-comprados'
 
 function Invoke-Engine([string]$name, [string[]]$options) {
     $log = "$work\$name.log"
@@ -46,6 +46,8 @@ try {
     }
     $editorProfile = $env:APPDATA
     Invoke-Engine import @('--import')
+    $env:APPDATA = $env:ARCHER_QA_DIR = (New-Item -ItemType Directory "$work\supply").FullName
+    Invoke-Engine 'prepare-supply' @('--script', "$PSScriptRoot\windows\prepare_supply_trials.gd")
     $variants = @(
         @('windows','Windows Desktop','ArchersLop.exe','res://main.tscn'),
         @('practice','Sala de pruebas Windows','SalaDePruebas.exe','res://practice/practice_room.tscn'),
@@ -65,7 +67,7 @@ try {
             throw "Cannot start $exe. See $log"
         }
         Invoke-Engine "check-$folder" @('--main-pack',$exe,'--script',"$PSScriptRoot\windows\check_pack.gd",
-            '--quit-after','120','--',$version,$scene)
+            '--fixed-fps','60','--quit-after','360','--',$version,$scene)
         if ((Get-FileHash "$work\$folder\scripts.sha256").Hash -ne (Get-FileHash "$work\windows\scripts.sha256").Hash) {
             throw "Shared scripts differ in $folder"
         }
@@ -80,7 +82,8 @@ try {
     # the synthetic save, profile override and developer shortcuts out of it.
     $clean = "$out\itch\ArchersLop-$version-demo-win64.zip"
     Compress-Archive "$kit\ArchersLop.exe","$kit\CREDITOS.md","$kit\GODOT.txt","$PSScriptRoot\windows\JUGAR.txt" $clean
-    Copy-Item "$work\windows\arbol20.save" "$kit\datos"
+    Copy-Item "$work\windows\arbol10.save" "$kit\datos"
+    Copy-Item "$work\supply\atados-base.save","$work\supply\atados-comprados.save" "$kit\datos"
     $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ArchersLop-Prueba-$version`"`n"
     [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)
     $readme = [IO.File]::ReadAllText("$PSScriptRoot\windows\LEEME.txt").Replace('@VERSION@',$version)

@@ -1,6 +1,6 @@
 # Árbol de mejoras de la demo
 
-**Prueba interna 0.18.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
+**Prueba interna 0.20.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
 
 La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno transmite daño doble al tronco. Si tenés Lluvia de flechas, que añade tres impactos por flecha, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
@@ -24,6 +24,7 @@ Pipo se sienta bajo el pino a la izquierda del taller. Acercate y apretá **E**.
 | Rueda de savia | Taller | 21 | La producción base pasa de 1,25 a 2,5 flechas por segundo. El taller alterna los mismos cuatro sectores y envía tres flechas cada 1,2 segundos en lugar de cada 2,4. Los engranajes acortan algo más ese intervalo. |
 | Carcaj de viaje | Taller | 7, 24 | Capacidad de 24 → 40 → 56 flechas antes de aplicar la recompensa de carcaj. |
 | Recogida de hojas | Carcaj | 67 | El radio de recolección pasa de 1,5 a 2,25 metros. |
+| Atados abundantes | Recogida de hojas y árbol 11 | 2.000.000 | Duplica la producción real y pasa de tres a seis flechas por envío del taller. El envío mantiene su frecuencia y el suelo conserva lo que exceda el carcaj. |
 | Paso del porteador | Carcaj | 67 | Caminás un 6 % más rápido mientras llevás cuatro flechas o más. |
 | Salto al atado | Recogida de hojas | 400 | Mirá hacia un atado en el suelo y saltá para llegar hasta él. Al saltar en otra dirección conservás el salto libre. |
 | Recuperar savia | Daño | 6 | El clic derecho devuelve un nivel de un nodo y te reintegra lo que pagaste. |
@@ -51,7 +52,7 @@ Al devolver un nivel conservás las otras compras. Para comprar otro nivel vuelv
 
 Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes.
 
-Hay **113 nodos y 141 niveles por 740.054.805 de savia**. Disparo adicional, una suelta más por segundo, suma 117.964.800 entre sus ocho niveles (15,94 % del Atlas). El ingreso base acumulado es 11.207 al entrar al 10 y 711.427.502 al romper el 20. Una primera vuelta deja compras por hacer.
+Hay **114 nodos y 142 niveles por 742.054.805 de savia**. Disparo adicional, una suelta más por segundo, suma 117.964.800 entre sus ocho niveles (15,90 % del Atlas). El ingreso base acumulado es 11.207 al entrar al 10 y 711.427.502 al romper el 20. Una primera vuelta deja compras por hacer.
 
 **Continuar una partida.** Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
 
@@ -81,9 +82,9 @@ La grieta en V y el desgarro diagonal se alternan entre árboles. En el quinto s
 
 ## Mejoras de prestigio y Atlas extendido
 
-Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
+Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. Podés cobrarlas en el resumen o seguir al 11 y visitar a Brizno. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
 
-En el resumen del árbol 20, **Hablar con Brizno** abre **Vidriera del alba**, el árbol de prestigio con los anillos de Brizno y tres ramas lineales. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
+En el resumen del árbol 10, **Hablar con Brizno** abre **Vidriera del alba**, el árbol de prestigio con los anillos de Brizno y tres ramas lineales. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
 
 Como ajuste estrictamente provisional de la demo, desde el primer reinicio romper los árboles 5, 10 y 15 aporta una medalla por hito, una sola vez. Después de elegir carta, si hay premio pendiente podés cobrar y reiniciar o seguir acumulando. Cada nuevo cierre del 20 suma una más. [Reglas del retiro y partidas anteriores](prestigio.md) · [Estudios originales de la vidriera y las dos roturas](arte-016/index.html) · [Pendientes de la demo](salida-demo.md)
 

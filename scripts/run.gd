@@ -22,6 +22,7 @@ const SHOT_INTERVAL := 1.0
 const PICKUP_RADIUS := 1.5
 const WORKSHOP_RATE := 1.25
 const WORKSHOP_BATCH := 3
+const ABUNDANT_BATCH := 6
 const LEGACY_WHEEL_BATCH := 6
 const WORKSHOP_FLIGHT := 0.8
 const LANDING_COUNT := 4
@@ -37,6 +38,7 @@ const FIRST_GIFTS := ["D01", "D04", "D08"]
 const LATER_GIFTS := ["D09", "D14"]
 const THIRD_GIFTS := ["D05", "D10", "D12"]
 const GIFT_STAGES := [5, 10, 15]
+const FIRST_PRESTIGE_STAGE := 10
 const FIRST_PRESTIGE_REWARD := 3
 const REPEAT_PRESTIGE_REWARD := 1
 const PRESTIGE_PRICE := 2
@@ -218,17 +220,18 @@ func _passed_boss(boss: int) -> bool:
 
 
 func next_prestige_stage() -> int:
-	if not prestige_perks.is_empty():
-		for i in range(_claimed_milestones(), GIFT_STAGES.size()):
-			if not _passed_boss(GIFT_STAGES[i]):
-				return GIFT_STAGES[i]
+	if prestige_perks.is_empty():
+		return FIRST_PRESTIGE_STAGE
+	for i in range(_claimed_milestones(), GIFT_STAGES.size()):
+		if not _passed_boss(GIFT_STAGES[i]):
+			return GIFT_STAGES[i]
 	return HEALTH.size()
 
 
 func pending_prestige_medals() -> int:
 	var finished := stage == HEALTH.size() and hp == 0
 	if prestige_perks.is_empty():
-		return FIRST_PRESTIGE_REWARD if finished else 0
+		return FIRST_PRESTIGE_REWARD if _passed_boss(FIRST_PRESTIGE_STAGE) else 0
 	var pending := REPEAT_PRESTIGE_REWARD if finished else 0
 	for i in range(_claimed_milestones(), GIFT_STAGES.size()):
 		if _passed_boss(GIFT_STAGES[i]):
@@ -382,7 +385,11 @@ func pickup_radius() -> float:
 func production_rate() -> float:
 	var gears := _family_ranks("wheel_step") + rank_of(Paths.SENTINEL_NODE) + rank_of(Paths.SEED_NODE)
 	var base := WORKSHOP_RATE * (1 + rank_of("wheel")) + 0.025 * gears
-	return base * (1.3 if has_gift("D03") else 1.0)
+	return base * (float(workshop_batch_size()) / WORKSHOP_BATCH) * (1.3 if has_gift("D03") else 1.0)
+
+
+func workshop_batch_size() -> int:
+	return ABUNDANT_BATCH if rank_of("bundles") > 0 else WORKSHOP_BATCH
 
 
 func _family_ranks(family: String) -> int:
@@ -408,14 +415,15 @@ func _rank_value(id: String, rank: int) -> float:
 		"damage_mult": return pow(1.2, rank)
 		"rate_flat", "damage_step": return rank
 		"rate_step": return 2 * rank
-		"wheel_step": return 0.025 * rank
+		"wheel_step": return 0.025 * rank * float(workshop_batch_size()) / WORKSHOP_BATCH
+		"bundles": return ABUNDANT_BATCH if rank > 0 else WORKSHOP_BATCH
 		"sentinel": return SENTINEL_CAPACITY * rank
 		"seeds": return ARROWS_PER_SEED * rank
 		"weak": return 1.5 + 0.5 * rank + (0.5 if has_gift("D05") else 0.0)
 		"recurve": return 1.0 if rank == 0 else 2.5
-		"workshop": return WORKSHOP_RATE * rank * (1 + rank_of("wheel"))
+		"workshop": return WORKSHOP_RATE * rank * (1 + rank_of("wheel")) * float(workshop_batch_size()) / WORKSHOP_BATCH
 		"capacity": return 24 + 16 * rank
-		"wheel": return WORKSHOP_RATE * (1 + rank)
+		"wheel": return WORKSHOP_RATE * (1 + rank) * float(workshop_batch_size()) / WORKSHOP_BATCH
 		"pickup": return PICKUP_RADIUS + 0.75 * rank
 		"pace": return 6 * rank
 		"spark": return 20 * rank
@@ -439,9 +447,10 @@ func offers() -> Dictionary:
 		var req: String = rule.parent
 		var extra: String = rule.get("extra_parent", "")
 		var extra_rank: int = rule.get("extra_rank", 0)
-		var allowed := (req.is_empty() or rank_of(req) > 0) and rank_of(extra) >= extra_rank
+		var unlock_stage: int = rule.get("stage", 1)
+		var allowed := stage >= unlock_stage and (req.is_empty() or rank_of(req) > 0) and rank_of(extra) >= extra_rank
 		var refundable := rank > 0 and id != "refund" and rank_of("refund") > 0
-		result[id] = {"stage": 1, "cost": cost, "rank": rank, "max_rank": costs.size(),
+		result[id] = {"stage": unlock_stage, "cost": cost, "rank": rank, "max_rank": costs.size(),
 			"requires": req, "rank_required": 1, "extra_requires": extra, "extra_rank_required": extra_rank,
 			"requirement_met": allowed, "maxed": maxed, "owned": rank > 0, "refundable": refundable,
 			"refund_cost": _price_paid(id, rank - 1) if rank > 0 else 0,
@@ -835,7 +844,7 @@ func tick(delta: float) -> void:
 
 func _tick_workshop(delta: float) -> void:
 	var rate := production_rate()
-	var batch_size := WORKSHOP_BATCH
+	var batch_size := workshop_batch_size()
 	var ready_at_start := workshop_buffer + workshop_fraction
 	var made := ready_at_start + (delta * rate if workshop else 0.0)
 	var batches := floori(made / batch_size) if workshop else 0
@@ -956,8 +965,8 @@ func _valid_workshop_state(data: Dictionary) -> bool:
 	var buffer = data.get("workshop_buffer", 0)
 	if not piles is Array or piles.size() != LANDING_COUNT or not flights is Array:
 		return false
-	# Up to five arrows may still be waiting after a wheel or workshop refund.
-	if not buffer is int or buffer < 0 or buffer >= LEGACY_WHEEL_BATCH:
+	# A refunded workshop keeps its produced arrows and in-flight deliveries.
+	if not buffer is int or buffer < 0 or buffer >= maxi(LEGACY_WHEEL_BATCH, ABUNDANT_BATCH):
 		return false
 	var total := 0
 	for amount in piles:

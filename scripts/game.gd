@@ -545,7 +545,12 @@ func _continue_act() -> void:
 	match run.stage:
 		6: hud.notify("Segundo acto · Acertale a la diana a tiempo para hacer más daño.",
 			"Second act · Hit the bullseye before it fades to deal extra damage.")
-		11: hud.notify("Tercer acto · Blanco 11", "Third act · Target 11")
+		11:
+			if run.prestige_perks.is_empty():
+				hud.notify("Blanco 11 · Brizno ya puede ayudarte a reiniciar con una mejora permanente.",
+					"Target 11 · Brizno can now help you reset with a permanent upgrade.")
+			else:
+				hud.notify("Tercer acto · Blanco 11", "Third act · Target 11")
 		16: hud.notify("Cuarto acto · Blanco 16", "Fourth act · Target 16")
 
 

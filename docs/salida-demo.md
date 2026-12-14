@@ -1,20 +1,31 @@
 # Archers Lop · Salida de la demo en Windows
 
-11 de diciembre de 2026 · Ensayo interno 0.19.0 · [Campaña](../build/versiones/0.19.0/windows/ArchersLop.exe) · [Probar el cierre con un perfil aparte](../build/itch/0.19.0/Probar-prestigio.cmd)
+14 de diciembre de 2026 · Ensayo interno 0.20.0 · [Campaña](../build/versiones/0.20.0/windows/ArchersLop.exe) · [Probar el primer retiro con un perfil aparte](../build/itch/0.20.0/Probar-prestigio.cmd)
 
-**El árbol 20 cierra la demo.** Ahí Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
+**El árbol 20 cierra la demo.** Desde el resumen del 10, Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente antes de la barrera del 11. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
+
+El ensayo 0.20 añade Atados abundantes, una compra que duplica la producción y las flechas de cada envío del taller. Comparar el primer retiro y los viajes por munición con los [resultados y accesos del ensayo](ritmo-demo.md).
 
 ## P0 · Antes de cerrar el juego de la demo
 
 | Orden | Autor | Desarrollo |
 |---|---|---|
 | 1 · Brizno | Completar en español la [despedida y revisión de los siete relatos](textos-de-brizno.md). Marcar cuáles quedan, cuáles salen y cuáles cambian. | Adaptar el inglés, integrar las páginas y probar que se retoman en orden. La primera irreverencia se habilita al romper el primer árbol del regreso. Todavía se usa texto de ensayo únicamente en pruebas. |
-| 2 · Ritmo | Terminar la partida en curso. En los árboles 13–18, anotar qué compra se estaba ahorrando y qué otra parecía valer la pena. En el 20, identificar cuándo recoger flechas empezó a sentirse repetitivo y qué se intentó para volver a disparar. | Contrastar esa experiencia con las mediciones de compras, viajes y esperas. Conservar la posibilidad de sostener tres flechas por suelta a alta cadencia durante un árbol entero. [Pruebas de ritmo](ritmo-demo.md) |
+| 2 · Ritmo | Probar el retiro tras el 10 y comparar los dos accesos al 20. Valorar si la compra reduce la repetición de viajes y deja disfrutar ráfagas más largas. Contrastar la duración con el objetivo de la demo. | Ajustar el coste y el efecto provisional de Atados abundantes según esa prueba. Contrastar la experiencia con las mediciones de compras, viajes y esperas. Conservar la posibilidad de sostener tres flechas por suelta a alta cadencia durante un árbol entero. [Pruebas de ritmo](ritmo-demo.md) |
 | 3 · Lectura | Conseguir una persona que pueda jugar sin indicaciones para la prueba privada. | Contrastar con esa persona el [inicio y los jefes](lectura-demo.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas y entiende dónde apuntar. |
 
 Se demora la publicación si las compras no cambian cómo se juega o si se pierde el recorrido hasta la despedida. Ver los [criterios acordados](decisiones-pendientes.md#corte-de-demo).
 
-### Qué se comprobó en 0.19
+### Qué se comprobó en 0.20
+
+- El primer cobro se habilita tras el 10, se puede posponer y cobrar desde Brizno ante el 11. El recorrido de seis procesos independientes cubre el cobro, la compra, el regreso y la continuidad de una despedida de prueba. Los relatos definitivos siguen pendientes.
+- Atados abundantes, que duplica la producción y el envío de flechas, cuesta 2.000.000 de savia desde el 11. Se verificaron requisitos, cobro, guardado, reembolso, entregas en vuelo y conservación de munición. La ruta de ensayo compra en el 13 y conserva la ventaja de priorizar daño. [Comparación completa](ritmo-demo.md).
+- Pasaron **27 comprobaciones de juego y guardado**. Campaña, sala y estudio arrancaron con idénticos scripts compartidos. El exportador final cerró sin errores ni avisos. Una partida del paquete 0.19 continuó dos veces en 0.20 en el árbol 11, con 509 de savia y la misma vida restante.
+- Se revisaron la invitación y la compra en español e inglés a 1280 × 720. El ZIP público incluye solo campaña, instrucciones y créditos. El kit interno incorpora accesos separados al primer retiro y al árbol 20 con y sin la compra pagada. Su progreso queda aislado del perfil habitual.
+
+[ZIP de campaña 0.20](../build/itch/ArchersLop-0.20.0-demo-win64.zip), SHA-256 `FA6246C117028C7999A59C6CB82F9AA0A0614F9E30C1869A5AEB80E4185F12AF`. [Kit interno 0.20](../build/itch/ArchersLop-0.20.0-prueba-interna-win64.zip), SHA-256 `9B12E5B8CB154201E969F8F919BD979958EAEF560EA5B73F171623D794570A62`. La duración de unos 59 minutos con retiro y compra es una medición del piloto. Coste y efecto siguen sujetos a prueba humana y ajuste de duración.
+
+### Historial · Qué se comprobó en 0.19
 
 - El primer cobro muestra a Brizno saltando y girando en el resumen. Se ve aunque el jugador esté mirando en otra dirección. Con balanceo y vibración en cero queda quieto. Volver de la Vidriera del alba, donde se eligen las mejoras permanentes, o cargar la partida conserva el retrato sin repetir el salto. Se revisó el cierre en ambos idiomas y la Vidriera con los efectos al mínimo.
 - El recorrido de guardado cubre el cobro, la compra y el regreso, incluida una interrupción a mitad de una despedida de prueba. Repetir con el guion definitivo y con una carta pendiente o medallas de un hito anterior.
@@ -22,7 +33,7 @@ Se demora la publicación si las compras no cambian cómo se juega o si se pierd
 - El disparo triple, que consume hasta tres flechas por suelta, se sostuvo durante todo el árbol 9 en una prueba con reserva previa. La ruta corta de compras tarda cerca de dos horas en la simulación. Otra que reinvierte en más niveles baja de una hora y cuarto. Se mantuvieron precios, daño e ingresos para comparar con la partida del autor.
 - La campaña normal conserva la carpeta histórica de guardado. Cerrar la versión anterior antes de abrir otra con el mismo perfil. El [kit interno](../build/itch/ArchersLop-0.19.0-prueba-interna-win64.zip) usa perfiles de prueba por versión. Para terminar una comparación iniciada con 0.18, seguir con su acceso original.
 
-### Verificación de Windows
+### Historial · Verificación de Windows 0.19
 
 Pasaron las 26 comprobaciones de juego y guardado. La campaña, la sala y el estudio arrancaron con los mismos scripts compartidos. Una partida de 0.18 continuó dos veces en 0.19 en el árbol 11, con 509 de savia y la misma vida restante. Los dos ZIP se extrajeron y arrancaron con perfiles de prueba. Godot avisó de tres objetos pendientes al salir durante el empaquetado. El aviso no apareció al abrir los ZIP.
 

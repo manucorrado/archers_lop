@@ -1,8 +1,10 @@
 # Próximas tareas del claro
 
-**10 de diciembre · 0.19.0.** Archers Lop termina la demo en el árbol 20. [Textos para el autor](textos-de-brizno.md) · [Ritmo y compras](ritmo-demo.md) · [Inicio y jefes](lectura-demo.md).
+**14 de diciembre · 0.20.0.** Archers Lop termina la demo en el árbol 20. [Textos para el autor](textos-de-brizno.md) · [Ritmo y compras](ritmo-demo.md) · [Inicio y jefes](lectura-demo.md).
 
-Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. Podés cobrarlas en el resumen o seguir al 11 y volver a Brizno. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+
+Atados abundantes duplica la producción y pasa cada envío de tres a seis flechas por 2.000.000 de savia, desde el 11. Requiere Recogida de hojas, que amplía el radio de recogida. Coste y efecto provisionales para probar el ritmo. [Comparación con retiro temprano](ritmo-demo.md).
 
 El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
 

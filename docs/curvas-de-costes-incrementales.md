@@ -1,6 +1,12 @@
 # Curva de vida, savia y compras del claro
 
-## Economía jugable en 0.18.0
+## Ensayo 0.20.0
+
+El primer prestigio, que reinicia la vuelta con mejoras permanentes, se habilita al romper el 10 para probarlo ante la barrera del 11. Atados abundantes pasa cada envío de tres a seis flechas y duplica la producción, por 2.000.000 de savia desde el 11. Requiere Recogida de hojas, que amplía el radio de recogida. El Atlas queda en 114 nodos y 142 niveles por 742.054.805 de savia.
+
+Coste y efecto provisionales. Con el retiro temprano y la compra, la ruta de daño termina el 20 en unos 59 minutos, incluidos los tramos repetidos. Falta contrastarlo con la duración objetivo y con la experiencia humana. [Comparación completa y accesos](ritmo-demo.md).
+
+## Referencia anterior · Economía de 0.18.0
 
 **Primera vuelta.** Priorizar daño y comprar después abastecimiento básico debe llevar unas dos horas hasta el árbol 20. En 0.18 el [piloto reproducible](../practice/results/lectura.md) tarda **1 h 59 min 41 s**. Invertir primero en el taller que produce flechas lleva 2 h 40 min 03 s. Priorizar daño sin ampliar el suministro lleva 3 h 48 min 47 s. Se conservan la apertura, la escasez de flechas hacia el 5 y la barrera de vida del 11. En 0.16 se ajustó la vida del 12 al 20 por árbol. El último pasó de 83.825.374.000 a 6.700.000.000. Las partidas anteriores conservan la proporción de vida restante, sus compras, el importe pagado a devolver y el saldo. La migración de 0.15 también respeta el último pago de daño para evitar cobrarlo dos veces.
 

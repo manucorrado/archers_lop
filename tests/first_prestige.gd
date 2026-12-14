@@ -13,6 +13,23 @@ func _initialize() -> void:
 		return
 	var run := Run.new()
 	_expect(run.prestige_successor(["damage"]) == null, "The first tree cannot pay prestige")
+	_expect(run.next_prestige_stage() == 10, "The first permanent upgrade precedes the eleventh tree")
+	run.stage = 10
+	run.hp = 1
+	_expect(run.pending_prestige_medals() == 0, "The tenth tree must fall before the first award")
+	run.hp = 0
+	_expect(run.pending_prestige_medals() == 3 and run.prestige_successor(["damage"]) == null,
+			"Three medals become available while the tenth-tree card is still pending")
+	run.prepare_gifts()
+	run.choose_gift(run.gift_offer[0])
+	var early: Run = run.prestige_successor(["damage"])
+	_expect(early != null and early.prestige_medals == 1 and early.prestige_perks == ["damage"],
+			"Choosing the card allows the first retirement at ten")
+	_expect(run.next_knot() and run.stage == 11 and run.pending_prestige_medals() == 3,
+			"Trying the damage barrier preserves the first award")
+	var deferred := Run.new()
+	_expect(deferred.restore_state(run.save_state()) and deferred.prestige_successor(["damage"]) != null,
+			"A save from the eleventh tree can retire through Brizno")
 	run.stage = Run.HEALTH.size()
 	run.hp = 10
 	run.sap = 130
@@ -21,7 +38,7 @@ func _initialize() -> void:
 	run.elapsed = 612.0
 	run.pickup_notices = 4
 	run.fired_after_collect = true
-	_expect(run.pending_prestige_medals() == 0, "Entering the last tree does not pay")
+	_expect(run.pending_prestige_medals() == 3, "The first award can be carried to the last tree")
 	run.damage_part(40, "body", "sentinel")
 	_expect(run.snapshot().pending_prestige_medals == 3, "Breaking the last tree earns three pending medals")
 	_expect(run.prestige_successor(["absent"]) == null, "An unknown choice cannot settle the award")

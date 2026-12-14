@@ -1,18 +1,18 @@
 # Prestigio y Medallas de prestigio
 
-**0.19.0 · 10 de diciembre de 2026.** Prestigiar permite volver al principio con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
+**0.20.0 · 14 de diciembre de 2026.** Prestigiar permite volver al principio con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
 
 > **Pendiente de rediseño para la campaña.** Las medallas extra del 5, 10 y 15 después del primer retiro se mantienen **exclusivamente como ajuste provisional de la demo**. Hay que sustituir ese reparto al ampliar el árbol de Brizno. Quedan por decidir dónde conviene retirarse, cuánto paga avanzar más y cuánto cuesta cada rama. La ampliación y el nuevo reparto pueden esperar hasta después de la demo.
 
 ## Lugar en la campaña
 
-Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
+Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. Podés cobrarlas en el resumen o seguir al 11 y volver a Brizno. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
 
 La dirección elegida es **Vidriera del alba**, una simplificación de [P2](arte-016/p2/index.html) sobre [Anillos de memoria](prestigio-ui/b.html). Conserva los anillos de crecimiento alrededor de Brizno y dibuja ramas lineales con menos ornamento. Cada nodo resume su efecto. Las consecuencias del reinicio se leen al confirmar.
 
 | Cuándo | Qué podés hacer |
 |---|---|
-| Primera rotura del árbol 20 | Elegí **Hablar con Brizno** en el resumen. Hay tres medallas pendientes. Cada rama cuesta dos y admite una compra. Elegí una y guardá la medalla libre. |
+| Primera rotura del árbol 10 | Elegí **Hablar con Brizno** en el resumen. Hay tres medallas pendientes. Cada rama cuesta dos y admite una compra. Elegí una y guardá la medalla libre. |
 | Después del primer retiro | **Provisional.** Romper el 5, el 10 y el 15 aporta una medalla por hito, una sola vez. Tras elegir una carta que modifica el resto de la vuelta, podés usar **Reiniciar con Brizno** si hay premio pendiente o seguir acumulando. Cada nuevo cierre del 20 añade una medalla. |
 | Al cobrar | Reasigná gratis las medallas invertidas y confirmá al menos una rama. Volvés al árbol 1. Se guardan juntas las mejoras permanentes y las medallas libres. La pausa muestra qué llevás. |
 | Si seguís | Conservás el premio pendiente y podés cobrarlo con Brizno en el claro o desde otro resumen con retiro. Empezar de nuevo sin cobrar descarta ese premio. |
@@ -56,6 +56,8 @@ La [lista de mejoras](lista-de-mejoras.md) recoge también nombres alternativos.
 
 El primer recorrido hasta el árbol 20 debe llevar unas dos horas al priorizar daño y después abastecimiento básico. Para el juego completo se mantiene la escala de unos 50 árboles y 2 a 4 horas totales. **Llegar al 100 % en torno a las cuatro horas debe requerir invertir en el árbol de Brizno.** Contar el tiempo desde la partida nueva, incluidos menús, viajes, reinicios, compras y tramos repetidos.
 
+El [ensayo 0.20 de retiro tras el 10 y Atados abundantes](ritmo-demo.md), la compra que duplica el envío y la producción de flechas, completa el 20 en unos 59 minutos. Es un ajuste de prueba que todavía debe reconciliarse con la duración objetivo.
+
 ### Cómo comprobar que el prestigio hace falta
 
 1. Definir qué cuenta para el 100 % y qué barreras se pueden comparar en ambas rutas. Con prestigio, medir el recorrido completo y cuánto cuesta en tiempo cada retiro antes de recuperar el avance perdido.
@@ -94,7 +96,7 @@ Las referencias siguientes mantienen las decisiones del 27 y 28 de noviembre y l
 | --- | --- |
 | P01 | El premio principal es ganar una manera de superar una barrera concreta. El cambio de mecánica o la aceleración se juzgan por lo que permiten hacer ante ese árbol. |
 | P02 | **Usar el blanco 20 solo para la prueba interna.** Revisar el primer acceso como parte central del juego. Probar hitos cada 5, 10 u otra cantidad de árboles y el dilema entre perseguir el siguiente punto o cobrar ante una pared de vida. Registrar en el backlog la build de desarrollo con selector de árbol, daño y monedas ajustables para ensayarlo. |
-| P03 | Al completar el árbol 20 por primera vez, Brizno salta y gira en el resumen, incluso si mirabas hacia otro lado. Con balanceo y vibración en cero queda quieto. La interfaz explica el intercambio. Ver [textos y despedida pendiente](textos-de-brizno.md). Quedan para después la carta, el brillo o el signo de exclamación que acompañen el aviso. |
+| P03 | Al completar el árbol 10 por primera vez, Brizno salta y gira en el resumen, incluso si mirabas hacia otro lado. Con balanceo y vibración en cero queda quieto. La interfaz explica el intercambio. Ver [textos y despedida pendiente](textos-de-brizno.md). Quedan para después la carta, el brillo o el signo de exclamación que acompañen el aviso. |
 | P04–P05 | La prueba paga por rotura. Dos jugadores con los mismos hitos e historial reciben la misma base aunque uno haya gastado toda su savia. Revisar los umbrales de la campaña larga y posibles extras limitados por hazañas. |
 | P06 | Evaluar si cuenta la savia ganada, gastada o conservada. Otra propuesta expresa es **una mejora de prestigio que dé puntos por cada X de savia que todavía se tenga al reiniciar**. Conservar esta posibilidad como bono separado de la base. Comparar su efecto sobre el incentivo para comprar. El umbral, el tope y la existencia del bono siguen abiertos. |
 | P07–P08 | El hito anota el premio inmediatamente como **pendiente**. Al prestigiar, se acredita una sola vez. Tras el primer prestigio se acepta retirarse después de un jefe, viendo el premio proporcional. La primera oportunidad depende todavía de P02. |

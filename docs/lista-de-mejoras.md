@@ -115,6 +115,7 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | --- | --- | --- |
 | **Paso del porteador · Paso con el carcaj cargado** | La build da +6 % de velocidad con al menos cuatro flechas. Probar +15 % mientras quede una. | Jugable. Rediseñar. Atlas y campaña L5 · Ficha 29 · M01 |
 | **Paso ligero** | Acelera la marcha siempre, con el carcaj vacío o lleno. Pasar del 15 % actual a probar +25 %, combinable con otros bonos. | Jugable. Rebalancear. Carta D10 |
+| **Atados abundantes** | Duplica la producción real del taller y las flechas de cada envío, de tres a seis. Se compra por 2.000.000 de savia desde el árbol 11, tras Recogida de hojas. | Ensayo jugable 0.20. Precio y efecto provisionales para reducir viajes en el tramo final. |
 | **Salto al atado** | Mirar un lote y saltar te lleva hasta él. Fuera de esa intención seguís saltando libremente. | Jugable. Atlas · M02–M03 |
 | **Mayor alcance de salto dirigido** | Amplía la distancia desde la que podés saltar hacia las flechas. Entre destinos válidos gana el más alineado con la mira. | A probar. M02–M03 · Familia de movilidad X10 |
 | **Salto encadenado** | Permite dirigir otro salto hacia un segundo lote. | A probar. Definir qué parte corresponde al prestigio. M02 · Familia de movilidad X10 |

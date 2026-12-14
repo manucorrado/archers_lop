@@ -58,7 +58,7 @@ var animate_completion := true
 static func group_for(id: String) -> String:
 	match Paths.family(id).trim_suffix("_step"):
 		"rate", "rate_flat", "recurve", "longbow", "steady", "rain": return "speed"
-		"workshop", "wheel", "capacity", "pickup", "sentinel", "seeds": return "supply"
+		"workshop", "wheel", "capacity", "pickup", "bundles", "sentinel", "seeds": return "supply"
 		"refund", "leap", "pace", "pet": return "utility"
 		_: return "damage"
 

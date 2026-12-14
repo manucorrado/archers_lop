@@ -12,13 +12,21 @@ Probá la Rueda de savia, que duplica la frecuencia de envío de atados de tres
 flechas. Los atados que ya salieron conservan su contenido.
 
 En cualquier partida, E junto a Brizno abre las mejoras permanentes. Otra E
-permite escuchar sus relatos. Las primeras medallas se ganan al romper el 20.
+permite escuchar sus relatos. Las primeras medallas se ganan al romper el 10.
 
 Probar-prestigio.cmd y Probar-guardado.cmd
-Elegí Continuar y después Hablar con Brizno. El guardado de ensayo empieza
-con el árbol 20 roto y tres medallas pendientes para comprar mejoras permanentes.
-Los tiempos de ese resumen son sintéticos. Para comprobar el guardado, confirmá
-una compra, cerrá el juego y volvé a entrar por el mismo acceso.
+Elegí Continuar y Volver al claro. El guardado de ensayo empieza en el árbol 10,
+con un punto de vida restante y su último hueco ya abierto. Dispará al tronco,
+elegí una carta y hablá con Brizno para comprar una mejora permanente.
+Los tiempos y el estado inicial son sintéticos. Para comprobar el guardado,
+confirmá una compra, cerrá el juego y volvé a entrar por el mismo acceso.
+
+Probar-atados-base.cmd y Probar-atados-comprados.cmd
+Elegí Continuar y Volver al claro para jugar el árbol 20 con daño permanente.
+Las dos partidas se ganaron con el mismo recorrido simulado. La segunda compró
+Atados abundantes por 2.000.000 de savia, que duplica la producción y las flechas
+de cada envío del taller. Compará cuánto caminás y cuántos triples encadenás.
+Cada acceso conserva su propio progreso. Los tiempos previos son del simulador.
 
 Mantené override.cfg junto al ejecutable para separar incluso las partidas
 abiertas directamente desde ArchersLop.exe. Los créditos de audio

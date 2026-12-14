@@ -77,7 +77,7 @@ func _test() -> void:
 	var game = current_scene
 	game._start_campaign()
 	await _visit()
-	_check(_has_label("Medallas libres · 0") and _has_label("3 medallas al romper el árbol 20"),
+	_check(_has_label("Medallas libres · 0") and _has_label("3 medallas al romper el árbol 10"),
 		"The first visit explains the first award")
 	for id: String in Run.PRESTIGE_PERKS:
 		var button := game.hud.overlay.find_child(id, true, false) as Button
@@ -89,7 +89,7 @@ func _test() -> void:
 	prefs.bindings.shop = -MOUSE_BUTTON_LEFT
 	prefs.apply_bindings()
 	await _click("English")
-	_check(_has_label("3 medals by breaking tree 20"), "The preview changes language in place")
+	_check(_has_label("3 medals by breaking tree 10"), "The preview changes language in place")
 	await _click("Español")
 	prefs.bindings.shoot = -MOUSE_BUTTON_LEFT
 	prefs.bindings.shop = KEY_E
@@ -109,6 +109,23 @@ func _test() -> void:
 	prefs.bindings.shop = KEY_E
 	prefs.apply_bindings()
 	await _tap(KEY_ESCAPE)
+
+	# A first-time player may inspect the eleventh tree before deciding.
+	# This is also the path taken by campaigns saved before the earlier award.
+	game.run.stage = Run.FIRST_PRESTIGE_STAGE + 1
+	game.run.hp = game.run.max_hp()
+	game._redraw_world()
+	_check(game._save_campaign(), "Save the first lap after passing tree ten")
+	game._resume_campaign(true)
+	await _visit()
+	_check(_has_label("Medallas libres · 3") and _has_label("una mejora permanente"),
+		"Brizno offers the unclaimed first award in a resumed eleventh-tree campaign")
+	_check(not _has_label("sumar otra medalla"), "The first award must not promise a second award in the same lap")
+	await _click("Daño del arco +50 %")
+	await _click("Revisar reinicio")
+	_check(Save.load_campaign().run.stage == 11, "Previewing the early reset preserves the live tree")
+	await _tap(KEY_ESCAPE)
+	await _click("Volver al claro")
 
 	# Return with one active purchase and one medal left. Pass the next
 	# milestone, choose a card and keep playing instead of claiming there.

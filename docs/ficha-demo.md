@@ -24,7 +24,7 @@ Podés montar un taller que fabrica flechas y reparte atados por el claro. Tambi
 
 Algunos troncos se parten y te dejan dos blancos. Otros cambian de punto débil mientras apuntás. Elegí cartas para esa vuelta y probá distintas compras contra el mismo árbol. Cuando vuelvas al sendero, acercate a Brizno. El mensajero te muestra las mejoras que podés conservar al empezar otra vuelta.
 
-La demo llega hasta el árbol 20 y permite probar ese reinicio. Podés guardar y seguir otro día.
+La demo llega hasta el árbol 20. Al terminar el 10 podés reiniciar con una mejora permanente y probarla contra los siguientes árboles. Podés guardar y seguir otro día.
 
 **Para jugar**
 
@@ -46,7 +46,7 @@ You can build a workshop that makes arrows and sends bundles out across the clea
 
 Some trunks split into two separate targets. Others shift their weak spot as you aim. Pick cards for the current run and try different upgrades against the same tree. When you get back to the path, stop by Brizno. This little messenger can show you which upgrades you can carry into a new run.
 
-The demo ends at tree 20 and lets you try that first reset. You can save and come back another day.
+The demo ends at tree 20. After tree 10, you can reset with a permanent upgrade and try it against the next trees. You can save and come back another day.
 
 **How to play**
 

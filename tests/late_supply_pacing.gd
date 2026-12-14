@@ -5,6 +5,7 @@ extends SceneTree
 const Pilot := preload("res://practice/route_pilot.gd")
 
 class SupplyPilot extends Pilot:
+	var buy_bundles := false
 	# A zero goal uses the original pilot, which goes to the nearest pile.
 	var refill_goal := 0
 	var walking := false
@@ -19,6 +20,11 @@ class SupplyPilot extends Pilot:
 	var longest_gap := 0.0
 	var triple_chain := 0
 	var longest_chain := 0
+
+	func _build_plan(route: String) -> void:
+		super(route)
+		if buy_bundles:
+			plan.insert(plan.rfind("damage_mult"), "bundles")
 
 	func _walk(to: Vector3) -> void:
 		walking = true
@@ -103,6 +109,24 @@ func _initialize() -> void:
 	var first := SupplyPilot.new()
 	if not _measure("primera", first):
 		return
+	var early := Pilot.new()
+	if not early.simulate("dano_con_apoyo", 10):
+		_fail(early.failure)
+		return
+	for buy_bundles: bool in [false, true]:
+		var direct := SupplyPilot.new()
+		direct.buy_bundles = buy_bundles
+		if buy_bundles and not _measure("primera_con_atados", direct):
+			return
+		var replay := SupplyPilot.new()
+		replay.run = early.run.prestige_successor(["damage"])
+		replay.buy_bundles = buy_bundles
+		if replay.run == null:
+			_fail("El primer retiro debe estar disponible después del árbol 10")
+			return
+		if not _measure("retiro10_atados_%s" % buy_bundles, replay):
+			return
+		print("tiempo_con_retiro=", early.total_time + replay.total_time)
 	for perk: String in first.run.PRESTIGE_PERKS:
 		var second := SupplyPilot.new()
 		second.run = first.run.prestige_successor([perk])
@@ -129,6 +153,10 @@ func _measure(label: String, pilot: SupplyPilot) -> bool:
 		label, pilot.total_time, tree.active_s, tree.empty_s, tree.walking_s, pilot.walking_empty, pilot.waiting_empty,
 		pilot.other_empty, pilot.dry_spells, pilot.longest_dry, pilot.longest_gap, tree.triples,
 		tree.volleys, tree.workshop_collected, pilot.longest_chain])
+	for row: Dictionary in pilot.rows:
+		if "bundles/1" in row.buys:
+			print("  Atados abundantes comprados árbol=", row.tree, " saldo_inicial=", row.sap_start,
+				" gasto_total=", row.spent, " coste=", Pilot.Run.TREE.bundles.costs[0])
 	return true
 
 func _fail(reason: String) -> bool:

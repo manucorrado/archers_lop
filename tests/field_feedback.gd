@@ -56,8 +56,8 @@ func exercise() -> void:
 		var remaining := restored.hp
 		check(restored.restore_state(restored.save_state()) and restored.hp == remaining, "Scale only once")
 		old.hp = 1
-		check(restored.restore_state(old) and restored.hp == 1 and restored.pending_prestige_medals() == 0,
-				"Migration cannot finish a live tree")
+		check(restored.restore_state(old) and restored.hp == 1 and restored.pending_prestige_medals() == 3,
+				"Migration preserves the live tree and the first award earned at tree 10")
 		old.hp = 0
 		check(restored.restore_state(old) and restored.hp == 0, "Completed trees stay broken")
 	var boundary := run.save_state()

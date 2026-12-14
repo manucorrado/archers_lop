@@ -1,6 +1,6 @@
 # Plan de producción del claro
 
-**10 de diciembre · 0.19.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 20. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
+**14 de diciembre · 0.20.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. En ese resumen podés reiniciar antes de enfrentarte al 11 o seguir con las medallas pendientes. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Desde el 11 se mantiene la [tasa de savia por daño del árbol 10](curvas-de-costes-incrementales.md).
 
 El prestigio permite reiniciar con mejoras permanentes. Para la demo se mantienen las medallas intermedias de los árboles 5, 10 y 15 **solo de forma provisional**.
 

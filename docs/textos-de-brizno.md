@@ -1,6 +1,6 @@
 # Archers Lop · Textos de Brizno
 
-**10 de diciembre de 2026.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor. Lo que aparece al romper el árbol 20 son indicaciones de la interfaz.
+**14 de diciembre de 2026.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor. La invitación al primer reinicio aparece al romper el 10 y usa textos de interfaz.
 
 Podés escribir acá mismo. Debajo de cada relato anotá «queda», «sacar» o el reemplazo en español. Si querés un corte de página, dejá una línea en blanco. Nos ocupamos de adaptar el inglés y pasar los cambios al juego. Los títulos cortos de esta hoja son para ubicarnos durante la revisión.
 
@@ -8,7 +8,7 @@ Podés escribir acá mismo. Debajo de cada relato anotá «queda», «sacar» o 
 
 ## Despedida pendiente
 
-**Al romper el árbol 20**, último árbol de la demo, Brizno todavía es afable. En el resumen da un salto con giro junto a «Fin de la demo» para señalar que ya podés cobrar las primeras tres medallas. El gesto se ve una vez. Con «Balanceo y vibración» en 0 %, Brizno aparece quieto.
+**Al romper el árbol 10**, antes de la barrera del 11, Brizno todavía es afable. En el resumen da un salto con giro junto a la invitación al prestigio para señalar que ya podés cobrar las primeras tres medallas. El gesto se ve una vez. Con «Balanceo y vibración» en 0 %, Brizno aparece quieto.
 
 El botón «Hablar con Brizno» abre la **Vidriera del alba**, donde gastás las medallas en mejoras de **prestigio**. Al reiniciar, esas mejoras acompañan al jugador desde el primer árbol. Hoy la pantalla explica el intercambio sin un parlamento de Brizno.
 
@@ -151,19 +151,23 @@ Las **medallas** pagan las mejoras permanentes. Los valores muestran ejemplos de
 
 | Español | Inglés |
 |---|---|
+| Brizno te espera | Brizno is waiting |
 | Fin de la demo | Demo complete |
 | Medallas por cobrar · 3 | Medals to claim · 3 |
 | Hablar con Brizno | Talk to Brizno |
+| Podés probar el próximo árbol y volver a Brizno cuando quieras. | Try the next tree and return to Brizno whenever you choose. |
+| Blanco 11 · Brizno ya puede ayudarte a reiniciar con una mejora permanente. | Target 11 · Brizno can now help you reset with a permanent upgrade. |
 | Reiniciar con Brizno · +1 | Reset with Brizno · +1 |
 | Si seguís, conservás lo pendiente hasta el próximo jefe. | Continue to carry pending medals to the next boss. |
-| PRESTIGIO   ·   ÁRBOL 20 | PRESTIGE   ·   TREE 20 |
+| PRESTIGIO   ·   ÁRBOL 10 | PRESTIGE   ·   TREE 10 |
 | Vidriera del alba | Dawn in stained glass |
 | Al reiniciar con Brizno, conservás las mejoras que elijas. | Reset with Brizno to keep the upgrades you choose. |
+| Podés volver al árbol 1 con una mejora permanente. | Return to tree 1 with a permanent upgrade. |
 | Podés reiniciar ahora o seguir hasta el árbol 10 para sumar otra medalla. | Reset now or break tree 10 to earn another medal. |
 | Medallas libres · 3 | Free medals · 3 |
-| En mano 0 · Invertidas 0 · Hasta el árbol 20 +3 · Selección −0 | Held 0 · Invested 0 · Tree 20 +3 · Selection −0 |
+| En mano 0 · Invertidas 0 · Hasta el árbol 10 +3 · Selección −0 | Held 0 · Invested 0 · Tree 10 +3 · Selection −0 |
 | +3 en esta vuelta | +3 this run |
-| Ganás tus primeras 3 medallas al romper el árbol 20. | Earn your first 3 medals by breaking tree 20. |
+| Ganás tus primeras 3 medallas al romper el árbol 10. | Earn your first 3 medals by breaking tree 10. |
 | Próxima medalla al romper el árbol 5. | Next medal at tree 5. |
 | Daño del arco +50 % | Bow damage +50% |
 | Cadencia del arco +50 % | Bow firing rate +50% |

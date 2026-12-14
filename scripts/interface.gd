@@ -39,10 +39,11 @@ const UPGRADES := {
 	"damage": ["Daño por flecha", "Arrow damage", "Cada nivel suma un 20 % del daño base del arco. En el nivel 10 salen hasta tres flechas por disparo.", "Each level adds 20% of your bow’s base damage. At level 10, release up to three arrows per shot."],
 	"workshop": ["Taller de flechas", "Arrow workshop", "Construí un taller que lanza atados de tres flechas por el claro.", "Build a workshop that launches bundles of three arrows across the clearing."],
 	"capacity": ["Carcaj de viaje", "Travel quiver", "Llevá 16 flechas más por cada nivel.", "Carry 16 extra arrows per level."],
+	"bundles": ["Atados abundantes", "Abundant bundles", "El taller envía 6 flechas por atado y produce el doble. Cada puesto acumula más flechas entre visitas.", "The workshop sends 6 arrows per bundle and doubles its output. Each landing stores more arrows between visits."],
 	"rate": ["Velocidad de ataque", "Attack speed", "Cada nivel suma un 12 % de la cadencia base de tu arco.", "Each level adds 12% of your bow’s base firing rate."],
 	"damage_step": ["Punta reforzada", "Reinforced tip", "Sumá 1 de daño base por flecha antes de aplicar los multiplicadores.", "Add 1 base damage per arrow before multipliers."],
 	"rate_step": ["Suelta ágil", "Quick release", "Sumá un 2 % de la cadencia base de tu arco.", "Add 2% of your bow’s base firing rate."],
-	"wheel_step": ["Engranaje del taller", "Workshop gearing", "El taller produce 0,025 flechas más por segundo.", "The workshop produces an extra 0.025 arrows per second."],
+	"wheel_step": ["Engranaje del taller", "Workshop gearing", "Sumá 0,025 flechas/s a la producción base del taller.", "Add 0.025 arrows/s to the workshop’s base output."],
 	"damage_mult": ["Potencia multiplicada", "Compound power", "Cada nivel multiplica por 1,2 el daño que ya tiene cada flecha.", "Each level multiplies your existing arrow damage by 1.2."],
 	"rate_flat": ["Disparo adicional", "Extra shot", "Cada nivel agrega un disparo por segundo a cualquiera de tus arcos.", "Each level adds one shot per second to any bow."],
 	"weak": ["Ojo de veta", "Grain eye", "Duplicá el daño de tus flechas al acertar en el punto débil.", "Deal double arrow damage when you hit a weak point."],
@@ -879,8 +880,12 @@ func _build_prestige(cover: Control) -> void:
 		var hint := _t("Al reiniciar con Brizno, conservás las mejoras que elijas.",
 			"Reset with Brizno to keep the upgrades you choose.")
 		if not preview:
-			hint = _t("Podés reiniciar ahora o seguir hasta el árbol %d para sumar otra medalla.",
-				"Reset now or break tree %d to earn another medal.") % values.next_prestige_stage
+			if invested == 0:
+				hint = _t("Podés volver al árbol 1 con una mejora permanente.",
+					"Return to tree 1 with a permanent upgrade.")
+			else:
+				hint = _t("Podés reiniciar ahora o seguir hasta el árbol %d para sumar otra medalla.",
+					"Reset now or break tree %d to earn another medal.") % values.next_prestige_stage
 		_label(title, hint, 18, PrestigeTree.DIM)
 	var purse := _stack(heading, 1)
 	purse.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -980,6 +985,7 @@ func _build_end(summary: Control, actions: Control) -> void:
 	var stage := int(values.get("stage", 5))
 	var can_continue := bool(values.get("can_continue_act", false))
 	var prestige_available := int(values.get("pending_prestige_medals", 0)) > 0
+	var first_prestige: bool = prestige_available and values.get("prestige_perks", []).is_empty()
 	var title := _t("%s completado", "%s complete") % _act_name(stage) if can_continue else _t("El claro es tuyo", "The clearing is yours")
 	_label(summary, title, 38, INK, title_font)
 	_label(summary, _t("%d blancos rotos", "%d targets broken") % stage, 20, MUTED)
@@ -987,21 +993,26 @@ func _build_end(summary: Control, actions: Control) -> void:
 	end_stats = _label(summary, "", 18, INK)
 	end_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	end_stats.add_theme_constant_override("line_spacing", 5)
-	if prestige_available and not can_continue:
+	if prestige_available and (first_prestige or not can_continue):
 		var heading := _row(actions, 8)
 		var caption := _stack(heading, 0)
 		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		caption.alignment = BoxContainer.ALIGNMENT_CENTER
-		_label(caption, _t("Fin de la demo", "Demo complete"), 34, INK, title_font)
+		var heading_text := _t("Brizno te espera", "Brizno is waiting") if can_continue else _t("Fin de la demo", "Demo complete")
+		_label(caption, heading_text, 34, INK, title_font)
 		_label(caption, _t("Medallas por cobrar · %d", "Medals to claim · %d") % values.pending_prestige_medals, 18, MUTED)
 		invitation = Invitation.new()
 		heading.add_child(invitation)
 	else:
 		_label(actions, _t("Tu vuelta", "Your run"), 34, INK, title_font)
 	if can_continue:
-		var proceed := _entry(actions, _t("Continuar al blanco %d", "Continue to target %d") % (stage + 1), next_act_requested.emit, "lead")
-		proceed.grab_focus()
-		if not values.get("prestige_perks", []).is_empty():
+		if first_prestige:
+			_entry(actions, _t("Hablar con Brizno", "Talk to Brizno"), _open_submenu.bind("prestige"), "lead").grab_focus()
+			_label(actions, _t("Podés probar el próximo árbol y volver a Brizno cuando quieras.",
+				"Try the next tree and return to Brizno whenever you choose."), 16, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var proceed := _entry(actions, _t("Continuar al blanco %d", "Continue to target %d") % (stage + 1), next_act_requested.emit, "action" if first_prestige else "lead")
+		if not first_prestige:
+			proceed.grab_focus()
 			if prestige_available:
 				_entry(actions, _t("Reiniciar con Brizno · +%d", "Reset with Brizno · +%d") % values.pending_prestige_medals,
 					_open_submenu.bind("prestige"), "action")
@@ -1249,6 +1260,7 @@ func _effect_values(id: String, offer: Dictionary) -> String:
 		"seeds": name_tag = _t("Flechas por semilla", "Arrows per seed")
 		"rain": name_tag = _t("Flechas extra por flecha", "Extra arrows per arrow")
 		"capacity": name_tag = _t("Capacidad", "Capacity")
+		"bundles": name_tag = _t("Flechas por atado", "Arrows per bundle")
 		"weak":
 			name_tag = _t("Punto débil", "Weak point")
 			prefix = "×"
@@ -1290,6 +1302,8 @@ func _update_offer(id: String, offer: Dictionary) -> void:
 
 	var lines := PackedStringArray()
 	if not bool(offer.maxed):
+		if int(values.get("stage", 1)) < int(offer.get("stage", 1)):
+			lines.append(_t("Disponible desde el árbol %d.", "Available from tree %d.") % offer.stage)
 		for keys: Array in [["requires", "rank_required"], ["extra_requires", "extra_rank_required"]]:
 			var parent := str(offer.get(keys[0], ""))
 			if parent.is_empty():

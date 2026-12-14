@@ -90,6 +90,7 @@ const VERTICES := {
 
 	# Quiver mouth. Every rung meets a socket on each side.
 	"pickup": [550, 436, "capacity"],
+	"bundles": [569, 488, "pickup"],
 	"leap": [584, 397, "pickup"],
 	"damage_step_17": [615, 415, "leap"],
 	"damage_step_18": [644, 436, "damage_step_17"],
@@ -173,6 +174,7 @@ const COSTS := {
 	"weak": [14], "workshop": [17], "refund": [6], "recurve": [100], "longbow": [3200],
 	"spark": [18], "crit": [400], "combo": [100], "rain": [6400], "steady": [200],
 	"wheel": [21], "capacity": [7, 24], "pickup": [67], "pace": [67], "leap": [400],
+	"bundles": [2_000_000],
 	# After tree 11 the damage route can afford the next multiplier and the
 	# first extra release together. Later releases add a fixed 4,096,000.
 	"pet": [3_276_800], "damage_mult": [6400, 832_000, 108_160_000],
@@ -219,4 +221,5 @@ static func build_tree() -> Dictionary:
 		tree[id] = {"parent": parent, "costs": costs, "family": family(id)}
 	tree.pet.extra_parent = "damage"
 	tree.pet.extra_rank = 10
+	tree.bundles.stage = 11
 	return tree

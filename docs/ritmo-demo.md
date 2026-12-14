@@ -1,6 +1,45 @@
 # Archers Lop · Ritmo hasta el árbol 20
 
-11 de diciembre de 2026 · Pruebas sobre la versión 0.19.0
+14 de diciembre de 2026 · Ensayo jugable 0.20.0
+
+## Primer retiro antes del 20 y compra de abastecimiento
+
+El **prestigio** permite volver al árbol 1 conservando mejoras permanentes. En este ensayo, las primeras tres medallas se habilitan al romper el **árbol 10**. La referencia es el salto de resistencia del 11, donde la ruta de daño y abastecimiento básico pasa de unos 35 segundos por árbol a unos siete minutos. Es un hito fijo de esta versión, no una detección del DPS de cada jugador. Se puede seguir al 11, comprobar la dificultad y volver a Brizno para reiniciar.
+
+**Atados abundantes** es una compra nueva del Atlas, el árbol de mejoras de una vuelta. Pasa de tres a seis flechas por envío y duplica la producción, manteniendo el intervalo de reparto. Cuesta **2.000.000 de savia**, está disponible desde el 11 y requiere **Recogida de hojas**, que amplía el radio para levantar flechas. La ruta comparada la paga al entrar al 13 con 4.410.605 de savia. El coste y el multiplicador son provisionales.
+
+### Comparación con el mismo plan de daño
+
+El retiro elige **Daño del arco +50 %**, que reduce los impactos necesarios para romper cada árbol. Conservamos la semilla 1129, el resto del orden de compras y la regla de recoger el montón más cercano. Los tiempos totales incluyen la primera subida al 10, el reinicio y la vuelta desde el 1 cuando corresponde.
+
+| Ruta | Tiempo hasta completar el 20 | Caminata durante el 20 | Carcaj vacío en el 20 | Mayor ráfaga de triples |
+|---|---:|---:|---:|---:|
+| Sin retiro ni compra nueva | 1 h 59 min 41 s | 21 min 26 s | 14 min 43 s | 6 |
+| Retiro tras el 10, sin compra nueva | 1 h 30 min 13 s | 14 min 10 s | 9 min 42 s | 5 |
+| Sin retiro, con Atados abundantes | 1 h 12 min 11 s | 9 min 54 s | 6 min 25 s | 14 |
+| Retiro tras el 10 y Atados abundantes | **58 min 44 s** | **6 min 36 s** | **4 min 30 s** | **10** |
+
+La compra reduce **53,4 % la caminata del 20** después del retiro y duplica de cinco a diez las sueltas triples seguidas a la cadencia disponible. El combate final pasa de 14 min 44 s a 7 min 26 s. El tiempo sin flechas baja 53,6 %. El arquero sigue caminando durante buena parte del combate, así que la prueba humana debe valorar también cuántas veces repite el viaje y cómo se siente.
+
+Aumentar el lote también aumenta la producción. Por eso esta comparación mide el efecto conjunto de abastecimiento y recogida. El control de priorizar taller con la misma compra tarda 1 h 56 min 38 s, frente a 1 h 12 min 11 s priorizando daño con abastecimiento. Se conserva la ventaja de la ruta de daño.
+
+**Pendiente de balance.** La combinación de retiro temprano y compra acorta mucho el objetivo anterior de unas dos horas para la demo. Este ensayo comprueba la mejora del ritmo. Falta jugarlo y decidir cuánto conservar antes de cerrar los precios. Tampoco demuestra todavía que el prestigio sea necesario para completar los 50 árboles en unas cuatro horas. Las medallas de regreso continúan señaladas como provisionales.
+
+### Accesos para jugar la comparación
+
+- [Probar el primer retiro](../build/itch/0.20.0/Probar-prestigio.cmd) deja el árbol 10 a un golpe. Romperlo, elegir carta y hablar con Brizno para comprar una mejora permanente. También permite continuar al 11 y volver después.
+- [Árbol 20 sin Atados abundantes](../build/itch/0.20.0/Probar-atados-base.cmd).
+- [Árbol 20 con Atados abundantes](../build/itch/0.20.0/Probar-atados-comprados.cmd).
+
+Elegir **Continuar** en los dos últimos accesos. Cada uno tiene un perfil separado de la campaña y del otro ensayo. Ambos guardados llegan al 20 mediante la ruta simulada, después del retiro del 10 con daño permanente. La compra se paga en el 13. El saldo y las reservas de munición de cada guardado reflejan esa vuelta, por lo que pueden diferir al iniciar el 20. Los accesos conservan el avance al cerrar.
+
+### Alcance de las cifras
+
+Son mediciones del piloto con puntería y recorridos programados. Incluyen desplazamientos, producción y tiempo modelado de cartas y compras, pero no la lectura de relatos ni el tiempo humano para decidir. La mayor ráfaga cuenta sueltas de tres flechas consecutivas sin retrasar la cadencia. No promete sostenerlas durante todo el árbol. [Prueba reproducible](../tests/late_supply_pacing.gd) · [Preparación de guardados pagados](../tests/windows/prepare_supply_trials.gd)
+
+## Resultados anteriores · 0.19
+
+Las secciones siguientes conservan las mediciones del 11 de diciembre. En esa versión el primer retiro se habilitaba al completar el 20 y todavía no existía Atados abundantes.
 
 ## Primera vuelta y regresos
 
@@ -33,7 +72,7 @@ Con daño permanente, la ruta de ahorro también atraviesa los árboles 13–18 
 | Al terminar el 10 | 10 min 17 s | 1 h 19 min 56 s | 1 h 30 min 13 s |
 | Al terminar el 15 | 51 min 34 s | 1 h 19 min 56 s | 2 h 11 min 30 s |
 
-Para la demo, mantener el primer retiro en el 20 conserva el encuentro acordado con Brizno. Adelantarlo al 15 haría repetir bastante juego para obtener la ventaja. La alternativa en el 10 merece un ensayo para la campaña completa, donde también habrá que medir el tiempo necesario para conseguir cada mejora permanente. [Reglas del retiro](prestigio.md)
+La propuesta de mantener el primer retiro en el 20 quedó sustituida por el ensayo 0.20 descrito arriba. El coste de repetir la primera vuelta favoreció probar el retiro tras el 10. [Reglas del retiro](prestigio.md)
 
 ### Qué hacía el arquero cuando se quedaba sin flechas
 

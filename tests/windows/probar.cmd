@@ -7,10 +7,15 @@ set "APPDATA=%LOCALAPPDATA%\ArchersLop\Pruebas\@VERSION@\@PROFILE@"
 set "PERFIL=%APPDATA%\ArchersLop-Prueba-@VERSION@"
 if not exist "%PERFIL%\" mkdir "%PERFIL%"
 if not exist "%PERFIL%\" goto error
-if /i not "@PROFILE@"=="prestigio" if /i not "@PROFILE@"=="guardado" goto jugar
+set "ESCENARIO="
+if /i "@PROFILE@"=="prestigio" set "ESCENARIO=arbol10"
+if /i "@PROFILE@"=="guardado" set "ESCENARIO=arbol10"
+if /i "@PROFILE@"=="atados-base" set "ESCENARIO=atados-base"
+if /i "@PROFILE@"=="atados-comprados" set "ESCENARIO=atados-comprados"
+if not defined ESCENARIO goto jugar
 if exist "%PERFIL%\campaign-a.save" goto jugar
 if exist "%PERFIL%\campaign-b.save" goto jugar
-copy /b "%~dp0datos\arbol20.save" "%PERFIL%\campaign-a.save" >nul
+copy /b "%~dp0datos\%ESCENARIO%.save" "%PERFIL%\campaign-a.save" >nul
 if errorlevel 1 goto error
 
 :jugar
