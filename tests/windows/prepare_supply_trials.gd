@@ -1,16 +1,16 @@
 extends SceneTree
-## Earn both tree-20 trial states through the same route and first retirement.
+## Earn all three tree-20 trial states through the same route and first retirement.
 ## Run from the isolated export source before packaging the campaign.
 
 const Pilot := preload("res://practice/route_pilot.gd")
 const Save := preload("res://scripts/save_data.gd")
 
 class TrialPilot extends Pilot:
-	var buy_bundles := false
+	var bundle_levels := 0
 
 	func _build_plan(route: String) -> void:
 		super(route)
-		if buy_bundles:
+		for i in bundle_levels:
 			plan.insert(plan.rfind("damage_mult"), "bundles")
 
 	func open_final_tree() -> bool:
@@ -32,17 +32,18 @@ func _initialize() -> void:
 	if not first.simulate("dano_con_apoyo", Pilot.Run.FIRST_PRESTIGE_STAGE):
 		_fail(first.failure)
 		return
-	for with_purchase: bool in [false, true]:
+	var names := ["atados-base", "atados-intermedio", "atados-comprados"]
+	for level in names.size():
 		var trial := TrialPilot.new()
-		trial.buy_bundles = with_purchase
+		trial.bundle_levels = level
 		trial.run = first.run.prestige_successor(["damage"])
 		if trial.run == null or not trial.simulate("dano_con_apoyo", 19) or not trial.open_final_tree():
 			_fail("Could not earn a tree-20 checkpoint through the first retirement")
 			return
-		if trial.run.rank_of("bundles") != int(with_purchase):
+		if trial.run.rank_of("bundles") != level or trial.run.paid_prices.get("bundles", []) != Pilot.Run.TREE.bundles.costs.slice(0, level):
 			_fail("The trial did not purchase its assigned supply upgrade")
 			return
-		var name := "atados-comprados" if with_purchase else "atados-base"
+		var name: String = names[level]
 		var directory := folder.path_join(name)
 		var aim := trial.pos.direction_to(Pilot.Clearing.TARGET_POSITION)
 		var checkpoint := {"run": trial.run.save_state(),

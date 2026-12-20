@@ -1,9 +1,17 @@
 extends RefCounted
 ## Reglas y estado de los cuatro actos del claro.
 
-# Keep the opening and the first supply wall. The late targets are tuned
-# individually against the measured damage route, including collection time.
-const HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 357311,
+# Encounter length belongs to the target, never to the weapon. These values
+# approximate the previous hit counts without granting free damage on each tree.
+const HEALTH := [160, 540, 900, 1_440, 3_640, 2_520, 3_400, 3_990, 5_060, 8_250,
+	522_500, 579_627, 618_023, 713_703, 1_052_911, 771_336, 918_843, 1_183_074,
+	1_343_433, 2_349_885]
+const SAP_BUDGET := [20, 23, 53, 120, 378, 587, 1_280, 2_773, 5_973, 20_239,
+	1_948_338, 3_285_266, 5_324_398, 9_346_017, 20_957_737, 23_336_723,
+	42_255_329, 82_698_097, 142_739_182, 379_504_969]
+# Through 0.20 all attacks were multiplied by 1.52 for every tree passed.
+# These original units are only needed to convert old saves.
+const LEGACY_HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 357311,
 	34_397_100, 58_000_000, 94_000_000, 165_000_000, 370_000_000, 412_000_000,
 	746_000_000, 1_460_000_000, 2_520_000_000, 6_700_000_000]
 # Targets 11–20 originally had these values. The next revision multiplied
@@ -11,18 +19,12 @@ const HEALTH := [160, 821, 2079, 5057, 19430, 20446, 41932, 74796, 144178, 35731
 const ORIGINAL_LATE_HEALTH := [343971, 682439, 1241118, 2224036, 5675221, 5405481,
 	10656062, 19868582, 35171092, 83825374]
 const PICKUP_NOTICE_LIMIT := 5
-# Through N10 the opening keeps its original payouts. Beyond that point
-# the same amount of effective damage must always earn as much as at N10.
-const OPENING_SAP := [20, 23, 53, 120, 378, 587, 1280, 2773, 5973, 20_239]
 const LEGACY_LATE_SAP := [26_880, 56_320, 117_760, 245_760, 724_077, 1_064_960,
 	5_488_640, 11_141_120, 19_333_120, 19_660_800]
-static var SAP_BUDGET := _sap_budgets()
-static var POWER := _stage_powers()
 const SHOT_INTERVAL := 1.0
 const PICKUP_RADIUS := 1.5
 const WORKSHOP_RATE := 1.25
 const WORKSHOP_BATCH := 3
-const ABUNDANT_BATCH := 6
 const LEGACY_WHEEL_BATCH := 6
 const WORKSHOP_FLIGHT := 0.8
 const LANDING_COUNT := 4
@@ -62,6 +64,8 @@ var reverse_fractures := false
 var _prior_hint_seconds := 0.0
 var _farewell_from_prior_lap := false
 var sap := 0
+# Preserve the exact old payout even when converted HP rounds to a nearby point.
+var _migrated_combat_paid := -1
 var arrows := 24
 var ranks: Dictionary = {}
 var paid_prices: Dictionary = {}
@@ -139,30 +143,23 @@ var _session_focused := true
 var _at_workshop := false
 
 
-static func _sap_budgets() -> Array:
-	var result := OPENING_SAP.duplicate()
-	for i in range(OPENING_SAP.size(), HEALTH.size()):
-		@warning_ignore("integer_division")
-		var total: int = HEALTH[i] * int(OPENING_SAP.back()) / HEALTH[OPENING_SAP.size() - 1]
-		result.append(total)
-	return result
+static func _combat_budget(tree: int) -> int:
+	@warning_ignore("integer_division")
+	return SAP_BUDGET[tree - 1] * 9 / 10
 
 
 # Round the cumulative damage payment once. The last hit also earns the
 # remaining share of the total (about 10%). No per-hit minimum or lost dust.
 static func _sap_for_damage(tree: int, removed: int) -> int:
-	var basis := mini(tree, OPENING_SAP.size()) - 1
 	@warning_ignore("integer_division")
-	var combat: int = OPENING_SAP[basis] * 9 / 10
-	@warning_ignore("integer_division")
-	return removed * combat / HEALTH[basis]
+	return removed * _combat_budget(tree) / HEALTH[tree - 1]
 
 
-static func _stage_powers() -> Array[float]:
-	var powers: Array[float] = []
-	for exponent in HEALTH.size():
-		powers.append(pow(1.52, exponent))
-	return powers
+func sap_progress() -> float:
+	if hp <= 0:
+		return 0.0
+	var maximum := max_hp()
+	return float(((maximum - hp) * _combat_budget(stage)) % maximum) / maximum
 
 
 func sample_session(monotonic_us: int) -> void:
@@ -311,7 +308,7 @@ func _bow_power(weapon: String, rank: int, weak_spot := false) -> float:
 		base = 11.0
 	base *= 1.0 + 0.2 * rank
 	base += _family_ranks("damage_step")
-	base *= pow(1.2, rank_of("damage_mult")) * POWER[stage - 1]
+	base *= pow(1.2, rank_of("damage_mult"))
 	if "damage" in prestige_perks:
 		base *= 1.5
 	if has_gift("D04"):
@@ -383,13 +380,24 @@ func pickup_radius() -> float:
 
 
 func production_rate() -> float:
-	var gears := _family_ranks("wheel_step") + rank_of(Paths.SENTINEL_NODE) + rank_of(Paths.SEED_NODE)
-	var base := WORKSHOP_RATE * (1 + rank_of("wheel")) + 0.025 * gears
+	return _workshop_output(rank_of("wheel"), _gear_count())
+
+
+func _gear_count() -> int:
+	return _family_ranks("wheel_step") + rank_of(Paths.SENTINEL_NODE) + rank_of(Paths.SEED_NODE)
+
+
+func _workshop_output(wheel_rank: int, gears: int) -> float:
+	var base := WORKSHOP_RATE * (1 + wheel_rank) + 0.025 * gears
 	return base * (float(workshop_batch_size()) / WORKSHOP_BATCH) * (1.3 if has_gift("D03") else 1.0)
 
 
 func workshop_batch_size() -> int:
-	return ABUNDANT_BATCH if rank_of("bundles") > 0 else WORKSHOP_BATCH
+	return _bundle_size(rank_of("bundles"))
+
+
+static func _bundle_size(rank: int) -> int:
+	return WORKSHOP_BATCH * (1 + rank)
 
 
 func _family_ranks(family: String) -> int:
@@ -408,22 +416,22 @@ func combo_delay() -> float:
 	return (4.5 if has_gift("D14") else 2.5) + rank_of("combo")
 
 
-func _rank_value(id: String, rank: int) -> float:
+func _rank_value(id: String, rank: int, gears: int) -> float:
 	match Paths.family(id):
 		"damage": return roundi(_bow_power("branch", rank))
 		"rate": return 12 * rank
 		"damage_mult": return pow(1.2, rank)
 		"rate_flat", "damage_step": return rank
 		"rate_step": return 2 * rank
-		"wheel_step": return 0.025 * rank * float(workshop_batch_size()) / WORKSHOP_BATCH
-		"bundles": return ABUNDANT_BATCH if rank > 0 else WORKSHOP_BATCH
+		"wheel_step": return _workshop_output(rank_of("wheel"), gears + rank - rank_of(id))
+		"bundles": return _bundle_size(rank)
 		"sentinel": return SENTINEL_CAPACITY * rank
 		"seeds": return ARROWS_PER_SEED * rank
 		"weak": return 1.5 + 0.5 * rank + (0.5 if has_gift("D05") else 0.0)
 		"recurve": return 1.0 if rank == 0 else 2.5
-		"workshop": return WORKSHOP_RATE * rank * (1 + rank_of("wheel")) * float(workshop_batch_size()) / WORKSHOP_BATCH
+		"workshop": return _workshop_output(rank_of("wheel"), gears) * rank
 		"capacity": return 24 + 16 * rank
-		"wheel": return WORKSHOP_RATE * (1 + rank) * float(workshop_batch_size()) / WORKSHOP_BATCH
+		"wheel": return _workshop_output(rank, gears)
 		"pickup": return PICKUP_RADIUS + 0.75 * rank
 		"pace": return 6 * rank
 		"spark": return 20 * rank
@@ -437,6 +445,7 @@ func _rank_value(id: String, rank: int) -> float:
 
 
 func offers() -> Dictionary:
+	var gears := _gear_count()
 	var result := {}
 	for id: String in TREE:
 		var rule: Dictionary = TREE[id]
@@ -455,7 +464,7 @@ func offers() -> Dictionary:
 			"requirement_met": allowed, "maxed": maxed, "owned": rank > 0, "refundable": refundable,
 			"refund_cost": _price_paid(id, rank - 1) if rank > 0 else 0,
 			"available": not maxed and allowed and sap >= cost,
-			"current": _rank_value(id, rank), "next": _rank_value(id, mini(rank + 1, costs.size()))}
+			"current": _rank_value(id, rank, gears), "next": _rank_value(id, mini(rank + 1, costs.size()), gears)}
 	return result
 
 
@@ -643,10 +652,11 @@ func damage_part(amount: int, id: String, source := "other") -> int:
 	# hit size, split limbs and reloads. Even the last product fits in int64.
 	var maximum := max_hp()
 	var multiplier := 2 if "sap" in prestige_perks else 1
-	var before := _sap_for_damage(stage, maximum - hp)
+	var before := _migrated_combat_paid if _migrated_combat_paid >= 0 else _sap_for_damage(stage, maximum - hp)
 	hp -= effective
 	var after: int = SAP_BUDGET[stage - 1] if hp == 0 else _sap_for_damage(stage, maximum - hp)
-	sap += multiplier * (after - before)
+	sap += multiplier * maxi(0, after - before)
+	_migrated_combat_paid = before if before > after else -1
 	damage_by_source[source] += effective
 	if split:
 		if id == "left":
@@ -728,7 +738,7 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int, 
 					spark_target = id
 				else:
 					spark_target = "left" if left_hp > 0 else "right"
-			result.spark = damage_part(roundi(20.0 * POWER[stage - 1]), spark_target, "spark")
+			result.spark = damage_part(20, spark_target, "spark")
 			if result.spark > 0:
 				result.spark_target = spark_target
 				mark("first_spark")
@@ -747,6 +757,7 @@ func next_knot() -> bool:
 		later_gifts.append(chosen_gift)
 	chosen_gift = ""
 	stage += 1
+	_migrated_combat_paid = -1
 	fork_wave = ForkWave.new()
 	hp = max_hp()
 	if stage == 10:
@@ -954,6 +965,8 @@ func save_state() -> Dictionary:
 		data["fork_wave"] = fork_wave.save_state()
 	if _farewell_from_prior_lap:
 		data["farewell_from_prior_lap"] = true
+	if _migrated_combat_paid >= 0:
+		data["migrated_combat_paid"] = _migrated_combat_paid
 	for field: String in SAVE_FIELDS:
 		data[field] = get(field)
 	return data.duplicate(true)
@@ -966,7 +979,8 @@ func _valid_workshop_state(data: Dictionary) -> bool:
 	if not piles is Array or piles.size() != LANDING_COUNT or not flights is Array:
 		return false
 	# A refunded workshop keeps its produced arrows and in-flight deliveries.
-	if not buffer is int or buffer < 0 or buffer >= maxi(LEGACY_WHEEL_BATCH, ABUNDANT_BATCH):
+	var largest_batch := maxi(LEGACY_WHEEL_BATCH, _bundle_size(TREE.bundles.costs.size()))
+	if not buffer is int or buffer < 0 or buffer >= largest_batch:
 		return false
 	var total := 0
 	for amount in piles:
@@ -1061,22 +1075,56 @@ func _valid_observed_run(data: Dictionary) -> bool:
 	return entry.ranks is Dictionary and entry.paid_prices is Dictionary and _valid_holdings(entry.ranks, entry.paid_prices)
 
 
-# 0.15–0.17 paid smaller fixed budgets after N10. Credit only the shortfall
-# on this lap, including already broken trees. Use the original HP for what
-# was paid and the restored HP for the new entitlement. Purchases stay paid.
-func _legacy_sap_credit(saved_max: int, saved_hp: int) -> int:
-	var difference := 0
-	for i in range(OPENING_SAP.size(), stage):
-		var old_total: int = LEGACY_LATE_SAP[i - OPENING_SAP.size()]
-		if i < stage - 1 or saved_hp == 0:
-			difference += int(SAP_BUDGET[i]) - old_total
+# Keep the active part of a boss alive, even one point before a threshold.
+func _convert_health(data: Dictionary, saved_max: int) -> void:
+	var maximum := max_hp()
+	if stage == 5 and split:
+		var old_lobes := ceili(saved_max * 0.5)
+		var old_left := floori(old_lobes * 0.5)
+		left_hp = maxi(1, roundi(float(left_hp) * lobe_limit(true) / old_left)) if left_hp > 0 else 0
+		right_hp = maxi(1, roundi(float(right_hp) * lobe_limit(false) / (old_lobes - old_left))) if right_hp > 0 else 0
+		hp = left_hp + right_hp
+		return
+	hp = maxi(1, roundi(float(hp) * maximum / saved_max))
+	if stage == 5:
+		hp = maxi(hp, lobe_limit(true) + lobe_limit(false) + 1)
+	elif stage == 10:
+		var phase: int = data.get("core_phase", 0)
+		hp = clampi(hp, floori(maximum * (2 - phase) / 3.0) + 1, floori(maximum * (3 - phase) / 3.0))
+
+
+func _restore_sap(data: Dictionary, saved_max: int) -> void:
+	_migrated_combat_paid = data.get("migrated_combat_paid", -1)
+	if not data.has("sap_budget_rule"):
+		return
+	var old_tariff := not bool(data.get("sap_rate_from_ten", false)) and stage > 10
+	var credit := 0
+	if old_tariff:
+		# 0.15–0.17 paid smaller fixed budgets. Include all completed trees.
+		for i in range(10, stage - int(hp > 0)):
+			credit += SAP_BUDGET[i] - LEGACY_LATE_SAP[i - 10]
+	if hp > 0 and (saved_max != max_hp() or old_tariff):
+		var removed: int = saved_max - data.hp
+		var paid := 0
+		if stage <= 10:
+			@warning_ignore("integer_division")
+			paid = removed * _combat_budget(stage) / saved_max
 		else:
+			# The 0.18–0.20 rate used the tenth tree's original units.
+			var previous_max: int = LEGACY_HEALTH[stage - 1]
+			var old_hp := maxi(1, roundi(float(data.hp) * previous_max / saved_max))
 			@warning_ignore("integer_division")
-			var old_combat := old_total * 9 / 10
-			@warning_ignore("integer_division")
-			var paid := old_combat * (saved_max - saved_hp) / saved_max
-			difference += _sap_for_damage(stage, max_hp() - hp) - paid
-	return maxi(0, difference) * (2 if "sap" in prestige_perks else 1)
+			paid = (previous_max - old_hp) * _combat_budget(10) / LEGACY_HEALTH[9]
+			if old_tariff:
+				@warning_ignore("integer_division")
+				var old_combat: int = LEGACY_LATE_SAP[stage - 11] * 9 / 10
+				@warning_ignore("integer_division")
+				var received := old_combat * removed / saved_max
+				credit += maxi(0, paid - received)
+				paid = maxi(paid, received)
+		if paid != _sap_for_damage(stage, max_hp() - hp):
+			_migrated_combat_paid = paid
+	sap += credit * (2 if "sap" in prestige_perks else 1)
 
 
 func restore_state(data: Dictionary) -> bool:
@@ -1104,10 +1152,14 @@ func restore_state(data: Dictionary) -> bool:
 	if not prior_hint_seconds is float or not is_finite(prior_hint_seconds) or prior_hint_seconds < 0 or prior_hint_seconds > supply_hints.LEARNING_TIME:
 		return false
 	var full_hp: int = HEALTH[int(data.stage) - 1]
-	var old_full_hp: int = ORIGINAL_LATE_HEALTH[data.stage - 11] if data.stage >= 11 else full_hp
+	var legacy_hp: int = LEGACY_HEALTH[data.stage - 1]
+	var old_full_hp: int = ORIGINAL_LATE_HEALTH[data.stage - 11] if data.stage >= 11 else legacy_hp
 	var previous_hp := old_full_hp * (1000 if data.stage == 20 else 100 if data.stage >= 11 else 1)
 	var saved_max: Variant = data.get("target_max_hp", old_full_hp)
-	if not saved_max is int or saved_max not in [old_full_hp, previous_hp, full_hp] or data.hp < 0 or data.hp > saved_max:
+	if not saved_max is int or saved_max not in [old_full_hp, previous_hp, legacy_hp, full_hp] or data.hp < 0 or data.hp > saved_max:
+		return false
+	var paid = data.get("migrated_combat_paid", -1)
+	if not paid is int or paid < -1 or paid > SAP_BUDGET[data.stage - 1]:
 		return false
 	var notices = data.get("pickup_notices", PICKUP_NOTICE_LIMIT if data.fired_after_collect or data.stage > 1 else 0)
 	if not notices is int or notices < 0 or notices > PICKUP_NOTICE_LIMIT:
@@ -1164,9 +1216,8 @@ func restore_state(data: Dictionary) -> bool:
 		max_combo = 1.0 if stage == HEALTH.size() and hp == 0 else combo
 	pickup_notices = notices
 	if saved_max != full_hp and hp > 0:
-		hp = maxi(1, roundi(float(hp) * full_hp / saved_max))
-	if data.has("sap_budget_rule") and not data.get("sap_rate_from_ten", false):
-		sap += _legacy_sap_credit(saved_max, data.hp)
+		_convert_health(data, saved_max)
+	_restore_sap(data, saved_max)
 	paid_prices = history.duplicate(true)
 	# Fill missing receipts at the old tariff before applying older exceptions.
 	# An explicit receipt always wins, including a zero-cost unlock.
@@ -1229,7 +1280,8 @@ func restore_state(data: Dictionary) -> bool:
 
 
 func snapshot() -> Dictionary:
-	return {"stage": stage, "fracture_variant": fracture_variant(), "hp": hp, "max_hp": max_hp(), "sap": sap, "arrows": arrows,
+	return {"stage": stage, "fracture_variant": fracture_variant(), "hp": hp, "max_hp": max_hp(),
+		"sap": sap, "sap_progress": sap_progress(), "arrows": arrows,
 		"next_prestige_stage": next_prestige_stage(), "pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,

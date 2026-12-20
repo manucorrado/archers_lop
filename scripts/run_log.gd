@@ -98,10 +98,9 @@ static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, ser
 	var total_us := int(state.get("experience_us", -1))
 	var total := _clock(total_us / 1000000.0) if marks.has("broke_20") and total_us >= 0 else "—"
 	var active := _clock(marks.get("broke_20", -1.0))
-	_line(parent, ("Hasta romper el blanco 20     Total  %s     ·     En juego  %s" if es else
-			"Through target 20     Total  %s     ·     Active play  %s") % [total, active], sans, 18, Journal.INK)
-	_line(parent, "El total suma el juego activo y los menús, charlas y pausas en primer plano." if es else
-		"The total includes active play plus menus, conversations and pauses while the window is in focus.", sans, 16, Journal.MUTED)
+	if marks.has("broke_20"):
+		_line(parent, ("Con pausas  %s     ·     En juego  %s" if es else
+				"With pauses  %s     ·     Active play  %s") % [total, active], sans, 18, Journal.INK)
 	var times := splits(marks)
 	var scroll := ScrollContainer.new()
 	Journal.scrollbar(scroll)
@@ -143,8 +142,6 @@ static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, ser
 
 
 static func _damage(parent: Control, state: Dictionary, es: bool, sans: Font) -> void:
-	_line(parent, "Vida que perdió el árbol por cada fuente de daño." if es else
-		"Health removed from the tree by each damage source.", sans, 17, Journal.MUTED)
 	if not state.get("damage_history_complete", false):
 		_line(parent, "Partida anterior · Las cifras cubren desde la actualización." if es else
 			"Older save · Figures cover play since the update.", sans, 16, Journal.ACCENT)

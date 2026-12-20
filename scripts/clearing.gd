@@ -36,10 +36,12 @@ const STONE := Color("#788176")
 const Blocks = preload("res://scripts/voxel_blocks.gd")
 const DOG = preload("res://assets/ovejero.tscn")
 const BRIZNO := preload("res://assets/brizno.tscn")
+const Courier := preload("res://scripts/brizno.gd")
 
 var _cube := BoxMesh.new()
 var sentinel := preload("res://scripts/sentinel.gd").new()
 var _dog = DOG.instantiate()
+@onready var brizno := BRIZNO.instantiate() as Courier
 var _rng := RandomNumberGenerator.new()
 var _knot := Node3D.new()
 var _timber: Fracture
@@ -81,10 +83,9 @@ func _ready() -> void:
 	_dog.position = DOG_POSITION
 	add_child(_dog)
 	_dog.look_at(Vector3.ZERO, Vector3.UP, true)
-	var courier := BRIZNO.instantiate() as Node3D
-	courier.position = BRIZNO_POSITION
-	courier.rotation.y = -0.86
-	add_child(courier)
+	brizno.position = BRIZNO_POSITION
+	brizno.rotation.y = -0.86
+	add_child(brizno)
 	_make_workshop()
 	_prepare_pickup_glow()
 	for landing in WORKSHOP_LANDINGS:

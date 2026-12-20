@@ -45,14 +45,21 @@ func _check() -> void:
 		_fail("No compiled game scripts to compare")
 		return
 	# Inspect the actual packed rules in all three builds, including the study.
-	for tree in range(10, Run.HEALTH.size() + 1):
+	var previous_income := 0
+	for tree in range(1, Run.HEALTH.size() + 1):
 		var sample := Run.new()
 		sample.stage = tree
 		sample.hp = sample.max_hp()
-		sample.damage_part(10_000, "body", "bow")
-		if sample.sap != 509:
-			_fail("Packed sap rate changed at tree %d" % tree)
+		if sample.damage() != 10 or sample.volley_damage() != 10:
+			_fail("Unpurchased damage in the packed game at tree %d" % tree)
 			return
+		if tree < 10:
+			continue
+		sample.damage_part(1_000, "body", "bow")
+		if (tree == 10 and sample.sap != 2_207) or sample.sap < previous_income:
+			_fail("Packed sap rate fell at tree %d" % tree)
+			return
+		previous_income = sample.sap
 	if scene == "res://main.tscn":
 		if not _write_notices(profile):
 			_fail("Cannot write engine notices")
@@ -94,9 +101,17 @@ func _check() -> void:
 			_fail("The last hit of tree 10 must lead to the card choice")
 			return
 		current_scene._choose_gift(current_scene.run.gift_offer[0])
+		if current_scene.view != "invitation" or root.get_camera_3d() == current_scene.archer.camera:
+			_fail("The packaged campaign must show Brizno in the clearing")
+			return
+		var skip := InputEventAction.new()
+		skip.action = "pause"
+		skip.pressed = true
+		root.push_input(skip, true)
+		await process_frame
 		if current_scene.view != "end" or current_scene.run.pending_prestige_medals() != 3 \
-				or current_scene.hud.invitation == null:
-			_fail("Choosing the card must offer the first prestige before tree 11")
+				or root.get_camera_3d() != current_scene.archer.camera:
+			_fail("Skipping the invitation must restore the player camera and offer the first prestige")
 			return
 		# Also check the ordinary interaction in the clearing. The end-of-lap
 		# shortcut alone did not catch the missing entry in 0.17.

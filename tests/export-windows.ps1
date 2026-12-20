@@ -79,7 +79,7 @@ try {
     $clean = "$out\itch\ArchersLop-$version-demo-win64.zip"
     Compress-Archive "$kit\ArchersLop.exe","$kit\CREDITOS.md","$kit\GODOT.txt","$PSScriptRoot\windows\JUGAR.txt" $clean
     Copy-Item "$work\windows\arbol10.save" "$kit\datos"
-    Copy-Item "$work\supply\atados-base.save","$work\supply\atados-comprados.save" "$kit\datos"
+    Copy-Item "$work\supply\atados-base.save","$work\supply\atados-intermedio.save","$work\supply\atados-comprados.save" "$kit\datos"
     $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ArchersLop-Prueba-$version`"`n"
     [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)
     Write-TrialLaunchers -OutputRoot $out -Version $version

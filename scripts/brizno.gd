@@ -2,6 +2,9 @@
 extends Node3D
 ## Little winged forest courier. The face points toward local +Z.
 
+signal invitation_finished
+
+const INVITATION_DURATION := 1.12
 const Blocks := preload("res://scripts/voxel_blocks.gd")
 const DOWN := Color("#eee3c9")
 const PAW := Color("#c7ae87")
@@ -15,6 +18,7 @@ const AMBER := Color("#e7a248")
 @onready var _body := Node3D.new()
 var _wings: Array[Node3D] = []
 var _elapsed := 0.0
+var _invitation_time := -1.0
 
 func _ready() -> void:
 	var cube := BoxMesh.new()
@@ -79,3 +83,33 @@ func _process(delta: float) -> void:
 	_body.position.y = 0.025 * sin(_elapsed * 2.0)
 	for i in _wings.size():
 		_wings[i].rotation.y = sin(_elapsed * 4.0) * (0.16 if i == 0 else -0.16)
+	if _invitation_time >= 0.0:
+		_invitation_time += delta
+		if _invitation_time >= INVITATION_DURATION:
+			finish_invitation()
+		else:
+			_jump(_invitation_time / INVITATION_DURATION)
+
+
+func invite() -> void:
+	_invitation_time = 0.0
+
+
+func finish_invitation() -> void:
+	if _invitation_time < 0.0:
+		return
+	_invitation_time = -1.0
+	_body.position.y = 0.025 * sin(_elapsed * 2.0)
+	_body.rotation = Vector3.ZERO
+	_body.scale = Vector3.ONE
+	invitation_finished.emit()
+
+
+func _jump(t: float) -> void:
+	# Crouch and land around the hovering pose. The interaction point stays fixed.
+	var air := clampf((t - 0.15) / 0.69, 0.0, 1.0)
+	var dip := sin(PI * clampf(t / 0.15, 0.0, 1.0)) + sin(PI * clampf((t - 0.84) / 0.16, 0.0, 1.0))
+	_body.position.y += 0.57 * 4.0 * air * (1.0 - air)
+	_body.rotation.y = TAU * smoothstep(0.0, 1.0, air)
+	_body.rotation.z = 0.13 * sin(TAU * air)
+	_body.scale = Vector3(1.0 + 0.06 * dip, 1.0 - 0.15 * dip, 1.0)

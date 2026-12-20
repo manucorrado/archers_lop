@@ -218,11 +218,17 @@ func _run() -> void:
 	if not _expect(game.view == "gift" and game.run.gift_offer == offer,
 			"Resuming the pending reward returns to the same three cards"):
 		return
-	await _click(_button_named("English"))
-	if not _expect(game.hud.language == "en" and game.run.gift_offer == offer and game.hud.confirm_gift.text == "Confirm",
-			"Switching the card screen to English preserves its choices"):
+	if not _expect(_button_named("English") == null, "The reward screen keeps language changes in Settings"):
 		return
+	await _click(_button_named("Ajustes"))
+	await _click(_button_named("English"))
+	await _tap(KEY_ESCAPE)
+	if not _expect(game.hud.language == "en" and game.run.gift_offer == offer and game.hud.confirm_gift.text == "Confirm",
+			"Switching languages in Settings preserves the pending card choices"):
+		return
+	await _click(_button_named("Settings"))
 	await _click(_button_named("Español"))
+	await _tap(KEY_ESCAPE)
 	await _click(game.hud.gift_buttons[offer[0]])
 	if not _expect(game.hud.confirm_gift.text == "Confirmar" and game.hud.confirm_gift.size.x < game.hud.gift_buttons[offer[0]].size.x,
 			"Confirmation stays compact after a card is selected"):
@@ -240,9 +246,17 @@ func _run() -> void:
 	await _click(_button_named("Registro de la vuelta"))
 	if not _expect(game.hud.submenu == "run_log" and Save.best_times().has("act1"), "The journal records the first boss split"):
 		return
-	await _click(_button_named("English"))
-	if not _expect(_button_named("Back to results") != null, "The run log switches language with the notebook"):
+	if not _expect(_button_named("English") == null, "No language control in the run log"):
 		return
+	await _tap(KEY_ESCAPE)
+	await _click(_button_named("Ajustes"))
+	await _click(_button_named("English"))
+	await _tap(KEY_ESCAPE)
+	await _click(_button_named("Run log"))
+	if not _expect(_button_named("Back to results") != null, "The run log uses the language chosen in Settings"):
+		return
+	await _tap(KEY_ESCAPE)
+	await _click(_button_named("Settings"))
 	await _click(_button_named("Español"))
 	await _tap(KEY_ESCAPE)
 	await _click(_button_named("Continuar al blanco 6"))
@@ -427,9 +441,10 @@ func _refill() -> void:
 
 
 func _skip_bulk_wood(stage: int) -> void:
-	# Exercise the original health budget through real input. Settle the extra wood
-	# through the same damage/earnings path to keep the smoke test quick.
-	var bulk: int = game.run.max_hp() - Game.Run.ORIGINAL_LATE_HEALTH[stage - 11]
+	# Exercise the same share of each late tree through real input as in 0.20.
+	# Settle the rest through normal damage and earnings to keep the smoke test quick.
+	var fraction: float = float(Game.Run.ORIGINAL_LATE_HEALTH[stage - 11]) / Game.Run.LEGACY_HEALTH[stage - 1]
+	var bulk: int = game.run.max_hp() - roundi(game.run.max_hp() * fraction)
 	game.run.damage_part(bulk, "body")
 
 func _fight_until(done: Callable, target_id := "body") -> bool:
@@ -463,7 +478,7 @@ func _check_first_prestige(completed: Dictionary) -> bool:
 	if not _expect(Save.store_campaign(completed), "Finished route is ready to revisit"):
 		return false
 	await _reopen()
-	await _click(_button_named("Hablar con Brizno"))
+	await _click(_button_named("Mejoras permanentes"))
 	await _click(_button_named("Daño del arco +50 %"))
 	await _click(_button_named("Revisar reinicio"))
 	await _tap(KEY_ESCAPE)
@@ -475,13 +490,13 @@ func _check_first_prestige(completed: Dictionary) -> bool:
 	for slot: String in Save.SLOTS:
 		if not _expect(DirAccess.make_dir_absolute(slot + ".tmp") == OK, "Isolated checkpoint fault is armed"):
 			return false
-	await _click(_button_named("Confirmar y volver al árbol 1"))
+	await _click(_button_named("Volver al árbol 1"))
 	var kept_result := game.view == "end" and game.hud.submenu == "confirm_prestige" and Save.load_campaign() == completed
 	for slot: String in Save.SLOTS:
 		DirAccess.remove_absolute(slot + ".tmp")
 	if not _expect(kept_result, "A failed prestige checkpoint preserves the old run and can be retried"):
 		return false
-	await _click(_button_named("Confirmar y volver al árbol 1"))
+	await _click(_button_named("Volver al árbol 1"))
 	game = current_scene
 	if not _expect(game.view == "play" and game.run.stage == 1 and game.run.sap == 0
 			and game.run.prestige_medals == 1 and game.run.prestige_perks == ["damage"]

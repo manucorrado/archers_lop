@@ -106,8 +106,7 @@ func _play() -> void:
 	var balance := game.run.sap
 	var streak := game.run.combo
 	game._physics_process(0.5)
-	var effective := roundi(8 * Run.POWER[6])
-	_check(game.run.hp == game.run.max_hp() - effective and game.run.sap - balance == floori(1152.0 * effective / 41932.0),
+	_check(game.run.hp == game.run.max_hp() - 8 and game.run.sap - balance == 2,
 		"A mounted hit pays the exact base damage exchange")
 	_check(game.run.hits == 0 and game.run.shots == 0 and game.run.combo == streak and game.run.spark_hits == 0,
 		"Crossbow bolts leave manual hit, streak and spark counters intact")

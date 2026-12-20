@@ -56,7 +56,7 @@ func _test_build_and_combo() -> void:
 		var impact := run.manual_impact("body", run.damage(), run.damage(true), 0)
 		_expect(impact.spark == 0, "Chispa waits for its eighth primary hit")
 	var discharge := run.manual_impact("body", run.damage(), run.damage(true), 0)
-	_expect(discharge.spark == roundi(20 * Run.POWER[2]) and run.hits == post_purchase_hits + 8,
+	_expect(discharge.spark == 20 and run.hits == post_purchase_hits + 8,
 		"Chispa pays damage without increasing manual hits")
 	var before := run.combo
 	run.tick(run.combo_delay())
@@ -91,7 +91,7 @@ func _test_damage_to_sap() -> void:
 	resumed.damage_part(9999, "body")
 	_expect(resumed.sap == 20, "Breaking pays the last combat unit and two more exactly once")
 	resumed.next_knot()
-	resumed.damage_part(410, "body")
+	resumed.damage_part(269, "body")
 	_expect(resumed.sap == 29, "The second tree has a separate budget of 20 combat and three break sap")
 	resumed.damage_part(resumed.hp, "body")
 	_expect(resumed.sap == 43, "Each tree pays its whole budget")
@@ -109,13 +109,13 @@ func _test_damage_to_sap() -> void:
 	_expect(one.combo > 1 and one.refund("combo") and one.combo == 1.0 and one.combo_grace == 0, "Refunding the combo clears it immediately")
 	var saved_sap := one.sap
 	one.manual_impact("body", 40, 60, 0)
-	_expect(one.sap == saved_sap + 1 and one.combo == 1.0, "Refunded combo no longer grows")
+	_expect(one.sap == saved_sap + 2 and one.combo == 1.0, "Refunded combo no longer grows")
 	var last := Run.new()
 	last.stage = 20
 	last.hp = last.max_hp()
 	last.prestige_perks = ["sap"]
 	last.damage_part(last.hp - 1, "body")
-	_expect(last.sap == 2 * 341_552_596, "64-bit damage pays the N10 rate until the last point")
+	_expect(last.sap == 2 * 341_554_326, "Cumulative damage preserves the final combat budget until the last point")
 	last.strike_part(100, "body")
 	_expect(last.sap == 2 * 379_504_969, "Permanent income doubles the combat and break portions")
 	var streak := Run.new()
@@ -462,7 +462,7 @@ func _test_tree_costs() -> void:
 	var earned := 0
 	for budget: int in Run.SAP_BUDGET:
 		earned += budget
-	_expect(earned == 711_427_502 and full_price == 742_054_805 and full_price > earned,
+	_expect(earned == 711_427_502 and full_price == 772_454_805 and full_price > earned,
 		"Twenty trees leave part of the Atlas unbought")
 	_expect(Run.TREE.rate_step_01.costs == [67] and Run.TREE.rate_step_02.costs == [134],
 		"Opening connectors retain their reference price")
@@ -583,7 +583,7 @@ func _test_precise_and_steady() -> void:
 	run.stage = 2
 	run.hp = run.max_hp()
 	run.tick(2.0)
-	_expect(run.damage(true) == roundi(13 * Run.POWER[1] * 2.0), "Precision doubles a weak-point hit")
+	_expect(run.damage(true) == 26, "Precision doubles a weak-point hit")
 	run.manual_impact("target", run.damage(), run.damage(true), run.target_serial)
 	_expect(is_equal_approx(run.combo, 1.5) and is_equal_approx(run.combo_grace, 3.5), "An aimed hit with the combo node earns twice the streak gain and longer grace")
 	var saw_critical := false
@@ -591,7 +591,7 @@ func _test_precise_and_steady() -> void:
 	for i in 80:
 		run.tick(1.0)
 		run.begin_volley()
-		var expected: float = 13 * Run.POWER[1]
+		var expected := 13.0
 		expected *= 1.0 + 0.1 * (run.combo - 1.0)
 		expected *= 1.2 if i >= 3 else 1.0
 		expected *= 2.0 if run.volley_critical else 1.0

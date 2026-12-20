@@ -64,19 +64,19 @@ func _test() -> void:
 		if not hud.layer_root.get_global_rect().encloses(button.get_global_rect()):
 			_fail("Offscreen prestige control " + button.text)
 			return
-	if not await _press("Cadencia del arco +50 %") or not await _press("English"):
+	if not await _press("Cadencia del arco +50 %"):
 		return
 	var focus := root.gui_get_focus_owner()
-	if not focus or not focus.accessibility_name.contains("Selected") or hud.selected_prestige != ["damage", "rate"]:
-		_fail("Changing language must preserve the selected branch, its keyboard focus and accessible status")
+	if not focus or not focus.accessibility_name.contains("Elegida") or hud.selected_prestige != ["damage", "rate"]:
+		_fail("Selecting a branch preserves its keyboard focus and accessible status")
 		return
-	for caption in ["Español", "Savia del árbol ×2", "Revisar reinicio"]:
+	for caption in ["Savia del árbol ×2", "Revisar reinicio"]:
 		if not await _press(caption):
 			return
 	if Save.load_campaign().run.stage != 15:
 		_fail("Preview must leave the previous checkpoint intact")
 		return
-	if not await _press("Confirmar y volver al árbol 1"):
+	if not await _press("Volver al árbol 1"):
 		return
 	var saved := Run.new()
 	if not saved.restore_state(Save.load_campaign().run) or saved.stage != 1 or saved.prestige_medals != 0 \

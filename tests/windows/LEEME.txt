@@ -26,17 +26,17 @@ permite escuchar sus relatos. Las primeras medallas se ganan al romper el 10.
 Probar-prestigio.cmd y Probar-guardado.cmd
 Elegí Continuar y Volver al claro. El guardado de ensayo empieza en el árbol 10,
 con un punto de vida restante y su último hueco ya abierto. Dispará al tronco,
-elegí una carta y hablá con Brizno para comprar una mejora permanente.
+elegí una carta y abrí Mejoras permanentes en el resumen.
 Los tiempos y el estado inicial son sintéticos. Para comprobar el guardado,
 confirmá una compra, cerrá el juego y abrí Continuar\guardado.cmd si usaste
 Probar-guardado.cmd o Continuar\prestigio.cmd si usaste Probar-prestigio.cmd.
 
-Probar-atados-base.cmd y Probar-atados-comprados.cmd
+Probar-atados-base.cmd, Probar-atados-intermedio.cmd y Probar-atados-comprados.cmd
 Elegí Continuar y Volver al claro para jugar el árbol 20 con daño permanente.
-Las dos partidas se ganaron con el mismo recorrido simulado. La segunda compró
-Atados abundantes por 2.000.000 de savia, que duplica la producción y las flechas
-de cada envío del taller. Compará cuánto caminás y cuántos triples encadenás.
-Los tiempos previos son del simulador.
+El taller envía 3, 6 o 9 flechas por viaje. Atados abundantes suma 3 por nivel
+sin cambiar la frecuencia. El piloto pagó 400.000 de savia por el primer nivel
+y 32.000.000 por el segundo. Compará los viajes y las ráfagas de tres flechas.
+Cada partida conserva las reservas y los tiempos de su recorrido simulado.
 
 Mantené override.cfg junto al ejecutable para separar incluso las partidas
 abiertas directamente desde ArchersLop.exe. Los créditos de audio

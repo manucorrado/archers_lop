@@ -1,8 +1,42 @@
 # Archers Lop · Ritmo hasta el árbol 20
 
-14 de diciembre de 2026 · Ensayo jugable 0.20.0
+## Ensayo 0.21.0 · Tres tamaños de envío
 
-## Primer retiro antes del 20 y compra de abastecimiento
+**Atados abundantes** suma tres flechas a cada envío del taller sin cambiar la frecuencia. El primer nivel baja de 2.000.000 a **400.000 de savia**, la moneda de la vuelta. Se habilita desde el árbol 11 tras **Recogida de hojas**, que amplía el radio de recogida. El segundo cuesta **32.000.000**. El piloto pagó el primero al entrar al 12 y el segundo al entrar al 16. Con la **Rueda de savia**, que duplica la frecuencia de envío, el taller entrega 3, 6 o 9 flechas cada 1,2 s.
+
+El **prestigio** permite reiniciar con una ventaja permanente. Las tres pruebas del 20 parten del primer retiro tras el árbol 10 con **Daño del arco +50 %**, que aumenta el daño de cada flecha. Una ráfaga cuenta cuántas sueltas de tres flechas seguidas sostiene el arquero sin interrumpir la cadencia.
+
+| Abrir el árbol 20 | Combate | Caminando | Carcaj vacío | Veces que se vació | Triples seguidos, media / máximo |
+|---|---:|---:|---:|---:|---:|
+| [3 flechas por envío](../build/itch/0.21.0/Probar-atados-base.cmd) | 14 min 50 s | 14 min 16 s | 9 min 45 s | 459 | 2,12 / 6 |
+| [6 flechas por envío](../build/itch/0.21.0/Probar-atados-intermedio.cmd) | 7 min 27 s | 6 min 36 s | 4 min 05 s | 221 | 4,42 / 10 |
+| [9 flechas por envío](../build/itch/0.21.0/Probar-atados-comprados.cmd) | 4 min 57 s | 4 min 01 s | 2 min 33 s | 134 | 7,31 / 18 |
+
+El segundo nivel recorta **39 % de la caminata** frente al primero. El tiempo sin flechas está incluido en la caminata. Incluso con los dos niveles, el arquero camina cuatro de los cinco minutos del combate. Al jugar, conviene observar cuándo volver al mismo puesto se vuelve repetitivo.
+
+**Cómo jugar.** Cerrá el juego antes de cambiar de prueba. Abrí el enlace de la tabla y elegí **Continuar → Volver al claro**. Cada acceso reinicia su propio escenario. Para retomar tu último intento, usá la [carpeta Continuar](../build/itch/0.21.0/Continuar/) o agregá `continuar` al comando. Los tres guardados conservan las reservas de su recorrido y empiezan con 12, 6 y 9 flechas en el carcaj, respectivamente. [Probar también el primer retiro en el árbol 10](../build/itch/0.21.0/Probar-prestigio.cmd).
+
+### Duración hasta romper el 20
+
+| Ruta de daño con abastecimiento | Sin retiro | Con retiro tras el 10, incluida la subida inicial |
+|---|---:|---:|
+| 3 flechas por envío | 1 h 59 min 32 s | 1 h 30 min 17 s |
+| 6 flechas por envío | 1 h 08 min 44 s | 56 min 27 s |
+| 9 flechas por envío | 57 min 30 s | 48 min 56 s |
+
+**Balance provisional.** La ruta básica se acerca a las dos horas previstas. Las dos compras y el retiro la acortan a menos de una hora. Falta comparar la duración y la repetición de viajes con jugadores antes de fijar precios. Con ambas compras y sin retiro, priorizar el taller lleva 1 h 43 min 26 s. Priorizar daño sigue siendo más rápido.
+
+El [piloto](../tests/late_supply_pacing.gd) usa la semilla 1129, recoge el montón más cercano y mantiene el orden de las demás compras. Cuenta viajes y tiempo modelado de cartas y compras. La puntería, la lectura y las decisiones humanas pueden cambiar los tiempos. [Preparación de los tres guardados](../tests/windows/prepare_supply_trials.gd).
+
+### Daño y cobro de savia
+
+Se quitó el multiplicador automático de ×1,52 por árbol y se ajustó la vida de cada blanco para conservar aproximadamente los impactos necesarios. Con el mismo arco, las mismas mejoras y el mismo tipo de impacto, pasar al árbol siguiente ya no aumenta el daño. Cada árbol conserva su presupuesto de savia. La gota junto al saldo muestra la fracción acumulada hacia el próximo cobro. Al empezar el árbol 2, tres golpes de 18 suman dos unidades de savia. [Reglas de daño y pago](../scripts/run.gd).
+
+## Resultados anteriores · 0.20.0
+
+Mediciones del 14 de diciembre de 2026 con un único nivel de Atados abundantes a 2.000.000 de savia y la escala anterior de daño y vida. Para reproducir estas cifras, usá la [versión del piloto de 0.20](https://github.com/manucorrado/archers_lop/blob/d88332af83c9062cd45a17e7aae5c16c804735e9/tests/late_supply_pacing.gd) con el juego de esa revisión.
+
+### Primer retiro antes del 20 y compra de abastecimiento
 
 El **prestigio** permite volver al árbol 1 conservando mejoras permanentes. En este ensayo, las primeras tres medallas se habilitan al romper el **árbol 10**. La referencia es el salto de resistencia del 11, donde la ruta de daño y abastecimiento básico pasa de unos 35 segundos por árbol a unos siete minutos. Es un hito fijo de esta versión, no una detección del DPS de cada jugador. Se puede seguir al 11, comprobar la dificultad y volver a Brizno para reiniciar.
 

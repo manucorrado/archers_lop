@@ -4,7 +4,7 @@ Extraé todos los archivos y abrí ArchersLop.exe.
 Movete con WASD, apuntá con el mouse y dispará con clic izquierdo.
 Con E cerca de Pipo podés mejorar el arco. El taller produce flechas para recoger.
 Si te quedás sin flechas, acercate al tronco y pulsá F para golpearlo con la rama.
-Esc abre la pausa, el guardado y los ajustes. Podés cambiar el idioma en el menú.
+Esc abre la pausa, el guardado y los ajustes. Cambiá el idioma en Inicio o Ajustes.
 Con E junto a Brizno ves las mejoras permanentes. Otra E abre sus relatos.
 Al romper el árbol 10 podés cobrar medallas y reiniciar con una mejora.
 La demo llega hasta el árbol 20.
@@ -13,7 +13,7 @@ Extract all files and launch ArchersLop.exe.
 Move with WASD, aim with the mouse and left-click to shoot.
 Press E near Pipo to upgrade your bow. The workshop makes arrows you can collect.
 Out of arrows? Approach the trunk and press F to strike it with your branch.
-Esc opens pause, save and settings. You can change the language in the menu.
+Esc opens pause, save and settings. Switch languages in Settings or on the title screen.
 Press E near Brizno to see permanent upgrades and E again for stories.
 Break tree 10 to claim medals and restart with an upgrade.
 The demo ends at tree 20.

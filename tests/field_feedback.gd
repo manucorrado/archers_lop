@@ -45,13 +45,13 @@ func exercise() -> void:
 		old.erase("target_max_hp")
 		old.erase("sap_budget_rule")
 		old.erase("sap_rate_from_ten")
-		check(restored.restore_state(old) and absf(float(restored.hp) / restored.max_hp() - float(old.hp) / former[i]) < 0.0000001,
+		check(restored.restore_state(old) and restored.hp == roundi(float(old.hp) * restored.max_hp() / former[i]),
 				"Keep the damaged fraction of an old target %d" % run.stage)
 		old.target_max_hp = former[i] * factor
 		old.sap_budget_rule = true
 		old.hp = old.target_max_hp / 2
 		old.sap = 987
-		check(restored.restore_state(old) and restored.hp * 2 == restored.max_hp() and restored.sap > 987,
+		check(restored.restore_state(old) and restored.hp == roundi(restored.max_hp() / 2.0) and restored.sap > 987,
 				"0.15 keeps half health and recovers missing sap on target %d" % run.stage)
 		var remaining := restored.hp
 		check(restored.restore_state(restored.save_state()) and restored.hp == remaining, "Scale only once")
@@ -80,8 +80,8 @@ func exercise() -> void:
 	run.stage = 20
 	run.hp = run.max_hp()
 	var balance := run.sap
-	check(run.damage_part(83825374000, "body") == 6_700_000_000 and run.hp == 0 and run.sap == balance + 379_504_969,
-			"Final tree pays its fixed budget across 64-bit health")
+	check(run.damage_part(83825374000, "body") == 2_349_885 and run.hp == 0 and run.sap == balance + 379_504_969,
+			"Final tree pays its fixed budget even on a 64-bit overkill")
 	var game := Game.new()
 	root.add_child(game)
 	await process_frame
@@ -104,6 +104,7 @@ func exercise() -> void:
 	check(not marker.show_dog_guide, "Finding the first purchase ends the bearing early")
 	var point := game.clearing.target_center("body")
 	var numbers := game.hud.impact_numbers
+	check(not numbers.PREFIX.has("weak"), "Weak hits display the damage without a caption")
 	game.hud.show_damage(12, point)
 	game.hud.show_damage(8, point + Vector3.RIGHT * 0.1)
 	game.hud.show_damage(7, point + Vector3.LEFT * 2)
@@ -136,8 +137,9 @@ func check_empty_quiver(game: Game) -> void:
 	game.archer.restore_pose({"x": -0.3, "z": -1.7})
 	await physics_frame
 	game._shoot()
-	check(game.hud.notice_es.contains("(G)") and game.hud.notice_en.contains("(G)"),
-			"Trying to fire after the tutorial still shows the bound recovery action in both languages")
+	game._sync()
+	check(game.hud.toast_remaining == 0 and not game.hud.guide_panel.visible and game.hud.ammo_text.text.begins_with("0 /"),
+			"After recovery has been learned, empty shots use the quiver counter and sound")
 	game._strike()
 	check(game.run.knot_stock == 4 and game.run.arrows == 0, "A nearby hit drops four arrows on the ground")
 	game.archer.restore_pose({"x": 0.9, "z": -2.85})
@@ -146,15 +148,18 @@ func check_empty_quiver(game: Game) -> void:
 	game._shoot()
 	game._tick_flights(1.0)
 	check(game.run.arrows == 3 and game.run.hp < hp, "A recovered arrow can hit the tree")
+	game.hud._process(3.0) # Finish the pickup feedback before the next shot.
 	game.hud.options.first_steps = false
 	game.run.arrows = 0
 	game._shoot()
-	check(game.hud.notice_es == "Carcaj vacío", "Turning hints off keeps the short message")
+	check(game.hud.toast_remaining == 0, "Empty shots do not repeat tutorial copy with hints off")
 
 func check_atlas_preferences(game: Game) -> void:
 	var hud := game.hud
 	check(hud.options.atlas_style == "walnut", "A fresh profile starts with the walnut atlas")
 	game._set_view("pause")
+	hud.notify("Partida guardada", "Game saved")
+	check(hud.overlay_notice.visible and hud.toast_remaining == 0, "Pause notices are not queued again for gameplay")
 	hud._open_submenu("settings")
 	var picker := hud.overlay.find_child("AtlasStyle", true, false) as OptionButton
 	if not picker or picker.item_count != 2:

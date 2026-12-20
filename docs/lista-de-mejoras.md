@@ -1,6 +1,6 @@
 # Lista de mejoras para revisar
 
-**Versión 0.18.0 · 10 de diciembre de 2026.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
+**Versión 0.21.0.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
 
 - [Arcos y disparo](#arcos-y-disparo) · [Puntería, partes y trayectorias](#puntería-partes-y-trayectorias) · [Fuego, congelación y otros estados](#fuego-congelación-y-otros-estados) · [Taller y carcaj](#taller-y-carcaj)
 - [Movimiento y golpe de rama](#movimiento-y-golpe-de-rama) · [Combo, savia y reembolso](#combo-savia-y-reembolso) · [Ballestas y carga](#ballestas-y-carga) · [Chispa y grandes ataques](#chispa-y-grandes-ataques)
@@ -11,6 +11,8 @@
 Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las reglas de las cartas y el coste de las permanentes, consultá los documentos de detalle. [Atlas jugable](arbol-de-la-demo.md) · [Catálogo y archivos históricos](catalogo-de-mejoras-potenciales.md) · [Sistemas y cartas](mejoras-y-economia.md) · [Prestigio](prestigio.md) · [Economía](curvas-de-costes-incrementales.md) · [Decisiones en revisión](decisiones-pendientes.md) · [Variantes visuales](arte-016/index.html) · [Salida de la demo](salida-demo.md)
 
 ## Arcos y disparo
+
+En 0.21 se eliminó el aumento automático de daño de ×1,52 al pasar de árbol. El mismo disparo al cuerpo con el mismo equipo y bonificaciones hace el mismo daño. La vida de cada árbol se ajustó para conservar aproximadamente la cantidad de impactos necesaria.
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
@@ -93,14 +95,14 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
 | **Taller de flechas · Primer taller** | Construye el taller que arroja munición a varios lugares del claro para que puedas ir a recogerla. | Jugable. Atlas y campaña L1 · Ficha 19 |
-| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda pasa de 1,25 a 2,5 flechas/s y mantiene tres por atado, con envíos el doble de frecuentes. Los 24 engranajes añaden 0,025 flechas/s cada uno. | Jugable en 0.18.0. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
+| **Producción del taller · Rueda de savia · Engranaje del taller** | La rueda duplica la frecuencia de envío. Con tres flechas por atado, pasa de 1,25 a 2,5 flechas/s. Cada engranaje añade 0,025 flechas/s a la producción base. | Jugable. Atlas y campaña L3 · Ficha 20 · Prestigio X09 |
 | **Manantial** | La carta multiplica por 1,30 la producción de cada taller. | Jugable. Rebalancear con nuevos talleres. Carta D03 |
-| **Tandas más grandes** | El taller arroja más flechas en cada lote. La versión a probar también aumenta la cantidad producida por minuto. | A probar. Ficha 23 · L04 · Posible prestigio X09 |
 | **Selector de caída** | Permite elegir dónde cae la próxima tanda y, más adelante, fijar dos o tres sectores. | A probar. Ficha 24 · L05 · Posible prestigio X09 |
 | **Taller adicional** | Añade otro lugar de producción. Probar primero el segundo taller y medir los viajes entre ambos. | A probar. Ficha 28 · L06 · Posible prestigio X09 |
 | **Carcaj de viaje · Capacidad del carcaj** | Deja llevar más flechas por viaje. Hoy la capacidad pasa de 24 a 40 y 56. Se propone alcanzar 104 y más. | Jugable. Ampliar. Atlas y campaña L2 · Ficha 21 |
 | **Carcaj profundo** | La carta añade 24 plazas en la build. Probar un porcentaje de capacidad para que sirva también con carcajes grandes. | Jugable. Rediseñar. Carta D08 |
 | **Recogida de hojas · Alcance de recogida · Hojas imantadas** | Recoge flechas al pasar más lejos. El Atlas sube el radio de 1,5 a 2,25 m y la carta actual añade 2 m. | Jugables. Descartados el crecimiento de la familia y la carta en el rediseño. Atlas y campaña L4 · Ficha 22 · Carta D09 |
+| **Atados abundantes · Tandas más grandes** | Suma tres flechas por envío y mantiene la frecuencia. Con la rueda, pasar de 3 a 6 y luego a 9 flechas eleva la producción de 2,5 a 5 y 7,5 flechas/s. Requiere Recogida de hojas y llegar al árbol 11. | [Ensayo 0.21](ritmo-demo.md). Precios provisionales de 400.000 y 32.000.000 de savia. En 0.20 había un nivel por 2.000.000. El reembolso conserva el importe pagado. Atlas · Ficha 23 · L04 · Posible prestigio X09 |
 | **Compartimento de reserva** | Una reserva cargada físicamente en el taller soltaría munición al vaciarse el carcaj. | En revisión. Ficha 25 · L09 |
 | **Flecha recuperada · Brote de recambio** | Devuelve una flecha cada cinco sueltas que consumen munición. Una suelta triple también cuenta una vez. | Acordado. Elegir una procedencia principal. Ficha 26 · Carta D11 · L10 |
 | **Rotura abundante · Cosecha doble** | Aumenta las flechas que deja un árbol al romperse. Hay una sola rotura por árbol, incluso si se divide. Las 16 de la carta actual son demasiado pocas. Fijar la nueva cantidad como compra. | Carta jugable. Convertir en compra. Ficha 27 · Carta D12 · L11 |
@@ -115,7 +117,6 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | --- | --- | --- |
 | **Paso del porteador · Paso con el carcaj cargado** | La build da +6 % de velocidad con al menos cuatro flechas. Probar +15 % mientras quede una. | Jugable. Rediseñar. Atlas y campaña L5 · Ficha 29 · M01 |
 | **Paso ligero** | Acelera la marcha siempre, con el carcaj vacío o lleno. Pasar del 15 % actual a probar +25 %, combinable con otros bonos. | Jugable. Rebalancear. Carta D10 |
-| **Atados abundantes** | Duplica la producción real del taller y las flechas de cada envío, de tres a seis. Se compra por 2.000.000 de savia desde el árbol 11, tras Recogida de hojas. | Ensayo jugable 0.20. Precio y efecto provisionales para reducir viajes en el tramo final. |
 | **Salto al atado** | Mirar un lote y saltar te lleva hasta él. Fuera de esa intención seguís saltando libremente. | Jugable. Atlas · M02–M03 |
 | **Mayor alcance de salto dirigido** | Amplía la distancia desde la que podés saltar hacia las flechas. Entre destinos válidos gana el más alineado con la mira. | A probar. M02–M03 · Familia de movilidad X10 |
 | **Salto encadenado** | Permite dirigir otro salto hacia un segundo lote. | A probar. Definir qué parte corresponde al prestigio. M02 · Familia de movilidad X10 |
@@ -132,6 +133,8 @@ Para ver los precios y requisitos actuales, los ensayos de cada propuesta, las r
 | **Tiro tras aterrizar** | La siguiente flecha ganaría daño al aterrizar cerca de un atado que saliste a buscar. | Descartado. Ficha 36 · M07 |
 
 ## Combo, savia y reembolso
+
+La **savia** paga las mejoras de la vuelta. La gota junto al saldo muestra el avance hacia el próximo cobro cuando el daño suma sólo una fracción. Cada árbol conserva su presupuesto y la rotura paga el resto. [Ejemplo y mediciones](ritmo-demo.md#daño-y-cobro-de-savia).
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
@@ -212,7 +215,7 @@ El prestigio permite reiniciar con mejoras permanentes. Las tres ramas de la dem
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Medallas de prestigio** | E junto a Brizno muestra las ramas desde el comienzo y una segunda pulsación permite escuchar sus relatos. Romper el árbol 20 habilita el primer retiro. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable en 0.18.0. Prestigio P02–P10 |
+| **Medallas de prestigio** | E junto a Brizno muestra las ramas desde el comienzo y una segunda pulsación permite escuchar sus relatos. Romper el árbol 10 habilita el primer retiro. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable. Prestigio P02–P10 |
 | **Prima por primer hito** | Después del primer retiro, romper el 5, el 10 y el 15 suma una medalla por hito, una sola vez. Podés retirarte tras elegir carta o seguir acumulando. Cada nuevo cierre del 20 añade otra medalla. | **Provisional. Sustituir el reparto del 5, 10 y 15** al ampliar la campaña. Prestigio P09–P10 |
 | **Hazañas con recompensa limitada** | Podrían premiar la primera rotura con rama, un combo alto, completar el Atlas, elegir cartas, lograr un tiempo o construir infraestructura. Se descarta reunir 500 flechas en el piso como hito. | En revisión. Prestigio P14–P15 |
 | **Medallas por savia conservada** | Una compra podría conceder medallas extra por cada X de savia que todavía tenés al reiniciar. | En revisión. Prestigio P06 |
@@ -228,7 +231,7 @@ El prestigio permite reiniciar con mejoras permanentes. Las tres ramas de la dem
 | **Redistribuir medallas** | Al retirarte con Brizno podés cambiar gratis qué mejoras permanentes llevás y combinar varias. Cada una cuesta dos medallas. | Jugable en Vidriera del alba, la versión simplificada de P2. Prestigio P21 |
 | **Una caricia a Pipo** | Habilita acariciar al perro con R. Se mantiene como compra tardía y se revisará su precio con la nueva economía. | Jugable. Rebalancear. Atlas · I11 |
 | **Reacciones de Pipo** | Un hito de prestigio podría habilitar un gesto afectivo adicional del perro. | Acordadas como posibilidad. Prestigio X15 |
-| **Brizno y sus relatos** | El mensajero cuenta historias y muestra las mejoras permanentes desde el claro. Salta y gira en el resumen al habilitarse el primer cobro. Tras el primer retiro, romper el árbol 1 habilita la despedida. | Jugable con texto provisional. Falta el [guion del autor](textos-de-brizno.md). Prestigio P03, X15 · I12 |
+| **Brizno y sus relatos** | El mensajero cuenta historias y muestra las mejoras permanentes desde el claro. Salta y gira en el mundo al habilitarse el primer cobro. Tras el primer retiro, romper el árbol 1 habilita la despedida. | Jugable con texto provisional. Falta el [guion del autor](textos-de-brizno.md). Prestigio P03, X15 · I12 |
 | **Estilos excluyentes de prestigio** | La propuesta de equipar un estilo y luego desbloquear otra ranura se retiró. Las inversiones permanentes se combinan libremente. | Descartados. Prestigio X01, X05, X16 |
 | **Puntos por destrezas concretas** | La precisión, los giros, un jefe sin fallar o una ruta de abastecimiento podían pagar medallas. El giro puede seguir como hazaña sin puntos. | Descartados por ahora. Prestigio P16 |
 | **Grupo de aliados y daño de equipo** | Aumentaría en bloque el daño de los héroes de un grupo. | Descartado. Y01 · Of. 02 y 31 |

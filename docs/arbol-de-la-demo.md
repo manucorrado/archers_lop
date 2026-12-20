@@ -1,6 +1,6 @@
 # Árbol de mejoras de la demo
 
-**Prueba interna 0.20.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
+**Prueba interna 0.21.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
 
 La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno transmite daño doble al tronco. Si tenés Lluvia de flechas, que añade tres impactos por flecha, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
@@ -24,7 +24,7 @@ Pipo se sienta bajo el pino a la izquierda del taller. Acercate y apretá **E**.
 | Rueda de savia | Taller | 21 | La producción base pasa de 1,25 a 2,5 flechas por segundo. El taller alterna los mismos cuatro sectores y envía tres flechas cada 1,2 segundos en lugar de cada 2,4. Los engranajes acortan algo más ese intervalo. |
 | Carcaj de viaje | Taller | 7, 24 | Capacidad de 24 → 40 → 56 flechas antes de aplicar la recompensa de carcaj. |
 | Recogida de hojas | Carcaj | 67 | El radio de recolección pasa de 1,5 a 2,25 metros. |
-| Atados abundantes | Recogida de hojas y árbol 11 | 2.000.000 | Duplica la producción real y pasa de tres a seis flechas por envío del taller. El envío mantiene su frecuencia y el suelo conserva lo que exceda el carcaj. |
+| Atados abundantes | Recogida de hojas y árbol 11 | 400.000, 32.000.000 | Cada envío pasa de 3 a 6 y después a 9 flechas a la misma frecuencia. El suelo conserva lo que exceda el carcaj. |
 | Paso del porteador | Carcaj | 67 | Caminás un 6 % más rápido mientras llevás cuatro flechas o más. |
 | Salto al atado | Recogida de hojas | 400 | Mirá hacia un atado en el suelo y saltá para llegar hasta él. Al saltar en otra dirección conservás el salto libre. |
 | Recuperar savia | Daño | 6 | El clic derecho devuelve un nivel de un nodo y te reintegra lo que pagaste. |
@@ -46,17 +46,19 @@ En los tramos intermedios, cada vértice es una compra de un nivel. El precio de
 
 Al devolver un nivel conservás las otras compras. Para comprar otro nivel vuelven a contar los requisitos que tengas en ese momento. Los arcos comparten munición. Devolver capacidad con el carcaj lleno te deja gastar las flechas que ya cargaste. Los atados en el aire y en el suelo se conservan si devolvés el taller.
 
-**Cargar la ballesta.** Acercate al depósito y apretá **E**. Cada toque pasa hasta la mitad de las flechas que llevás, redondeando hacia abajo y respetando las doce plazas del depósito. La banderita baja indica que está vacío. La ballesta dispara una flecha cada dos segundos y hace ocho de daño base, multiplicados por la potencia del blanco. Sus tiros pagan savia por el daño efectivo. En el quinto blanco apunta a una mitad viva y en el décimo espera cuando hace falta acertar a la cavidad encendida. Si devolvés la mejora, recuperás las flechas que entran en el carcaj y el resto queda al pie del tronco.
+**Cargar la ballesta.** Acercate al depósito y apretá **E**. Cada toque pasa hasta la mitad de las flechas que llevás, redondeando hacia abajo y respetando las doce plazas del depósito. La banderita baja indica que está vacío. La ballesta dispara una flecha cada dos segundos y hace ocho de daño base en cualquier árbol. Sus tiros pagan savia por el daño efectivo. En el quinto blanco apunta a una mitad viva y en el décimo espera cuando hace falta acertar a la cavidad encendida. Si devolvés la mejora, recuperás las flechas que entran en el carcaj y el resto queda al pie del tronco.
 
 ## Ritmo y prueba de juego
 
-Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes.
+**Daño y vida.** Cambiar de árbol ya no aumenta el daño de las armas. Con el primer nivel gratuito y el arco de rama, un acierto común hace 12 de daño. Si elegís el +50 % de daño del arco al reiniciar, hace 18. Ajustamos la vida de cada árbol para mantener el ritmo anterior.
 
-Hay **114 nodos y 142 niveles por 742.054.805 de savia**. Disparo adicional, una suelta más por segundo, suma 117.964.800 entre sus ocho niveles (15,90 % del Atlas). El ingreso base acumulado es 11.207 al entrar al 10 y 711.427.502 al romper el 20. Una primera vuelta deja compras por hacer.
+**Savia.** La gota junto al saldo muestra cuánto llevás ganado del próximo punto. En el árbol 2, tres aciertos de 18 pagan 0, 1 y 1 de savia base. El daño efectivo paga cerca del 90 % del presupuesto del árbol y la rotura completa el resto. La mejora permanente de ingreso duplica ambas partes. Del 10 al 20, la misma cantidad de daño paga cada vez más. [Vida y pagos por árbol](curvas-de-costes-incrementales.md)
 
-**Continuar una partida.** Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
+El Atlas, el árbol de compras de la vuelta, reúne **114 nodos y 143 niveles por 772.454.805 de savia**. Disparo adicional, una suelta más por segundo, suma 117.964.800 entre sus ocho niveles (15,27 % del Atlas). El ingreso base acumulado es 11.207 al entrar al 10 y 711.427.502 al romper el 20. Una primera vuelta deja compras por hacer.
 
-**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **1 h 59 min 41 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 03 s**. La ruta de daño con el suministro inicial tarda **3 h 48 min 47 s**. Falta cronometrar partidas reales con distintas compras, incluida Buena racha. Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
+**Continuar una partida.** Hasta 0.20, las partidas usaban otra escala de daño y vida. Al continuar se conserva la proporción de vida restante, la savia ya cobrada y el precio de devolución de cada compra. Para partidas de 0.15 a 0.17 sigue vigente la compensación única por la diferencia de ingresos desde el 11 en la vuelta actual.
+
+**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **1 h 59 min 32 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 05 s**. La ruta de daño con el suministro inicial tarda **3 h 49 min 04 s**. Las tres rutas omiten los reinicios y Atados abundantes. [Ensayo con retiro temprano](ritmo-demo.md). Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
 
 Acertar a la diana temporal del tronco aplica el daño de punto débil a ese impacto y consume la marca. El carcaj conserva las flechas restantes. Al entrar al sexto blanco hay una oportunidad de siete segundos.
 

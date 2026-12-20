@@ -5,7 +5,7 @@ function Write-Cmd([string]$path, [string]$content) {
 
 function Write-TrialLaunchers([string]$OutputRoot, [string]$Version) {
     $kit = Join-Path $OutputRoot "itch\$Version"
-    $profiles = 'produccion','dano','taller','prestigio','guardado','atados-base','atados-comprados'
+    $profiles = 'produccion','dano','taller','prestigio','guardado','atados-base','atados-intermedio','atados-comprados'
     $template = [IO.File]::ReadAllText("$PSScriptRoot\probar.cmd").Replace('@VERSION@',$Version)
     $readme = [IO.File]::ReadAllText("$PSScriptRoot\LEEME.txt").Replace('@VERSION@',$Version)
     [IO.File]::WriteAllText("$kit\LEEME.txt", $readme, [Text.UTF8Encoding]::new($false))

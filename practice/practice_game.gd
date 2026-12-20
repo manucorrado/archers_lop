@@ -193,6 +193,7 @@ func set_practice_stage(stage: int, variant := 0) -> bool:
 		state.reverse_fractures = variant != (1 + (stage - 1) % 2)
 	current.erase("fracture_pose")
 	state.erase("fork_wave")
+	state.erase("migrated_combat_paid")
 	state.hp = Run.HEALTH[stage - 1]
 	state.target_max_hp = state.hp
 	if stage <= 5:

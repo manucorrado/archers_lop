@@ -11,7 +11,7 @@ const CRITICAL_INK := Color("#51221c")
 const CRITICAL := Color("#ffaf63")
 const PREFIX := {"sentinel": ["Ballesta ", "Crossbow "], "spark": ["Chispa ", "Spark "],
 	"rain": ["Lluvia ", "Rain "], "rain_critical": ["Lluvia crítica ", "Critical rain "],
-	"critical": ["Crítico ", "Critical "], "weak": ["Punto débil ", "Weak spot "]}
+	"critical": ["Crítico ", "Critical "]}
 var stamps: Array[Dictionary] = []
 var typeface := Journal.sans()
 var language := "es"
@@ -84,7 +84,7 @@ func _draw() -> void:
 		var punch := maxf(0.0, 1.0 - age / 0.14) * movement
 		var baseline := hit + Vector2(0, -lift - (34.0 if critical else 9.0))
 		var size_px := roundi(31 + punch * 6) if critical else roundi(23 + punch * 3)
-		var color := CRITICAL if critical else PAPER
+		var color := CRITICAL if critical else (Color("#ffe397") if stamp.source == "weak" else PAPER)
 		var outline := CRITICAL_INK if critical else INK
 		var width := _centered(caption, baseline, size_px, color, outline, alpha)
 		if critical:

@@ -93,41 +93,45 @@ func _before_claim() -> bool:
 		return false
 	game.hud.gift_buttons[game.run.gift_offer[0]].grab_focus()
 	await _tap(KEY_ENTER)
+	var archer_pose := game.archer.save_pose()
 	if not await _press_button("Confirmar"):
 		return false
-	if game.view != "end":
-		return _fail("Choosing the card must open the first prestige invitation")
+	var courier := game.clearing.brizno
+	if game.view != "invitation" or not paused or game.hud.overlay != null or not game.run.observations.has("brizno_invitation"):
+		return _fail("Choosing the card must show the courier in the paused clearing without a journal overlay")
+	var camera := root.get_camera_3d()
+	if camera == game.archer.camera or not camera.is_position_in_frustum(courier.global_position + Vector3.UP):
+		return _fail("The current world camera must frame Brizno")
+	for frame in 22:
+		await process_frame
+	if courier._body.position.y < 0.1 or absf(courier._body.rotation.y) < 0.2:
+		return _fail("Brizno must rise and turn in the clearing")
+	for frame in 56:
+		await process_frame
+	if game.view != "end" or root.get_camera_3d() != game.archer.camera or game.archer.save_pose() != archer_pose:
+		return _fail("Landing must restore the original camera and open the summary")
+	if absf(courier._body.position.y) > 0.026 or not courier._body.rotation.is_zero_approx():
+		return _fail("Brizno must return to the hovering pose")
 	for button: Button in game.hud.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree() and not game.hud.layer_root.get_global_rect().encloses(button.get_global_rect()):
 			return _fail("The early invitation must keep every action visible")
-	if root.gui_get_focus_owner().text != "Hablar con Brizno":
+	if root.gui_get_focus_owner().text != "Mejoras permanentes":
 		return _fail("Brizno should be the first action at the damage barrier")
 	if game.run.stage >= Run.HEALTH.size():
 		return _fail("The first retirement must be available before the demo ends")
 	if game.run.pending_prestige_medals() != Run.FIRST_PRESTIGE_REWARD:
 		return false
-	var gesture = game.hud.invitation
-	if gesture == null or not gesture.is_processing() or not game.run.observations.has("brizno_invitation"):
-		return _fail("The first award must invite the player while the journal pauses the world")
-	for frame in 22:
-		await process_frame
-	if gesture.actor.position.y < 0.1 or absf(gesture.actor.rotation.y + 0.30) < 0.2:
-		return _fail("Brizno must rise and turn")
-	for frame in 56:
-		await process_frame
-	if gesture.is_processing() or absf(gesture.actor.position.y) > 0.001:
-		return _fail("Brizno must land and stop")
 	if not _awaiting_claim() or not await _preview_damage():
 		return _fail("The first threshold must leave three medals pending until confirmation")
 	return _awaiting_claim() or _fail("Previewing the purchase spent the pending medals")
 
 
 func _after_purchase() -> bool:
-	if game.hud.invitation == null or game.hud.invitation.is_processing():
-		return _fail("Continuing the summary must keep Brizno visible without replaying the jump")
+	if not game.run.observations.has("brizno_invitation") or root.get_camera_3d() != game.archer.camera:
+		return _fail("Continuing the summary must not replay the jump")
 	if game.view != "end" or not _awaiting_claim() or not await _preview_damage():
 		return _fail("Closing the purchase preview lost the unclaimed award")
-	if not await _press_button("Confirmar y volver al árbol 1"):
+	if not await _press_button("Volver al árbol 1"):
 		return false
 	game = current_scene
 	if game.view != "play" or game.run.stage != 1 or game.run.hp != 160 or not _retained_purchase():
@@ -172,7 +176,7 @@ func _open_farewell() -> bool:
 			return false
 		_install_story_if_missing()
 		await _tap(KEY_E)
-		if not root.gui_get_focus_owner().text.contains("Brizno tiene algo que decirte"):
+		if not root.gui_get_focus_owner().text.contains("Nuevo relato"):
 			return _fail("Brizno must highlight his new story after the first tree")
 		await _tap(KEY_E)
 	if game.view != "dialogue" or game.dialogue.topic != FAREWELL or game.dialogue.page != 0:
@@ -219,7 +223,7 @@ func _retained_purchase() -> bool:
 
 
 func _preview_damage() -> bool:
-	if not await _press_button("Hablar con Brizno"):
+	if not await _press_button("Mejoras permanentes"):
 		return false
 	return await _press_button("Daño del arco +50 %") and await _press_button("Revisar reinicio") and game.hud.submenu == "confirm_prestige"
 
@@ -231,7 +235,16 @@ func _visit_brizno() -> bool:
 	if game.view != "brizno" or game.hud.submenu != "prestige":
 		return _fail("Interacting with Brizno did not open the permanent tree")
 	await _tap(KEY_E)
-	return (game.view == "dialogue" and not game.dialogue.topic.is_empty()) or _fail("Interacting with Brizno did not open a conversation")
+	if game.view != "dialogue" or game.dialogue.topic.is_empty():
+		return _fail("Interacting with Brizno did not open a conversation")
+	var body := game.clearing.brizno._body
+	var start := body.position.y
+	var elapsed := game.run.elapsed
+	var moved := false
+	for frame in 20:
+		await process_frame
+		moved = moved or absf(body.position.y - start) > 0.0001
+	return (moved and paused and elapsed == game.run.elapsed) or _fail("Brizno must hover while reading without advancing combat")
 
 
 func _finish_current_story() -> bool:

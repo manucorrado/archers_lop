@@ -1,6 +1,6 @@
 # Archers Lop · Textos de Brizno
 
-**14 de diciembre de 2026.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor. La invitación al primer reinicio aparece al romper el 10 y usa textos de interfaz.
+**0.21.0.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor.
 
 Podés escribir acá mismo. Debajo de cada relato anotá «queda», «sacar» o el reemplazo en español. Si querés un corte de página, dejá una línea en blanco. Nos ocupamos de adaptar el inglés y pasar los cambios al juego. Los títulos cortos de esta hoja son para ubicarnos durante la revisión.
 
@@ -8,9 +8,9 @@ Podés escribir acá mismo. Debajo de cada relato anotá «queda», «sacar» o 
 
 ## Despedida pendiente
 
-**Al romper el árbol 10**, antes de la barrera del 11, Brizno todavía es afable. En el resumen da un salto con giro junto a la invitación al prestigio para señalar que ya podés cobrar las primeras tres medallas. El gesto se ve una vez. Con «Balanceo y vibración» en 0 %, Brizno aparece quieto.
+**Al romper el árbol 10**, Brizno todavía es afable. Tras elegir la carta que modifica el resto de la vuelta, la cámara lo muestra saltando y girando en el claro. El gesto anuncia que podés cobrar las primeras tres medallas. Se ve una vez, antes del resumen. Con «Balanceo y vibración» en 0 % pasás directo al resumen.
 
-El botón «Hablar con Brizno» abre la **Vidriera del alba**, donde gastás las medallas en mejoras de **prestigio**. Al reiniciar, esas mejoras acompañan al jugador desde el primer árbol. Hoy la pantalla explica el intercambio sin un parlamento de Brizno.
+En el resumen, «Mejoras permanentes» abre la **Vidriera del alba**, donde canjeás medallas por mejoras de **prestigio** que conservás al volver al árbol 1. Brizno invita con el gesto, sin parlamento.
 
 **Después de romper el árbol 1 con una mejora permanente**, la próxima charla nueva debe ser la primera irreverencia de Brizno. Se busca que una observación suya haga que el jugador reconsidere la amabilidad de los encuentros anteriores. Puede ser una sola página. [Acuerdo sobre el cierre](decisiones-pendientes.md#corte-de-demo)
 
@@ -22,7 +22,7 @@ El botón «Hablar con Brizno» abre la **Vidriera del alba**, donde gastás las
 
 ## Relatos jugables
 
-Acercate a Brizno en el claro. Con los controles por defecto, **E** abre la Vidriera y otra **E** abre el relato. El juego pausa la acción mientras leés. **E** avanza y, en la última página, registra que terminaste. **Esc** permite salir y retomar la página pendiente.
+Acercate a Brizno en el claro. Con los controles por defecto, **E** abre la Vidriera y otra **E** abre el relato. El combate se pausa mientras leés y Brizno sigue flotando y moviendo las alas. **E** avanza y, en la última página, registra que terminaste. **Esc** permite salir y retomar la página pendiente.
 
 El orden de abajo es el que usa el juego para elegir **el primer relato disponible que todavía no terminaste**. Por eso podés escuchar la historia del sombrero ya en el árbol 1. Al agotar las novedades, Brizno elige entre los dos relatos repetibles el que menos veces terminaste. En caso de empate, gana el sombrero. Al reiniciar con prestigio se conserva el historial de relatos terminados y se descarta la página a medias.
 
@@ -125,7 +125,7 @@ La prueba del catálogo también usa palabras sueltas para detectar traducciones
 
 ## Interfaz
 
-Estas líneas acompañan la visita y el reinicio. El juego las presenta como opciones, ayudas o avisos, fuera de la voz de Brizno. Se muestran las teclas predeterminadas. Las teclas reasignadas y las cifras cambian según la partida.
+Estas líneas pertenecen a la interfaz. Las teclas son las predeterminadas y las cifras son ejemplos. El idioma se cambia en Ajustes o en el menú principal.
 
 ### Encuentro y lectura
 
@@ -134,7 +134,7 @@ Estas líneas acompañan la visita y el reinicio. El juego las presenta como opc
 | E · Brizno · Prestigio y relatos | E · Brizno · Prestige and stories |
 | E · Escuchar a Brizno | E · Listen to Brizno |
 | E · Retomar el relato | E · Resume story |
-| E · Brizno tiene algo que decirte | E · Brizno has news for you |
+| E · Nuevo relato | E · New story |
 | Sin relatos por ahora | No stories right now |
 | Brizno | Brizno |
 | 1 / 2 | 1 / 2 |
@@ -143,63 +143,66 @@ Estas líneas acompañan la visita y el reinicio. El juego las presenta como opc
 | E · Volver al claro | E · Back to the clearing |
 | Volver al claro | Back to the clearing |
 
-El aviso «Brizno tiene algo que decirte» está reservado para la despedida disponible. «Sin relatos por ahora» es la alternativa prevista si el catálogo se queda sin opciones.
+«Nuevo relato» se reserva para la despedida disponible. «Sin relatos por ahora» aparece si el catálogo se queda sin opciones.
 
 ### Vidriera y medallas
 
-Las **medallas** pagan las mejoras permanentes. Los valores muestran ejemplos del primer recorrido y del siguiente. La **savia** paga las mejoras del **Atlas de Pipo**, que se pierden al reiniciar. La **cadencia** indica cuántas veces por segundo podés disparar.
+El resumen muestra las medallas pendientes con un ícono y una cifra. La Vidriera muestra el saldo que quedaría al confirmar. Cada rama cuesta dos medallas y una marca indica la selección. La **savia** paga las mejoras del **Atlas de Pipo**, que se pierden al reiniciar. La **cadencia** indica cuántas veces por segundo podés disparar.
 
 | Español | Inglés |
 |---|---|
-| Brizno te espera | Brizno is waiting |
 | Fin de la demo | Demo complete |
-| Medallas por cobrar · 3 | Medals to claim · 3 |
-| Hablar con Brizno | Talk to Brizno |
-| Podés probar el próximo árbol y volver a Brizno cuando quieras. | Try the next tree and return to Brizno whenever you choose. |
-| Blanco 11 · Brizno ya puede ayudarte a reiniciar con una mejora permanente. | Target 11 · Brizno can now help you reset with a permanent upgrade. |
+| Mejoras permanentes | Permanent upgrades |
+| Continuar al blanco 11 | Continue to target 11 |
 | Reiniciar con Brizno · +1 | Reset with Brizno · +1 |
-| Si seguís, conservás lo pendiente hasta el próximo jefe. | Continue to carry pending medals to the next boss. |
-| PRESTIGIO   ·   ÁRBOL 10 | PRESTIGE   ·   TREE 10 |
-| Vidriera del alba | Dawn in stained glass |
-| Al reiniciar con Brizno, conservás las mejoras que elijas. | Reset with Brizno to keep the upgrades you choose. |
-| Podés volver al árbol 1 con una mejora permanente. | Return to tree 1 with a permanent upgrade. |
-| Podés reiniciar ahora o seguir hasta el árbol 10 para sumar otra medalla. | Reset now or break tree 10 to earn another medal. |
-| Medallas libres · 3 | Free medals · 3 |
-| En mano 0 · Invertidas 0 · Hasta el árbol 10 +3 · Selección −0 | Held 0 · Invested 0 · Tree 10 +3 · Selection −0 |
-| +3 en esta vuelta | +3 this run |
-| Ganás tus primeras 3 medallas al romper el árbol 10. | Earn your first 3 medals by breaking tree 10. |
-| Próxima medalla al romper el árbol 5. | Next medal at tree 5. |
+| Árbol 10 · +3 | Tree 10 · +3 |
 | Daño del arco +50 % | Bow damage +50% |
 | Cadencia del arco +50 % | Bow firing rate +50% |
 | Savia del árbol ×2 | Tree sap ×2 |
-| Elegida | Selected |
+| Devolver | Refund |
+| Volver al resumen | Back to results |
+| Revisar reinicio | Review reset |
+| Permanente | Permanent |
+| Medallas libres | Free medals |
+
+### Confirmación y aviso si se empieza de nuevo
+
+Las reservas son las flechas acumuladas. «Cancelar» permite revisar la selección. «Empezar de nuevo» corresponde a una partida nueva, donde se pierden las medallas pendientes.
+
+| Español | Inglés |
+|---|---|
+| Conservás | You keep |
+| Se reinician savia, compras, cartas y reservas. | Sap, purchases, cards and supplies reset. |
+| Cancelar | Cancel |
+| Volver al árbol 1 | Return to tree 1 |
+| ¿Empezar de nuevo? | Start a new game? |
+| Perdés las compras y cartas de esta vuelta. Conservás el prestigio. | This run’s purchases and cards reset. You keep your prestige. |
+| Las medallas sin cobrar se pierden. | Unclaimed medals will be lost. |
+| Conservar partida | Keep this run |
+| Empezar de nuevo | Start over |
+
+### Lectores de pantalla
+
+Estas descripciones dan contexto a las cifras, a los estados de cada rama y a la confirmación.
+
+| Español | Inglés |
+|---|---|
+| Medallas por cobrar · 3 | Medals to claim · 3 |
+| Próximas medallas | Next medals |
+| Medallas libres · 1 | Free medals · 1 |
+| En mano 0 · Invertidas 0 · Por cobrar 3 · Selección 2 | Held 0 · Invested 0 · Pending 3 · Selected 2 |
 | Elegida. Pulsá para devolver | Selected. Press to refund |
 | Faltan medallas | Need medals |
 | Disponible | Available |
 | Activa | Active |
 | Elegí al reiniciar | Choose on reset |
 | 2 medallas | 2 medals |
-| Volver al resumen | Back to results |
-| Revisar reinicio | Review reset |
-
-### Confirmación y aviso si se empieza de nuevo
-
-Las **cartas** modifican la vuelta en curso. Los **depósitos** guardan munición. El reparto de medallas en los jefes 5, 10 y 15 es provisional para la demo.
-
-| Español | Inglés |
-|---|---|
-| ¿Volvés al árbol 1? | Return to tree 1? |
-| Volvés al árbol 1 con el arco de rama y 24 flechas. Se reinician la savia, el Atlas, los demás arcos, las cartas y los depósitos. | Return to tree 1 with the branch bow and 24 arrows. Sap, Atlas upgrades, other bows, cards and stores reset. |
-| Conservás estas ramas, las medallas libres, los récords, los ajustes y los relatos. | You keep these branches, free medals, records, settings and stories. |
-| En la próxima vuelta, los jefes 5, 10 y 15 dan una medalla nueva cada uno. Podés seguir y cobrarlas juntas. | Next run, bosses 5, 10 and 15 each award one new medal. Keep going to claim them together. |
-| Confirmar y volver al árbol 1 | Confirm and return to tree 1 |
-| Volver a las mejoras | Back to upgrades |
-| Al empezar de nuevo perdés las medallas pendientes. Podés cobrarlas al reiniciar con Brizno en el claro o desde el resumen. | Starting over forfeits pending medals. Claim them by resetting with Brizno in the clearing or from the results. |
+| Reiniciás con el arco de rama y 24 flechas. | Restart with the branch bow and 24 arrows. |
 
 ## Fuentes para actualizar esta hoja
 
 - [Catálogo que lee la campaña](../assets/charlas_de_brizno.tres) · [Orden y condiciones](../scripts/forest_stories.gd) · [Lectura e historial](../scripts/brizno_dialogue.gd)
 - [Habilitación de la despedida](../scripts/run.gd) · [Encuentro y guardado entre vueltas](../scripts/game.gd)
-- [Botones y avisos](../scripts/interface.gd) · [Gesto de Brizno en el resumen](../scripts/brizno_invitation.gd) · [Estados de las ramas](../scripts/prestige_tree.gd)
+- [Botones y avisos](../scripts/interface.gd) · [Gesto de Brizno en el claro](../scripts/brizno.gd) · [Estados de las ramas](../scripts/prestige_tree.gd)
 
 Las posibles reacciones a hitos y la conversación larga del final de la campaña siguen como ideas de diseño sin parlamentos escritos en el catálogo. [Narrativa de campaña](prestigio.md)

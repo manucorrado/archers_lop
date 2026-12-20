@@ -1,4 +1,4 @@
-# Tres estrategias desde cero en 0.18.0
+# Tres estrategias desde cero en 0.21.0
 
 El piloto recorre los veinte árboles con la semilla 1129 y el estado inicial de una partida nueva. Las tres rutas empiezan con 24 flechas, compran el primer nivel gratuito de daño por flecha y pagan 17 savias por el taller, que produce atados para recoger. Al llegar al árbol 3 tienen las mismas 26 savias y las mismas seis compras disponibles.
 
@@ -6,19 +6,19 @@ El piloto recorre los veinte árboles con la semilla 1129 y el estado inicial de
 * La ruta de **daño** ahorra para el décimo nivel. Esa compra desbloquea el disparo triple, que consume hasta tres flechas por suelta. Compra después más cadencia y el arco rápido, que permite varias sueltas por segundo.
 * La ruta de **daño con apoyo** sigue la apertura de daño hasta conseguir el arco rápido. Entonces compra la rueda, las dos ampliaciones del carcaj y el radio de recogida. Sirve para separar el efecto de priorizar daño del coste de pasar toda la vuelta con el suministro inicial.
 
-En 0.18 el pago por daño del 10 se mantiene hasta el 20. Los precios de apertura y del taller se conservan. [Tarifas y migración](../../docs/curvas-de-costes-incrementales.md).
+En 0.21 cambiar de árbol ya no aumenta el daño de las armas. La vida de cada árbol se ajustó para conservar el ritmo anterior y la savia total por árbol se mantiene. A partir del 10, los mismos 1.000 puntos de daño efectivo pagan cada vez más savia. [Tarifas y migración](../../docs/curvas-de-costes-incrementales.md).
 
 Las tres rutas visitan a Pipo, el perro que abre la tienda, al empezar cada árbol si les alcanza para la siguiente compra prevista. Una vez elegido el camino compran en el orden de [la política del piloto](../route_pilot.gd). Más adelante buscan el arco largo, que aumenta el daño base por flecha, y la lluvia de flechas, que añade tres proyectiles gratuitos por flecha gastada. Para aislar la decisión de compra aplican el mismo orden de preferencia a las cartas ofrecidas, cuyos efectos modifican la vuelta.
 
 | Ruta | Hasta el 20, con menús | Tiempo activo hasta el 20 | Tiempo activo en el 11 | Tiempo sin flechas en el 20 |
 |---|---:|---:|---:|---:|
-| Daño con apoyo | **1 h 59 min 41 s** | 1 h 59 min 05 s | 7 min 19 s | 14 min 43 s |
-| Taller | 2 h 40 min 03 s | 2 h 39 min 24 s | 37 min 23 s | 12 min 12 s |
-| Daño | 3 h 48 min 47 s | 3 h 48 min 13 s | 14 min 38 s | 40 min 05 s |
+| Daño con apoyo | **1 h 59 min 32 s** | 1 h 58 min 57 s | 7 min 18 s | 14 min 46 s |
+| Taller | 2 h 40 min 05 s | 2 h 39 min 26 s | 37 min 35 s | 12 min 21 s |
+| Daño | 3 h 49 min 04 s | 3 h 48 min 30 s | 14 min 37 s | 40 min 12 s |
 
 En esta simulación conviene priorizar daño y después invertir 119 de savia en suministro. La ruta de taller ya puede comprar daño antes de la barrera del 11. La de daño puro sigue pasando buena parte del último combate sin flechas. La estrategia de compra y la semilla son las mismas que en 0.15, cuando la ruta con apoyo llevaba 6 h 45 min activas. Ninguna compra Buena racha, que ahora aumenta el daño al encadenar aciertos. Probar esa compra, visitar la tienda durante el combate o cambiar de carta puede adelantar el cierre.
 
-El piloto se limita a su plan de compras. La ruta con apoyo termina con 484.448.257 de savia. Esto mide una estrategia reproducible y deja margen para que un jugador invierta en más ramas. La duración real se debe contrastar jugando.
+El piloto se limita a su plan de compras. Estas tres rutas omiten **Atados abundantes**, la mejora que aumenta la producción y las flechas de cada envío del taller. Para comparar sus dos niveles con el primer reinicio tras el 10, ver [Ritmo hasta el árbol 20](../../docs/ritmo-demo.md). La ruta con apoyo termina con 484.448.257 de savia. La duración real se debe contrastar jugando.
 
 ## Repetir y jugar
 
@@ -32,27 +32,27 @@ La comprobación compara cada fila y los dos escenarios con los archivos guardad
 
 ### Cuánto cuestan las repeticiones
 
-Añadí `-- --prestige` al comando para continuar la ruta con apoyo usando los reinicios reales del modelo. El prestigio permite conservar mejoras al volver al primer árbol. El primer cierre acredita tres medallas. Solo como ajuste provisional de la demo, después podés acumular las de los hitos 5, 10 y 15 sin retirarte entre ellos. Cada mejora cuesta dos.
+Añadí `-- --prestige` al comando para continuar la ruta con apoyo usando los reinicios reales del modelo. El prestigio permite conservar mejoras al volver al primer árbol. Esta comparación posterga hasta el 20 el cobro de las tres medallas disponibles desde que cae el 10. Solo como ajuste provisional de la demo, después podés acumular las de los hitos 5, 10 y 15 sin retirarte entre ellos. Cada mejora cuesta dos.
 
 | Tramo | Qué se prueba | Duración con menús |
 |---|---|---:|
-| Primera vuelta hasta el 20 | Comprar un 50 % más de daño del arco y guardar una medalla | 1 h 59 min 41 s |
-| Segunda hasta el 15 | Cobrar tres medallas y sumar dos mejoras que duplican el ingreso de savia y aumentan un 50 % las sueltas por segundo | 34 min 33 s |
+| Primera vuelta hasta el 20 | Comprar un 50 % más de daño del arco y guardar una medalla | 1 h 59 min 32 s |
+| Segunda hasta el 15 | Cobrar tres medallas y sumar dos mejoras que duplican el ingreso de savia y aumentan un 50 % las sueltas por segundo | 34 min 36 s |
 
-Las tres mejoras se reúnen a las **2 h 34 min 13 s**. El ensayo histórico de 0.16 con las caídas más cortas y el reparto anterior exigía cuatro cierres, con daño desde la segunda vuelta y doble ingreso desde la tercera. Llevaba **5 h 55 min 42 s**. Los hitos ahorran más de tres horas.
+Las tres mejoras se reúnen a las **2 h 34 min 08 s**. El ensayo histórico de 0.16 con las caídas más cortas y el reparto anterior exigía cuatro cierres, con daño desde la segunda vuelta y doble ingreso desde la tercera. Llevaba **5 h 55 min 42 s**.
 
 Desde ese mismo retiro, el comando compara **dos alternativas** para volver al 20 con las tres permanentes. Cada fila suma un solo regreso a las primeras dos vueltas.
 
 | Compras en el regreso | Regreso al 20 | Tiempo acumulado | Margen hasta cuatro horas |
 |---|---:|---:|---:|
-| Repetir daño con apoyo | 1 h 15 min 16 s | 3 h 49 min 30 s | 10 min 30 s |
-| Completar el Atlas, el árbol de compras de la vuelta | 46 min 02 s | **3 h 20 min 16 s** | **39 min 44 s** |
+| Repetir daño con apoyo | 1 h 15 min 32 s | 3 h 49 min 40 s | 10 min 20 s |
+| Completar el Atlas, el árbol de compras de la vuelta | 23 min 59 s | **2 h 58 min 07 s** | **1 h 01 min 53 s** |
 
-Para completar el Atlas, el piloto mantiene la apertura con apoyo y compra Buena racha al habilitar la precisión. Después de conseguir la lluvia, compra siempre el nivel habilitado más barato. Los empates siguen el orden del catálogo. Visita la tienda al inicio de cada árbol y paga con lo que ya ganó. Durante el 20 vuelve una vez si ya alcanza para todos los niveles pendientes. Con el doble de ingreso puede completar los **141 niveles** antes de romperlo. El ensayo falla si queda alguna compra pendiente. Tras la rotura conserva 682.800.199 de savia.
+Para completar el Atlas, el piloto mantiene la apertura con apoyo y compra Buena racha al habilitar la precisión. Después de conseguir la lluvia, compra siempre el nivel habilitado más barato, incluidos los dos de Atados abundantes. Los empates siguen el orden del catálogo. Visita la tienda al inicio de cada árbol y paga con lo que ya ganó. Durante el 20 vuelve una vez si ya alcanza para todos los niveles pendientes. Con el doble de ingreso puede completar los **143 niveles** antes de romperlo. El ensayo falla si queda alguna compra pendiente. Tras la rotura conserva 650.400.199 de savia.
 
-Con la misma semilla y el mismo orden de prioridades para completar el Atlas, una vuelta al 20 **sin mejoras permanentes** tarda **1 h 14 min 17 s** y compra 135 niveles. Con las tres activas tarda **46 min 02 s** y compra los 141. Ir sin ellas lleva **1,61 veces** el tiempo. Esta comparación aísla una vuelta. Para validar la campaña hace falta contar también cuánto cuesta conseguir las ventajas y comparar el mismo contenido hasta el final.
+Con la misma semilla y el mismo orden de prioridades para completar el Atlas, una vuelta al 20 **sin mejoras permanentes** tarda **40 min 52 s** y compra 136 niveles. Con las tres activas tarda **23 min 59 s** y compra los 143. Ir sin ellas lleva **1,70 veces** el tiempo. Esta comparación aísla una vuelta. Para validar la campaña hace falta contar también cuánto cuesta conseguir las ventajas y comparar el mismo contenido hasta el final.
 
-Para los treinta árboles previstos quedarían en promedio **79 segundos por árbol**, incluidos menús, si el jugador sigue esa segunda ruta y puede continuar directamente tras el 20. Es un presupuesto de diseño. Todavía faltan esos árboles y medir lectura, decisiones y puntería reales. El reloj incluye los menús de compra y cartas descritos abajo y omite el tiempo que lleve decidir los dos reinicios. La [guía de economía](../../docs/curvas-de-costes-incrementales.md) recoge qué revisar antes de ampliar la campaña.
+Para los treinta árboles previstos quedarían en promedio **124 segundos por árbol**, incluidos menús, si el jugador sigue esa segunda ruta y puede continuar directamente tras el 20. Es un presupuesto de diseño. Todavía faltan esos árboles y medir lectura, decisiones y puntería reales. El reloj incluye los menús de compra y cartas descritos abajo y omite el tiempo que lleve decidir los dos reinicios. La [guía de economía](../../docs/curvas-de-costes-incrementales.md) recoge qué revisar antes de ampliar la campaña.
 
 ### Regenerar las partidas de práctica
 

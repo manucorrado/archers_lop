@@ -1,22 +1,33 @@
 # Archers Lop · Salida de la demo en Windows
 
-14 de diciembre de 2026 · Ensayo interno 0.20.0 · [Campaña](../build/versiones/0.20.0/windows/ArchersLop.exe) · [Probar el primer retiro con un perfil aparte](../build/itch/0.20.0/Probar-prestigio.cmd)
+20 de diciembre de 2026 · Ensayo interno 0.21.0 · [Campaña](../build/versiones/0.21.0/windows/ArchersLop.exe) · [Probar el primer retiro con un perfil aparte](../build/itch/0.21.0/Probar-prestigio.cmd)
 
-**El árbol 20 cierra la demo.** Desde el resumen del 10, Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente antes de la barrera del 11. Se puede jugar esa vuelta para probar la compra y encontrar la despedida. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
+**El árbol 20 cierra la demo.** Desde el resumen del 10, Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente antes de la barrera del 11. La despedida todavía necesita el texto del autor. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
 
-El ensayo 0.20 añade Atados abundantes, una compra que duplica la producción y las flechas de cada envío del taller. Comparar el primer retiro y los viajes por munición con los [resultados y accesos del ensayo](ritmo-demo.md).
+En el ensayo 0.21, Atados abundantes permite subir de 3 a 6 y después a 9 flechas por envío del taller. Comparar el primer retiro y los viajes por munición con los [resultados y accesos del ensayo](ritmo-demo.md).
 
 ## P0 · Antes de cerrar el juego de la demo
 
 | Orden | Autor | Desarrollo |
 |---|---|---|
 | 1 · Brizno | Completar en español la [despedida y revisión de los siete relatos](textos-de-brizno.md). Marcar cuáles quedan, cuáles salen y cuáles cambian. | Adaptar el inglés, integrar las páginas y probar que se retoman en orden. La primera irreverencia se habilita al romper el primer árbol del regreso. Todavía se usa texto de ensayo únicamente en pruebas. |
-| 2 · Ritmo | Probar el retiro tras el 10 y comparar los dos accesos al 20. Valorar si la compra reduce la repetición de viajes y deja disfrutar ráfagas más largas. Contrastar la duración con el objetivo de la demo. | Ajustar el coste y el efecto provisional de Atados abundantes según esa prueba. Contrastar la experiencia con las mediciones de compras, viajes y esperas. Conservar la posibilidad de sostener tres flechas por suelta a alta cadencia durante un árbol entero. [Pruebas de ritmo](ritmo-demo.md) |
+| 2 · Ritmo | Probar el retiro tras el 10 y comparar los tres accesos al 20. Valorar si la compra reduce la repetición de viajes y deja disfrutar ráfagas más largas. Contrastar la duración con el objetivo de la demo. | Ajustar el coste y el efecto provisional de Atados abundantes según esa prueba. Contrastar la experiencia con las mediciones de compras, viajes y esperas. Conservar la posibilidad de sostener tres flechas por suelta a alta cadencia durante un árbol entero. [Pruebas de ritmo](ritmo-demo.md) |
 | 3 · Lectura | Conseguir una persona que pueda jugar sin indicaciones para la prueba privada. | Contrastar con esa persona el [inicio y los jefes](lectura-demo.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas y entiende dónde apuntar. |
 
 Se demora la publicación si las compras no cambian cómo se juega o si se pierde el recorrido hasta la despedida. Ver los [criterios acordados](decisiones-pendientes.md#corte-de-demo).
 
-### Qué se comprobó en 0.20
+### Qué se comprobó en 0.21
+
+- **27 comprobaciones de juego y guardado**. Campaña, sala y estudio arrancaron con los mismos scripts compartidos. Exportación sin errores ni avisos. Los dos ZIP se probaron tras extraerlos. Los ocho accesos del kit reinician su escenario por defecto. La [carpeta Continuar](../build/itch/0.21.0/Continuar/) retoma cada intento con sus ajustes y récords.
+- **[Revisión de pantallas](lectura-demo.md)**. Se verificaron el último impacto del árbol 10, el salto en el claro, el acceso a la Vidriera del alba para elegir mejoras permanentes y la confirmación breve en ambos idiomas. [Comparación visual local del ensayo](../build/itch/revision-0.21.0.html).
+- **[Daño y savia](curvas-de-costes-incrementales.md)**. Al cambiar de árbol, el daño de la misma flecha ya no se multiplica. Se ajustó la vida conservando el ingreso por árbol. Una partida 0.20 del árbol 11 conservó 509 de savia al abrirla dos veces en 0.21. El proyectil en vuelo se convirtió una vez y el árbol pagó 1.948.338 en total.
+- **[Duración provisional](ritmo-demo.md)**. Retirarse al terminar el 10 y comprar ambos niveles del taller deja la ruta simulada en 48 min 56 s. Hay que validar la duración y la cantidad de caminata antes de cerrar el balance.
+
+[ZIP de campaña 0.21](../build/itch/ArchersLop-0.21.0-demo-win64.zip) · SHA-256 `8491411779849E26890E30DC9D473987FB3562F724BC495520127EFA46B36A2D`
+
+[Kit interno 0.21](../build/itch/ArchersLop-0.21.0-prueba-interna-win64.zip) · SHA-256 `400922EE64916BCA218EF2C5BA2EA77E856E113AC0CC225B01EFD4FAE481F8B0`
+
+### Historial · Qué se comprobó en 0.20
 
 - El primer cobro se habilita tras el 10, se puede posponer y cobrar desde Brizno ante el 11. El recorrido de seis procesos independientes cubre el cobro, la compra, el regreso y la continuidad de una despedida de prueba. Los relatos definitivos siguen pendientes.
 - Atados abundantes, que duplica la producción y el envío de flechas, cuesta 2.000.000 de savia desde el 11. Se verificaron requisitos, cobro, guardado, reembolso, entregas en vuelo y conservación de munición. La ruta de ensayo compra en el 13 y conserva la ventaja de priorizar daño. [Comparación completa](ritmo-demo.md).

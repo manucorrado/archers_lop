@@ -1,10 +1,24 @@
 # Curva de vida, savia y compras del claro
 
-## Ensayo 0.20.0
+## Ensayo 0.21.0
 
-El primer prestigio, que reinicia la vuelta con mejoras permanentes, se habilita al romper el 10 para probarlo ante la barrera del 11. Atados abundantes pasa cada envío de tres a seis flechas y duplica la producción, por 2.000.000 de savia desde el 11. Requiere Recogida de hojas, que amplía el radio de recogida. El Atlas queda en 114 nodos y 142 niveles por 742.054.805 de savia.
+**Daño y vida.** Hasta 0.20, cada árbol superado multiplicaba por 1,52 la potencia de los ataques. En 0.21, con el mismo equipo y el mismo tipo de acierto, el daño se mantiene al cambiar de árbol. Para conservar el ritmo ajustamos la vida de cada blanco y mantuvimos su presupuesto de savia. El prestigio permite reiniciar con mejoras permanentes al romper el 10. Solo elegir la mejora de daño del arco concede el +50 % al volver.
 
-Coste y efecto provisionales. Con el retiro temprano y la compra, la ruta de daño termina el 20 en unos 59 minutos, incluidos los tramos repetidos. Falta contrastarlo con la duración objetivo y con la experiencia humana. [Comparación completa y accesos](ritmo-demo.md).
+| Árbol | Vida | Savia base por los primeros 1.000 de daño efectivo | Savia base al completar el árbol, incluida la rotura |
+|---|---:|---:|---:|
+| 10 | 8.250 | 2.207 | 20.239 |
+| 11 | 522.500 | 3.355 | 1.948.338 |
+| 20 | 2.349.885 | 145.349 | 379.504.969 |
+
+El daño reparte el 90 % del presupuesto de cada árbol, redondeado hacia abajo. Se paga en proporción a la vida quitada acumulada. La gota junto al saldo muestra la fracción ganada del próximo punto. En el árbol 2, tres impactos de 18 pagan 0, 1 y 1 de savia base. La rotura completa el presupuesto. La mejora permanente de ingreso duplica ambos pagos. [Reglas](../scripts/run.gd) · [Pruebas de continuidad](../tests/sap_continuity.gd)
+
+**Partidas anteriores.** Al continuar, se conserva la proporción de vida restante y se ajustan los proyectiles en vuelo una sola vez. Se respeta la savia ya pagada y el valor de reembolso de las compras.
+
+**Compras.** Desde el 11, Atados abundantes aumenta los envíos del taller de 3 a 6 y luego a 9 flechas a la misma frecuencia. Cuesta 400.000 y 32.000.000 de savia y requiere Recogida de hojas, que amplía el radio de recogida. El [Atlas de la vuelta](arbol-de-la-demo.md) suma 114 nodos y 143 niveles por 772.454.805. Los 711.427.502 de ingreso base cubren el 92,1 %. La [ruta de daño con apoyo](../practice/results/lectura.md) tarda 1 h 59 min 32 s sin esas dos compras ni reinicios. [Ensayo con retiro temprano](ritmo-demo.md)
+
+## Referencia anterior · Ensayo 0.20.0
+
+En 0.20.0, Atados abundantes tenía un nivel de 2.000.000 de savia para enviar seis flechas. El Atlas sumaba 114 nodos y 142 niveles por 742.054.805. Con el retiro tras el 10 y esa compra, la ruta de daño terminó el 20 en 58 min 44 s, incluidos los tramos repetidos.
 
 ## Referencia anterior · Economía de 0.18.0
 
@@ -18,9 +32,9 @@ Coste y efecto provisionales. Con el retiro temprano y la compra, la ruta de da�
 
 ### Qué se paga y qué se compra
 
-En 0.17 se repartía un presupuesto fijo entre los puntos de vida. Al pasar del 10 al 11 se multiplicaba la resistencia y apenas aumentaba el presupuesto. Por eso los primeros 10.000 de daño pasaban de pagar 509 a pagar 7. Ahora pagan 509 en todos los árboles del 10 al 20.
+En 0.17 se repartía un presupuesto fijo entre los puntos de vida. Al pasar del 10 al 11 se multiplicaba la resistencia y apenas aumentaba el presupuesto. Por eso los primeros 10.000 de daño pasaban de pagar 509 a pagar 7. De 0.18 a 0.20 pagaban 509 en todos los árboles del 10 al 20.
 
-Los árboles 1 a 10 conservan sus pagos. Desde el 11 se mantiene la tasa del 10. Por cada 357.311 puntos de daño efectivo recibís 18.215 de savia durante el combate. Las fracciones se acumulan dentro del árbol. Dividir el daño en varios impactos o guardar a mitad de camino conserva el mismo pago. La rotura completa el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo. La mejora permanente de ingreso duplica ambas partes.
+En esas versiones los árboles 1 a 10 conservaron sus pagos. Desde el 11 se aplicaba la tasa del 10, con 18.215 de savia por cada 357.311 de daño efectivo. La rotura completaba el pago hasta alcanzar 20.239 por cada 357.311 de vida total, redondeado hacia abajo.
 
 Al continuar una partida de 0.15 a 0.17, se acredita una vez la diferencia pendiente del árbol 11 en adelante en la vuelta actual. Se incluyen árboles ya rotos, daño parcial y el multiplicador permanente de ingreso cuando corresponde. Se conservan las compras y sus importes históricos de devolución. Los perfiles anteriores a los presupuestos por árbol mantienen su saldo y reciben la tarifa nueva por los próximos golpes.
 

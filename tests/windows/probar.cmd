@@ -34,6 +34,7 @@ set "ESCENARIO="
 if /i "@PROFILE@"=="prestigio" set "ESCENARIO=arbol10"
 if /i "@PROFILE@"=="guardado" set "ESCENARIO=arbol10"
 if /i "@PROFILE@"=="atados-base" set "ESCENARIO=atados-base"
+if /i "@PROFILE@"=="atados-intermedio" set "ESCENARIO=atados-intermedio"
 if /i "@PROFILE@"=="atados-comprados" set "ESCENARIO=atados-comprados"
 rem Stage the fixture before touching either checkpoint of the current attempt.
 if defined ESCENARIO (

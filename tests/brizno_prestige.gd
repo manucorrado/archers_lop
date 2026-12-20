@@ -46,6 +46,11 @@ func _has_label(part: String) -> bool:
 	return false
 
 
+func _balance(amount: int) -> bool:
+	var count := current_scene.hud.overlay.find_child("FreeMedals", true, false) as Label
+	return count != null and count.text == str(amount) and count.is_visible_in_tree()
+
+
 func _mouse_click(index: MouseButton, point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
@@ -77,7 +82,7 @@ func _test() -> void:
 	var game = current_scene
 	game._start_campaign()
 	await _visit()
-	_check(_has_label("Medallas libres · 0") and _has_label("3 medallas al romper el árbol 10"),
+	_check(_balance(0) and _has_label("Árbol 10 · +3"),
 		"The first visit explains the first award")
 	for id: String in Run.PRESTIGE_PERKS:
 		var button := game.hud.overlay.find_child(id, true, false) as Button
@@ -88,12 +93,29 @@ func _test() -> void:
 	prefs.bindings.shoot = KEY_E
 	prefs.bindings.shop = -MOUSE_BUTTON_LEFT
 	prefs.apply_bindings()
-	await _click("English")
-	_check(_has_label("3 medals by breaking tree 10"), "The preview changes language in place")
-	await _click("Español")
+	for button: Button in game.hud.overlay.find_children("*", "Button", true, false):
+		_check(button.text not in ["English", "Español"], "Language settings stay out of the tree")
+	await _click("Volver al claro")
+	_check(game.view == "play" and game.dialogue.topic.is_empty(), "A left click on Back never starts a story")
 	prefs.bindings.shoot = -MOUSE_BUTTON_LEFT
 	prefs.bindings.shop = KEY_E
 	prefs.apply_bindings()
+	game._set_view("pause")
+	await process_frame
+	await process_frame
+	await _click("Ajustes")
+	await _click("English")
+	await _tap(KEY_ESCAPE)
+	await _tap(KEY_ESCAPE)
+	await _visit()
+	_check(_has_label("Tree 10 · +3"), "The tree follows the settings language")
+	await _tap(KEY_ESCAPE)
+	game._set_view("pause")
+	await process_frame
+	await process_frame
+	await _click("Settings")
+	await _click("Español")
+	await _tap(KEY_ESCAPE)
 	await _tap(KEY_ESCAPE)
 	_check(game.view == "play" and game.run.prestige_medals == 0, "Escape resumes without a reward")
 	await _visit()
@@ -118,11 +140,12 @@ func _test() -> void:
 	_check(game._save_campaign(), "Save the first lap after passing tree ten")
 	game._resume_campaign(true)
 	await _visit()
-	_check(_has_label("Medallas libres · 3") and _has_label("una mejora permanente"),
+	_check(_balance(3) and not _has_label("en esta vuelta"),
 		"Brizno offers the unclaimed first award in a resumed eleventh-tree campaign")
 	_check(not _has_label("sumar otra medalla"), "The first award must not promise a second award in the same lap")
 	await _click("Daño del arco +50 %")
 	await _click("Revisar reinicio")
+	_check(_balance(1) and _has_label("Daño del arco +50 %") and _has_label("Se reinician"), "Review shows the retained effect, balance and reset cost")
 	_check(Save.load_campaign().run.stage == 11, "Previewing the early reset preserves the live tree")
 	await _tap(KEY_ESCAPE)
 	await _click("Volver al claro")
@@ -135,7 +158,7 @@ func _test() -> void:
 	game.run = finished.prestige_successor(["damage"])
 	game._redraw_world()
 	await _visit()
-	_check(_has_label("Próxima medalla al romper el árbol 5") and game.hud.overlay.find_child("damage", true, false).disabled,
+	_check(_has_label("Árbol 5 · +1") and game.hud.overlay.find_child("damage", true, false).disabled,
 		"An active branch stays locked until a new award is due")
 	await _click("Volver al claro")
 	game.run.stage = 5
@@ -146,7 +169,7 @@ func _test() -> void:
 	game._redraw_world()
 	_check(game._save_campaign(), "Save before visiting the messenger")
 	await _visit()
-	_check(_has_label("Medallas libres · 2") and _has_label("árbol 10 para sumar otra medalla"),
+	_check(_balance(2) and _has_label("Árbol 10 · +1"),
 		"Include the unclaimed milestone and show the next one")
 	await _click("Savia del árbol ×2")
 	await _click("Revisar reinicio")
@@ -154,7 +177,7 @@ func _test() -> void:
 	_check(game.hud.submenu == "prestige" and Save.load_campaign().run.stage == 6,
 		"Review and cancel must leave the run intact")
 	await _click("Revisar reinicio")
-	await _click("Confirmar y volver al árbol 1")
+	await _click("Volver al árbol 1")
 	await process_frame
 	var saved := Run.new()
 	_check(saved.restore_state(Save.load_campaign().run) and saved.stage == 1 and

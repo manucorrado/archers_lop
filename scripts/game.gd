@@ -118,7 +118,7 @@ func _set_view(next: String) -> void:
 	wants_shot = false
 	wants_branch = false
 	get_tree().paused = view != "play"
-	archer.set_active(view == "play", view != "dialogue", _window_focused)
+	_update_controls()
 	if campaign_started:
 		run.set_session_focus(_window_focused or view == "play", Time.get_ticks_usec())
 	_sync()
@@ -128,14 +128,15 @@ func _set_view(next: String) -> void:
 	else:
 		dialogue.hide()
 	if view == "end" and run.at_act_summary():
-		if hud.invitation != null and run.prestige_perks.is_empty() and not run.observations.has("brizno_invitation"):
-			run.mark("brizno_invitation")
-			if hud.options.shake > 0.0:
-				hud.invitation.celebrate()
-			if not checkpoint_due and not _save_campaign():
-				hud.notify("No se pudo guardar la partida.", "Could not save the game.")
 		if not SaveData.update_best_times(RunLog.splits(run.observations), profile_directory):
 			hud.notify("No se pudo guardar el récord local.", "Could not save the local best time.")
+
+
+func _update_controls() -> void:
+	var with_brizno := view in ["invitation", "brizno", "dialogue"]
+	archer.set_active(view == "play", not with_brizno, _window_focused)
+	# Only the courier keeps moving while the rest of the clearing is paused.
+	clearing.brizno.process_mode = Node.PROCESS_MODE_ALWAYS if with_brizno and _window_focused else Node.PROCESS_MODE_INHERIT
 
 
 func _focus_lost() -> void:
@@ -145,20 +146,26 @@ func _focus_lost() -> void:
 	if view == "play" and hud.options.pause_on_focus_loss:
 		_set_view("pause")
 	else:
-		archer.set_active(view == "play", view != "dialogue", false)
+		_update_controls()
 		if campaign_started:
 			run.set_session_focus(view == "play", Time.get_ticks_usec())
 
 
 func _focus_returned() -> void:
 	_window_focused = true
-	archer.set_active(view == "play", view != "dialogue")
+	_update_controls()
 	if campaign_started:
 		run.set_session_focus(true, Time.get_ticks_usec())
 
 
 func _input(event: InputEvent) -> void:
 	if not _window_focused or event.is_echo() or not hud.is_node_ready() or hud.is_submenu_open():
+		return
+	if view == "invitation":
+		if event.is_action_pressed("pause") or event.is_action_pressed("ui_accept") \
+				or event.is_action_pressed("shop") or event.is_action_pressed("shoot"):
+			get_viewport().set_input_as_handled()
+			clearing.brizno.finish_invitation()
 		return
 	if view == "play" and event.is_action_pressed("shop") and clearing.sentinel.is_within_reach(archer.position):
 		get_viewport().set_input_as_handled()
@@ -190,7 +197,7 @@ func _input(event: InputEvent) -> void:
 			if run.hp > 0:
 				_set_view("brizno")
 		else:
-			hud.notify("Acercate a Pipo, bajo el pino de la izquierda.", "Walk up to Pipo under the pine on the left.")
+			hud.notify("Pipo está bajo el pino de la izquierda.", "Pipo is under the pine on the left.")
 	elif view == "play":
 		if event.is_action_pressed("pet_dog") and run.rank_of("pet") > 0 and clearing.is_near_dog(archer.position):
 			get_viewport().set_input_as_handled()
@@ -300,12 +307,6 @@ func _shoot() -> void:
 	if run.arrows == 0:
 		shot_wait = 0.5
 		archer.play_cue("empty")
-		if hud.options.first_steps:
-			var key := hud.preferences.binding_name("strike")
-			hud.notify("Sin flechas · Recogé un atado o golpeá el tronco (%s)." % key,
-				"Out of arrows · Collect a bundle or strike the trunk (%s)." % key)
-		else:
-			hud.notify("Carcaj vacío", "Empty quiver")
 		return
 	shot_wait = run.shot_interval()
 	run.begin_volley()
@@ -449,15 +450,14 @@ func _strike() -> void:
 	var point: Vector3 = ray.get("position", Vector3.ZERO)
 	var id := clearing.target_id(ray.get("collider"), point)
 	if run.vulnerability(id) <= 0:
-		hud.notify("Acercate a la madera para golpearla.", "Move closer to strike the wood.")
+		hud.notify("Acercate al tronco.", "Move closer to the trunk.")
 		return
 	if run.arrows == 0 and recovery_wait <= 0:
 		run.knot_stock += 4
 		recovery_wait = 4.0
-		hud.notify("Cayeron cuatro flechas al pie del tronco.", "Four arrows dropped at the foot of the trunk.")
 	var milestone := _boss_milestone()
 	var balance := run.sap
-	var damage := run.strike_part(roundi(4 * Run.POWER[run.stage - 1]), id)
+	var damage := run.strike_part(4, id)
 	if damage > 0:
 		archer.play_cue("branch_hit")
 	hud.show_sap_earned(run.sap - balance)
@@ -484,19 +484,8 @@ func _after_damage(previous_milestone: int, personal_hit := true) -> void:
 	else:
 		if personal_hit:
 			archer.play_cue("hit")
-		if run.core_needs_hit() and milestone != previous_milestone:
-			hud.notify("¡Falta el punto encendido! Disparale o golpeá su raíz con la rama.",
-				"Hit the glowing hollow, or strike its root with your branch.")
-		elif run.stage == 10 and floori(milestone / 3.0) != floori(previous_milestone / 3.0):
+		if run.stage == 10 and floori(milestone / 3.0) != floori(previous_milestone / 3.0):
 			clearing.play_encounter_cue("core_%d" % run.core_phase)
-			hud.notify("El punto débil cambió de lugar. Buscá el hueco encendido.",
-				"The weak spot moved. Look for the glowing hollow.")
-		elif run.stage == 5 and milestone == 1 and previous_milestone == 0:
-			hud.notify("¡Se partió! Disparale a cada mitad hasta romper las dos.",
-				"It split! Shoot each side until both break.")
-		elif run.stage == 5 and milestone == 2 and previous_milestone == 1:
-			hud.notify("Una mitad cayó. Apuntá a la que sigue en pie.",
-				"One half fell. Aim at the one still standing.")
 	_sync_piles()
 	if run.hp == 0 or previous_milestone != milestone:
 		# Record the complete step including the other arrows landing on this tick.
@@ -517,15 +506,8 @@ func _next_knot() -> void:
 		return
 	if not run.next_knot():
 		return
-	match run.stage:
-		2: hud.notify("Apuntá al punto débil para hacer más daño y ganar más savia.",
-			"Aim for the weak spot to deal more damage and earn more sap.")
-		5: hud.notify("Quinto blanco · Tronco partido", "Fifth target · Twin Fork")
-		10: hud.notify("Décimo blanco · Apuntá al hueco encendido. El punto débil cambia de lugar.",
-			"Tenth target · Aim at the glowing hollow. The weak spot moves.")
-		15: hud.notify("La Horquilla · Mirá arriba. Cada brote acertado hace daño doble al tronco.",
-			"The Fork · Look up. Each sprout you hit deals double damage to the trunk.")
-		20: hud.notify("Último blanco del claro", "Final target in the clearing")
+	if run.stage == 15 and hud.options.first_steps:
+		hud.notify("Brotes en la copa · Daño ×2", "Sprouts overhead · Damage ×2")
 	_sync_piles()
 	checkpoint_due = true
 
@@ -542,16 +524,8 @@ func _continue_act() -> void:
 		return
 	_redraw_world()
 	_set_view("play")
-	match run.stage:
-		6: hud.notify("Segundo acto · Acertale a la diana a tiempo para hacer más daño.",
-			"Second act · Hit the bullseye before it fades to deal extra damage.")
-		11:
-			if run.prestige_perks.is_empty():
-				hud.notify("Blanco 11 · Brizno ya puede ayudarte a reiniciar con una mejora permanente.",
-					"Target 11 · Brizno can now help you reset with a permanent upgrade.")
-			else:
-				hud.notify("Tercer acto · Blanco 11", "Third act · Target 11")
-		16: hud.notify("Cuarto acto · Blanco 16", "Fourth act · Target 16")
+	if run.stage == 6 and hud.options.first_steps:
+		hud.notify("Diana temporal · Más daño", "Timed bullseye · Bonus damage")
 
 
 func _collect_nearby() -> bool:
@@ -643,15 +617,12 @@ func _change_upgrade(id: String, refund: bool) -> void:
 	if not refund:
 		match id:
 			"combo":
-				hud.notify("Combo desbloqueado · Encadená aciertos para hacer hasta un 50 % más de daño.",
-					"Combo unlocked · Chain hits for up to 50% more damage.")
+				hud.notify("Combo · Hasta +50 % de daño", "Combo · Up to +50% damage")
 			"rain":
-				hud.notify("Lluvia de flechas desbloqueada · Cada flecha llama tres más desde arriba.",
-					"Arrow rain unlocked · Each arrow calls three more from above.")
+				hud.notify("Lluvia · +3 por flecha", "Arrow rain · +3 per arrow")
 			"damage":
 				if run.volley_size() == 3:
-					hud.notify("Disparo triple desbloqueado · Soltá hasta tres flechas del carcaj por tiro.",
-						"Triple shot unlocked · Release up to three quiver arrows per shot.")
+					hud.notify("Disparo triple", "Triple shot")
 
 
 func _choose_gift(id: String) -> void:
@@ -661,12 +632,39 @@ func _choose_gift(id: String) -> void:
 	var previous := run.save_state()
 	if not run.choose_gift(id):
 		return
+	var invite := run.stage == Run.FIRST_PRESTIGE_STAGE and run.prestige_perks.is_empty() \
+			and not run.observations.has("brizno_invitation")
+	if invite:
+		# Save the gesture with the card. Closing mid-jump resumes at the journal.
+		run.mark("brizno_invitation")
 	if not _save_campaign():
 		run.restore_state(previous)
 		run.sample_session(Time.get_ticks_usec())
 		_sync()
 		return
 	archer.play_cue("buy")
+	if invite and hud.options.shake > 0.0:
+		_show_invitation()
+	else:
+		_set_view("end")
+
+
+func _show_invitation() -> void:
+	_set_view("invitation")
+	var camera := Camera3D.new()
+	add_child(camera)
+	var courier := clearing.brizno
+	camera.fov = 40.0
+	camera.global_position = courier.global_position + courier.global_basis.z * 3.8 + Vector3.UP * 1.5
+	camera.look_at(courier.global_position + Vector3.UP * 1.0)
+	camera.make_current()
+	courier.invitation_finished.connect(_finish_invitation.bind(camera), CONNECT_ONE_SHOT)
+	courier.invite()
+
+
+func _finish_invitation(camera: Camera3D) -> void:
+	archer.camera.make_current()
+	camera.queue_free()
 	_set_view("end")
 
 
@@ -784,24 +782,33 @@ func _restore_checkpoint(data: Dictionary, restored: Run) -> void:
 		# Preserve the fraction of a pre-0.17 collapse still to play.
 		break_wait = Clearing.BREAK_DURATION * clampf(break_wait / 0.65, 0.0, 1.0)
 	clearing.reset_fracture(data.get("fracture_pose", {}))
-	in_flight = data.in_flight
+	in_flight = data.in_flight.duplicate(true)
 	archer.restore_pose(data.pose)
 	dialogue.restore(data.get("brizno", {}))
-	_draw_checkpoint_flights()
+	_draw_checkpoint_flights(data.run.get("target_max_hp", 0) != run.max_hp())
 	_redraw_world()
 
 
-func _draw_checkpoint_flights() -> void:
+func _draw_checkpoint_flights(legacy_damage := false) -> void:
 	# Serialization copies dictionaries. Reconnect the remaining arrows to the
 	# same subtotal. Older saves have no volley metadata and still land normally.
 	var volleys := {}
 	for flight: Dictionary in in_flight:
+		var old_scale := 1.0
+		if legacy_damage:
+			# Only pre-0.21 projectiles were released in scaled damage units.
+			old_scale = pow(1.52, flight.stage - 1)
+			flight.damage = roundi(flight.damage / old_scale)
+			if flight.has("weak_damage"):
+				flight.weak_damage = roundi(flight.weak_damage / old_scale)
 		if flight.has("volley"):
 			var id: int = flight.volley.id
 			if not volleys.has(id):
 				# Before 0.16 a partly landed volley had already earned its old streak.
 				if flight.volley.amount > 0 and not flight.volley.has("combo_gain"):
 					flight.volley.combo_gain = 0.5
+				if legacy_damage:
+					flight.volley.amount = roundi(flight.volley.amount / old_scale)
 				volleys[id] = flight.volley
 			flight.volley = volleys[id]
 		if flight.get("source") != "rain":
@@ -859,9 +866,9 @@ func _quit() -> void:
 func _load_sentinel() -> void:
 	if run.sentinel_load_size() == 0:
 		if run.sentinel_ammo == Run.SENTINEL_CAPACITY:
-			hud.notify("El depósito de la ballesta está lleno.", "The crossbow magazine is full.")
+			hud.notify("Ballesta llena", "Crossbow full")
 		else:
-			hud.notify("Necesitás al menos dos flechas para compartir la mitad.", "You need at least two arrows to share half.")
+			hud.notify("Necesitás 2 flechas.", "You need 2 arrows.")
 		return
 	var previous := run.save_state()
 	var amount := run.load_sentinel()
@@ -870,8 +877,7 @@ func _load_sentinel() -> void:
 		return
 	clearing.sentinel.receive()
 	_sync()
-	hud.notify("Cargaste %d flechas en la ballesta." % amount if amount != 1 else "Cargaste una flecha en la ballesta.",
-		"Loaded %d arrows into the crossbow." % amount if amount != 1 else "Loaded one arrow into the crossbow.")
+	hud.notify("Ballesta · +%d" % amount, "Crossbow · +%d" % amount)
 
 
 func _tick_sentinel(delta: float) -> void:
@@ -882,6 +888,6 @@ func _tick_sentinel(delta: float) -> void:
 	var origin := clearing.sentinel.release(endpoint, run.sentinel_ammo == 0)
 	var duration := maxf(0.07, origin.distance_to(endpoint) / 28.0)
 	in_flight.append({"source": "sentinel", "stage": run.stage, "id": id, "origin": origin,
-		"end": endpoint, "duration": duration, "remaining": duration, "damage": roundi(8.0 * Run.POWER[run.stage - 1])})
+		"end": endpoint, "duration": duration, "remaining": duration, "damage": 8})
 	archer.restore_flight(origin, endpoint, duration, duration)
 	_sync()

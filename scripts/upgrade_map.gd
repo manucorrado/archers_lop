@@ -130,13 +130,6 @@ func _ready() -> void:
 	add_child(_rank_key)
 	_rank_key.position = Vector2(23, 16)
 	_rank_key.add_theme_constant_override("separation", 3)
-	var heading := Label.new()
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	heading.text = "Estado de las mejoras" if language == "es" else "Upgrade status"
-	heading.add_theme_font_override("font", Journal.serif())
-	heading.add_theme_font_size_override("font_size", 20)
-	heading.add_theme_color_override("font_color", _colors.ink)
-	_rank_key.add_child(heading)
 	var status_labels := ["Sin comprar", "En progreso", "Completa"] if language == "es" else ["Unbought", "In progress", "Complete"]
 	for i in 3:
 		var line := HBoxContainer.new()
@@ -159,7 +152,7 @@ func _ready() -> void:
 		label.add_theme_color_override("font_color", _colors.muted)
 		line.add_child(label)
 	var hint := Label.new()
-	hint.text = "Rueda para acercar · Arrastrá para mover" if language == "es" else "Wheel to zoom · Drag to pan"
+	hint.text = "Rueda · Zoom     Arrastrar · Mover" if language == "es" else "Wheel · Zoom     Drag · Pan"
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_override("font", Journal.sans())
 	hint.add_theme_font_size_override("font_size", 13)
