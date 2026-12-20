@@ -31,7 +31,9 @@ Aumentar el lote también aumenta la producción. Por eso esta comparación mide
 - [Árbol 20 sin Atados abundantes](../build/itch/0.20.0/Probar-atados-base.cmd).
 - [Árbol 20 con Atados abundantes](../build/itch/0.20.0/Probar-atados-comprados.cmd).
 
-Elegir **Continuar** en los dos últimos accesos. Cada uno tiene un perfil separado de la campaña y del otro ensayo. Ambos guardados llegan al 20 mediante la ruta simulada, después del retiro del 10 con daño permanente. La compra se paga en el 13. El saldo y las reservas de munición de cada guardado reflejan esa vuelta, por lo que pueden diferir al iniciar el 20. Los accesos conservan el avance al cerrar.
+Cada vez que abrís uno de estos accesos, vuelve al punto de partida del ensayo. Dentro del juego elegí **Continuar** y **Volver al claro** para cargar ese estado. Si querés retomar el avance de tu último intento, abrí el acceso de la [carpeta Continuar](../build/itch/0.20.0/Continuar/) o usá, por ejemplo, `.\Probar-atados-base.cmd continuar`. Cerrá el juego antes de volver a abrir la prueba.
+
+Cada acceso tiene un perfil separado de la campaña y del otro ensayo. Ambos guardados del 20 llegan mediante la ruta simulada, después del retiro del 10 con daño permanente. La compra se paga en el 13. El saldo y las reservas de munición de cada guardado reflejan esa vuelta, por lo que pueden diferir al iniciar el 20.
 
 ### Alcance de las cifras
 

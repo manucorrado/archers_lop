@@ -23,7 +23,9 @@ Se demora la publicación si las compras no cambian cómo se juega o si se pierd
 - Pasaron **27 comprobaciones de juego y guardado**. Campaña, sala y estudio arrancaron con idénticos scripts compartidos. El exportador final cerró sin errores ni avisos. Una partida del paquete 0.19 continuó dos veces en 0.20 en el árbol 11, con 509 de savia y la misma vida restante.
 - Se revisaron la invitación y la compra en español e inglés a 1280 × 720. El ZIP público incluye solo campaña, instrucciones y créditos. El kit interno incorpora accesos separados al primer retiro y al árbol 20 con y sin la compra pagada. Su progreso queda aislado del perfil habitual.
 
-[ZIP de campaña 0.20](../build/itch/ArchersLop-0.20.0-demo-win64.zip), SHA-256 `FA6246C117028C7999A59C6CB82F9AA0A0614F9E30C1869A5AEB80E4185F12AF`. [Kit interno 0.20](../build/itch/ArchersLop-0.20.0-prueba-interna-win64.zip), SHA-256 `9B12E5B8CB154201E969F8F919BD979958EAEF560EA5B73F171623D794570A62`. La duración de unos 59 minutos con retiro y compra es una medición del piloto. Coste y efecto siguen sujetos a prueba humana y ajuste de duración.
+Los siete accesos `Probar-*.cmd` vuelven a las condiciones iniciales de su prueba. Para recuperar el último intento, usá el acceso de la [carpeta Continuar](../build/itch/0.20.0/Continuar/) o agregá `continuar` al comando. Se verificaron ambos modos con perfiles independientes, incluidos guardados en la segunda ranura y la conservación de ajustes y récords.
+
+[ZIP de campaña 0.20](../build/itch/ArchersLop-0.20.0-demo-win64.zip), SHA-256 `FA6246C117028C7999A59C6CB82F9AA0A0614F9E30C1869A5AEB80E4185F12AF`. [Kit interno 0.20](../build/itch/ArchersLop-0.20.0-prueba-interna-win64.zip), SHA-256 `ECD634F4A380A8DA1D5353C9DFFAC6995AFD3672F6B9DCC858A4E0E224991F37`. La duración de unos 59 minutos con retiro y compra es una medición del piloto. Coste y efecto siguen sujetos a prueba humana y ajuste de duración.
 
 ### Historial · Qué se comprobó en 0.19
 

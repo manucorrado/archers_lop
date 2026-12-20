@@ -8,6 +8,8 @@ Juego de arquería en primera persona para Windows, con veinte blancos. Los impa
 
 Abrí [Archers Lop 0.20.0](build/windows/ArchersLop.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.20.0/Probar-produccion.cmd) y [Daño](build/itch/0.20.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ArchersLop-0.20.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
 
+Cada acceso `Probar-*.cmd` **reinicia su prueba** al abrirlo. Para retomar, usá el acceso correspondiente de la [carpeta Continuar](build/itch/0.20.0/Continuar/) o agregá `continuar` al comando, por ejemplo `.\Probar-prestigio.cmd continuar`. Cerrá el juego antes de repetir. Se conservan los ajustes y los récords de cada perfil de prueba.
+
 La demo termina en el árbol 20. Al romper el 10, Brizno te invita a reiniciar con una mejora permanente antes de la barrera del 11. La campaña conserva tu partida de versiones anteriores en la carpeta histórica de Godot. Cerrá la versión anterior antes de continuar con el mismo perfil. Los accesos de prueba usan perfiles separados por versión.
 
 | Control | Acción |

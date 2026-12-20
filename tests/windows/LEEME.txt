@@ -1,7 +1,16 @@
 Archers Lop · Prueba interna @VERSION@ para Windows
 
-Extraé el ZIP completo. Cada acceso usa un perfil de prueba independiente.
-Volvé a abrir el mismo acceso y elegí Continuar para recuperar tu partida.
+Extraé el ZIP completo. Cerrá el juego antes de repetir una prueba.
+
+Para reiniciar, abrí Probar-*.cmd. Cada vez que lo abrís vuelve al inicio
+de ese ensayo. Conserva tus ajustes y récords. Cada prueba tiene su propio
+perfil, separado del de campaña.
+
+Para retomar, abrí la prueba correspondiente en la carpeta Continuar.
+Si aún no hay partida, empieza en las condiciones iniciales de la prueba.
+También podés elegir desde la terminal, por ejemplo
+    .\Probar-prestigio.cmd continuar
+    .\Probar-prestigio.cmd reiniciar
 
 Probar-produccion.cmd y Probar-dano.cmd
 Empezá dos vueltas desde cero. En una invertí en fabricar flechas y en la otra
@@ -19,14 +28,15 @@ Elegí Continuar y Volver al claro. El guardado de ensayo empieza en el árbol 1
 con un punto de vida restante y su último hueco ya abierto. Dispará al tronco,
 elegí una carta y hablá con Brizno para comprar una mejora permanente.
 Los tiempos y el estado inicial son sintéticos. Para comprobar el guardado,
-confirmá una compra, cerrá el juego y volvé a entrar por el mismo acceso.
+confirmá una compra, cerrá el juego y abrí Continuar\guardado.cmd si usaste
+Probar-guardado.cmd o Continuar\prestigio.cmd si usaste Probar-prestigio.cmd.
 
 Probar-atados-base.cmd y Probar-atados-comprados.cmd
 Elegí Continuar y Volver al claro para jugar el árbol 20 con daño permanente.
 Las dos partidas se ganaron con el mismo recorrido simulado. La segunda compró
 Atados abundantes por 2.000.000 de savia, que duplica la producción y las flechas
 de cada envío del taller. Compará cuánto caminás y cuántos triples encadenás.
-Cada acceso conserva su propio progreso. Los tiempos previos son del simulador.
+Los tiempos previos son del simulador.
 
 Mantené override.cfg junto al ejecutable para separar incluso las partidas
 abiertas directamente desde ArchersLop.exe. Los créditos de audio

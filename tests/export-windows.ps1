@@ -14,7 +14,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $version = (Select-String '^config/version="([0-9.]+)"' "$root\project.godot").Matches.Groups[1].Value
 if (!$version) { throw 'Missing project version' }
 $kit = "$out\itch\$version"
-$profiles = 'produccion','dano','taller','prestigio','guardado','atados-base','atados-comprados'
+. "$PSScriptRoot\windows\launchers.ps1"
 
 function Invoke-Engine([string]$name, [string[]]$options) {
     $log = "$work\$name.log"
@@ -24,10 +24,6 @@ function Invoke-Engine([string]$name, [string[]]$options) {
     if ($LASTEXITCODE -ne 0 -or !(Test-Path $log) -or (Select-String -Quiet 'ERROR:' $log)) {
         throw "Godot failed during $name. See $log"
     }
-}
-
-function Write-Cmd([string]$path, [string]$content) {
-    [IO.File]::WriteAllText($path, ($content -replace '\r?\n', "`r`n") + "`r`n", [Text.Encoding]::ASCII)
 }
 
 try {
@@ -86,13 +82,7 @@ try {
     Copy-Item "$work\supply\atados-base.save","$work\supply\atados-comprados.save" "$kit\datos"
     $config = "[application]`nconfig/use_custom_user_dir=true`nconfig/custom_user_dir_name=`"ArchersLop-Prueba-$version`"`n"
     [IO.File]::WriteAllText("$kit\override.cfg", $config, $utf8)
-    $readme = [IO.File]::ReadAllText("$PSScriptRoot\windows\LEEME.txt").Replace('@VERSION@',$version)
-    [IO.File]::WriteAllText("$kit\LEEME.txt", $readme, $utf8)
-    foreach ($profile in $profiles) {
-        $cmd = [IO.File]::ReadAllText("$PSScriptRoot\windows\probar.cmd").Replace('@VERSION@',$version).Replace('@PROFILE@',$profile)
-        Write-Cmd "$kit\Probar-$profile.cmd" $cmd
-        Write-Cmd "$out\windows\Probar-$profile.cmd" ('@call "%~dp0..\itch\'+$version+'\Probar-'+$profile+'.cmd" %*')
-    }
+    Write-TrialLaunchers -OutputRoot $out -Version $version
     foreach ($mode in 'horquilla','vaina') {
         Write-Cmd "$out\semillero\Empezar-por-la-$mode.cmd" ('@start "" "%~dp0SemilleroFugitivo.exe" -- --'+$mode)
     }
