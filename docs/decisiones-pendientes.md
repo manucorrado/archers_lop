@@ -1,5 +1,7 @@
 # Decisiones pendientes, pruebas y propuestas en descarte
 
+**Tras la partida del 21 de diciembre.** El [plan de ajustes de la demo](plan-ajustes-demo-021.md) registra las decisiones para el próximo desarrollo. El disparo triple lanzará tres proyectiles por una flecha desde el desbloqueo. El acceso a las mejoras permanentes se habilitará al presentarlas tras el árbol 10. Se acepta la duración de la partida. Los nuevos precios están en revisión. Las notas fechadas de 0.21.0 describen la versión jugada.
+
 **20 de diciembre · 0.21.0.** Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. En ese resumen podés reiniciar antes de enfrentarte al 11 o seguir con las medallas pendientes. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación. Cambiar de árbol ya no da daño gratis. La gota del saldo muestra la [savia acumulada entre impactos](curvas-de-costes-incrementales.md).
 
 Para la demo se eligió Vidriera del alba, el árbol de Brizno que permite conservar mejoras al volver al principio. La versión simplifica las ramas de P2 y mantiene los anillos. Se alternan las [dos roturas del tronco](arte-016/index.html), una apertura en V y un desgarro en diagonal. [Pendientes de salida](salida-demo.md).

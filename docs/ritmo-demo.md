@@ -1,5 +1,7 @@
 # Archers Lop · Ritmo hasta el árbol 20
 
+**Decisión posterior a la partida del 21 de diciembre.** El autor acepta la duración de la partida (1 h 06 min 19 s con el juego en foco). Las esperas fueron deliberadas para sostener el ritmo de tiro. El [plan para el próximo desarrollo](plan-ajustes-demo-021.md) propone medir primero el disparo triple, que lanzará tres proyectiles por una flecha, y después los precios. Los ensayos de abajo conservan sus condiciones originales. Las dos horas dejaron de ser un requisito de la demo.
+
 ## Ensayo 0.21.0 · Tres tamaños de envío
 
 **Atados abundantes** suma tres flechas a cada envío del taller sin cambiar la frecuencia. El primer nivel baja de 2.000.000 a **400.000 de savia**, la moneda de la vuelta. Se habilita desde el árbol 11 tras **Recogida de hojas**, que amplía el radio de recogida. El segundo cuesta **32.000.000**. El piloto pagó el primero al entrar al 12 y el segundo al entrar al 16. Con la **Rueda de savia**, que duplica la frecuencia de envío, el taller entrega 3, 6 o 9 flechas cada 1,2 s.

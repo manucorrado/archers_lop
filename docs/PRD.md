@@ -10,7 +10,9 @@ Juego incremental activo de arquería en primera persona para Windows. Una perso
 
 **Objetivo de campaña (A01–A09).** Alcanzar el árbol 20 en unas dos horas al priorizar daño y después abastecimiento básico. La escala prevista para el juego completo sigue siendo de unos 50 árboles en dos a cuatro horas. **Para alcanzar el 100 % en unas cuatro horas debe ser necesario invertir en prestigio**, las mejoras que se conservan al reiniciar con Brizno. Sin ellas, superar las mismas barreras debe llevar muchísimo más. Contar menús, compras y repeticiones. [Cómo comparar ambas rutas](prestigio.md#cómo-comprobar-que-el-prestigio-hace-falta) · [Mediciones hasta el 20](../practice/results/lectura.md)
 
-En el [ensayo 0.21](ritmo-demo.md), la ruta básica dura 1 h 59 min 32 s. Reiniciar después del 10 y comprar ambos niveles de Atados abundantes, que pasan los envíos del taller de tres a seis y luego a nueve flechas, la acorta a 48 min 56 s. Son simulaciones. Precios y efecto siguen sujetos a prueba de duración y disfrute.
+**Duración de la demo.** El autor acepta la [partida de 1 h 06 min 19 s con el juego en foco](plan-ajustes-demo-021.md). Las dos horas son una referencia de campaña. Para la demo se prioriza reducir la espera necesaria para sostener el ritmo de tiro y distribuir mejor las compras.
+
+En el [ensayo 0.21](ritmo-demo.md), la ruta básica dura 1 h 59 min 32 s. Reiniciar después del 10 y comprar ambos niveles de Atados abundantes, que pasan los envíos del taller de tres a seis y luego a nueve flechas, la acorta a 48 min 56 s. Son simulaciones.
 
 **Árbol de prestigio de campaña.** Ampliar después de la demo las tres compras de ensayo con muchas más opciones. Hay [familias ya propuestas y decisiones pendientes](prestigio.md#ampliación-después-de-la-demo). Las medallas extra tras el primer retiro en los árboles 5, 10 y 15 son **exclusivamente provisionales**. Sustituir ese reparto al diseñar la progresión permanente.
 

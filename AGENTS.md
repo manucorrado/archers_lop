@@ -1,3 +1,7 @@
+# Planes
+
+- Escribir siempre los planes en Markdown o en un formato de texto similar. Guardar los planes del repositorio en archivos Markdown (`.md`). Nunca crear ni entregar planes en formato web, ni siquiera como versión adicional en HTML.
+
 # Flujo de integración
 
 Todos los cambios destinados a `main` deben pasar primero por `staging`.

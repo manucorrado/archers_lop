@@ -4,6 +4,8 @@ Juego de arquería en primera persona para Windows, con veinte blancos. Los impa
 
 [Textos de Brizno para revisar](docs/textos-de-brizno.md) · [Pendientes para publicar la demo](docs/salida-demo.md) · [Mediciones de las rutas](practice/results/lectura.md) · [Cuatro árboles de prestigio y dos roturas animadas](docs/arte-016/index.html)
 
+[Plan para el próximo desarrollo tras la partida de la demo 0.21.0](docs/plan-ajustes-demo-021.md)
+
 ## Jugar en Windows
 
 Abrí [Archers Lop 0.21.0](build/windows/ArchersLop.exe). Para una comparación limpia, usá los perfiles separados de [Producción](build/itch/0.21.0/Probar-produccion.cmd) y [Daño](build/itch/0.21.0/Probar-dano.cmd). El [paquete interno de Windows de 64 bits](build/itch/ArchersLop-0.21.0-prueba-interna-win64.zip) reúne los accesos. También podés abrir [project.godot](project.godot) con Godot 4.7.2 y pulsar **F5**.
