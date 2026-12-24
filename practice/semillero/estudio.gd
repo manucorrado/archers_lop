@@ -20,7 +20,7 @@ var _body_font := Journal.sans()
 
 
 func _ready() -> void:
-	get_window().title = "Semillero fugitivo · Archers Lop · " + str(ProjectSettings.get_setting("application/config/version"))
+	get_window().title = "Semillero fugitivo    Archers Lop    " + str(ProjectSettings.get_setting("application/config/version"))
 	get_window().min_size = Vector2i(800, 450)
 	add_child(encounter)
 	var overlay := CanvasLayer.new()
@@ -77,7 +77,7 @@ func _build_hud() -> void:
 	footer.offset_bottom = -18
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_theme_stylebox_override("panel", Journal.box(Color("#223328ca"), Color.TRANSPARENT, 10, 4))
-	_text(footer, "Clic · Disparar     WASD · Moverse     Esc · Opciones", 15, LIGHT, _body_font)
+	_text(footer, "Clic    Disparar     WASD    Moverse     Esc    Opciones", 15, LIGHT, _body_font)
 
 
 func _format(label: Label, pixels: int, color: Color, font: Font) -> void:
@@ -163,7 +163,7 @@ func _open_menu() -> void:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 13)
 	sheet.add_child(content)
-	_text(content, "Árbol 15     ·     " + str(NAMES[mode]), 16, Journal.ACCENT, _body_font)
+	_text(content, "Árbol 15    " + str(NAMES[mode]), 16, Journal.ACCENT, _body_font)
 	_text(content, "Árbol derribado" if ended else "Encuentro en pausa", 32, Journal.INK, _title_font)
 	var records := VBoxContainer.new()
 	if not results.is_empty():
@@ -174,9 +174,9 @@ func _open_menu() -> void:
 			if not results.has(variant_name):
 				continue
 			var data: Dictionary = results[variant_name]
-			_text(records, "%s   ·   %.1f s   ·   %d sueltas" % [
+			_text(records, "%s    %.1f s    %d sueltas" % [
 				NAMES[variant_name], data.time, data.shots], 19, Journal.INK, _body_font)
-			_text(records, "Al tronco %d    ·    A brotes %d    ·    Brotes escapados %d" % [
+			_text(records, "Al tronco %d    A brotes %d    Brotes escapados %d" % [
 				data.body_hits, data.sprout_hits, data.escaped], 16, Journal.MUTED, _body_font)
 			if data.first_sprout_s >= 0:
 				_text(records, "Primer acierto a un brote a los %.1f s" % data.first_sprout_s,

@@ -79,6 +79,7 @@ func _ready() -> void:
 	_grain.shader = SURFACE_SHADER
 	_grain.set_shader_parameter("ground", _colors.surface)
 	_grain.set_shader_parameter("walnut", atlas_style != "linen")
+	_grain.set_shader_parameter("bow", COLLECTION_ART)
 	_surface.material = _grain
 	_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_surface.show_behind_parent = true
@@ -152,7 +153,7 @@ func _ready() -> void:
 		label.add_theme_color_override("font_color", _colors.muted)
 		line.add_child(label)
 	var hint := Label.new()
-	hint.text = "Rueda · Zoom     Arrastrar · Mover" if language == "es" else "Wheel · Zoom     Drag · Pan"
+	hint.text = "Zoom con rueda     Arrastrá para mover" if language == "es" else "Scroll to zoom     Drag to pan"
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_override("font", Journal.sans())
 	hint.add_theme_font_size_override("font_size", 13)
@@ -276,6 +277,7 @@ func _drawing(enabled: bool, animate: bool) -> void:
 
 func _reveal_ink(amount: float) -> void:
 	_ink = amount
+	_grain.set_shader_parameter("ink", _ink)
 	if _ink >= 1.0:
 		for socket: Socket in buttons.values():
 			socket.hide()
@@ -296,6 +298,8 @@ func _point(p: Vector2) -> Vector2:
 func _place_buttons() -> void:
 	_grain.set_shader_parameter("dimensions", size)
 	var factor := _scale_factor()
+	var origin := _point(Vector2(30, 40))
+	_grain.set_shader_parameter("bow_rect", Vector4(origin.x, origin.y, 1000 * factor, 900 * factor))
 	for id: String in buttons:
 		var node: Socket = buttons[id]
 		# Each hit rectangle fits between its neighbors even at overview scale.
@@ -514,11 +518,3 @@ func _draw() -> void:
 	for pair: Array in Paths.SEAMS:
 		if int(offers.get(pair[0], {}).get("rank", 0)) > 0 and int(offers.get(pair[1], {}).get("rank", 0)) > 0:
 			_edge(pair[0], pair[1], Color(_colors.accent, 1.0 - _ink), 1.8)
-	if _ink > 0.0:
-		var art := Rect2(_point(Vector2(30, 40)), Vector2(1000, 900) * _scale_factor())
-		if walnut:
-			# The collected illustration keeps its original ink and rests on a mounted sheet.
-			var mat := Rect2(_point(Vector2(65,77)), Vector2(873,794) * _scale_factor())
-			draw_rect(mat, Color(Color("#efe4cb"), _ink))
-			draw_rect(mat.grow(-3), Color(Color("#ac9876"), _ink), false, 1.5)
-		draw_texture_rect(COLLECTION_ART, art, false, Color(1, 1, 1, _ink))

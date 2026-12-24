@@ -53,8 +53,9 @@ func _initialize() -> void:
 			return
 		print("%s: %d árboles, %.1f s de juego modelado, escenario N%d, %d flechas en el carcaj." % [
 			route, pilot.rows.size(), pilot.run.elapsed, restored.stage, restored.arrows])
-	# Include the pilot's menu time. Allow ten minutes around the two-hour target.
-	if absf(times.dano_con_apoyo - 7200.0) > 600.0 or times.dano_con_apoyo >= minf(times.taller, times.dano):
+	# The demo no longer targets two hours. Keep the route preference and
+	# verify every duration against the checked-in table below.
+	if times.dano_con_apoyo >= minf(times.taller, times.dano):
 		_fail("Revisar el balance hasta el árbol 20. Tiempos totales en segundos: " + str(times))
 		return
 	print("Tiempo con menús, en segundos: ", times)

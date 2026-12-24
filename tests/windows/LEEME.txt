@@ -20,8 +20,9 @@ Probar-taller.cmd
 Probá la Rueda de savia, que duplica la frecuencia de envío de atados de tres
 flechas. Los atados que ya salieron conservan su contenido.
 
-En cualquier partida, E junto a Brizno abre las mejoras permanentes. Otra E
-permite escuchar sus relatos. Las primeras medallas se ganan al romper el 10.
+E junto a Brizno abre el relato disponible. Al romper el 10 y elegir una
+carta se habilitan las mejoras permanentes para las siguientes vueltas.
+Desde entonces E abre las mejoras y otra E permite escuchar sus relatos.
 
 Probar-prestigio.cmd y Probar-guardado.cmd
 Elegí Continuar y Volver al claro. El guardado de ensayo empieza en el árbol 10,
@@ -35,7 +36,8 @@ Probar-atados-base.cmd, Probar-atados-intermedio.cmd y Probar-atados-comprados.c
 Elegí Continuar y Volver al claro para jugar el árbol 20 con daño permanente.
 El taller envía 3, 6 o 9 flechas por viaje. Atados abundantes suma 3 por nivel
 sin cambiar la frecuencia. El piloto pagó 400.000 de savia por el primer nivel
-y 32.000.000 por el segundo. Compará los viajes y las ráfagas de tres flechas.
+y 32.000.000 por el segundo. Compará los viajes y el disparo triple, que
+lanza tres proyectiles con cada flecha del carcaj.
 Cada partida conserva las reservas y los tiempos de su recorrido simulado.
 
 Mantené override.cfg junto al ejecutable para separar incluso las partidas

@@ -39,6 +39,7 @@ func _rules() -> void:
 	var legacy := run.save_state()
 	legacy.erase("sentinel_wait")
 	legacy.erase("sentinel_ammo")
+	legacy.erase("sentinel_stats")
 	_check(run.restore_state(legacy) and run.sentinel_ammo == 0 and run.rank_of(NODE) == 1,
 		"Owners of the old bearing can use the empty station")
 	run.arrows = 7
@@ -53,10 +54,14 @@ func _rules() -> void:
 	var resumed := Run.new()
 	_check(resumed.restore_state(run.save_state()) and resumed.tick_sentinel(1.25) == "body" and resumed.sentinel_ammo == 11,
 		"Reload keeps the magazine and the remaining interval")
+	_check(resumed.sentinel_stats == {"loaded_seconds": 2.0, "arrows_loaded": 12, "shots": 1},
+		"Loaded time, transfers and automatic shots are cumulative across reloads")
 	run.stage = 10
 	run.hp = floori(run.max_hp() * 2 / 3.0) + 1
 	_check(run.core_needs_hit() and run.tick_sentinel(8.0).is_empty() and run.sentinel_ammo == 12,
 		"A required hollow freezes the crossbow without wasting arrows")
+	_check(run.sentinel_stats.loaded_seconds == 8.75 and run.sentinel_stats.shots == 0,
+		"Blocked time with ammo counts as loaded time, without firing")
 	run.strike_part(1, "root_0")
 	_check(run.tick_sentinel(1.25) == "body" and run.sentinel_ammo == 11, "A personal core hit frees the station")
 	run.stage = 5
@@ -86,6 +91,15 @@ func _play() -> void:
 	game.run.combo = 4.0
 	game.run.combo_grace = 40.0
 	game._redraw_world()
+	var sounds := game.clearing.sentinel._sounds
+	for mix in [1.0, 0.35]:
+		game.clearing.sentinel.set_volume(mix)
+		var reference := -9.0 + linear_to_db(mix)
+		_check(is_equal_approx(sounds.shot.volume_db, reference - 6.0) and sounds.shot.max_db == -3.0,
+				"The firing cue and its near-field ceiling are trimmed by 6 dB")
+		_check(is_equal_approx(sounds.load.volume_db, reference) and is_equal_approx(sounds.empty.volume_db, reference)
+				and sounds.load.max_db == 3.0 and sounds.empty.max_db == 3.0,
+				"Loading and empty magazine retain the original gain")
 	game.archer.position = game.clearing.sentinel.position + Vector3(0, 0, 1.25)
 	game._sync()
 	_check(game.hud.values.near_sentinel and game.run.sentinel_ammo == 0, "Walking to the empty station identifies it in the HUD")
@@ -100,6 +114,8 @@ func _play() -> void:
 	game._manual_save()
 	game._physics_process(4.0)
 	_check(game.run.sentinel_ammo == 11 and game.run.hp == game.run.max_hp(), "The paused station and flying bolt remain frozen")
+	_check(game.run.sentinel_stats == {"loaded_seconds": 0.02, "arrows_loaded": 12, "shots": 1},
+		"The loaded crossbow records neither time nor discharges in pause")
 	game._resume_campaign()
 	_check(game.view == "pause" and game.in_flight.size() == 1 and game.run.sentinel_ammo == 11, "Checkpoint reload restores the bolt exactly once")
 	game._resume_play()

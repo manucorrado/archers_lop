@@ -80,8 +80,8 @@ func _build_panel() -> void:
 	page.add_child(content)
 	content.add_theme_constant_override("separation", 10)
 	var head := _row(content)
-	_text(head, "Sala de pruebas · " + str(ProjectSettings.get_setting("application/config/version")), 32, _serif).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	play_button = _button(head, "Jugar  ·  F2", _show_panel.bind(false), "confirm")
+	_text(head, "Sala de pruebas    " + str(ProjectSettings.get_setting("application/config/version")), 32, _serif).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_button = _button(head, "Jugar    F2", _show_panel.bind(false), "confirm")
 	play_button.name = "Jugar"
 	_format_label(content, summary, 17, _sans)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -107,8 +107,8 @@ func _build_panel() -> void:
 	options.add_child(fracture_choice)
 	fracture_choice.accessibility_name = "Rotura al preparar el árbol"
 	fracture_choice.add_item("Alternar roturas", 0)
-	fracture_choice.add_item("R1 · Apertura en V", 1)
-	fracture_choice.add_item("R2 · Corte diagonal", 2)
+	fracture_choice.add_item("R1    Apertura en V", 1)
+	fracture_choice.add_item("R2    Corte diagonal", 2)
 	_button(setup, "Ir al árbol", _jump_to_stage).name = "IrAlArbol"
 	_text(setup, "Punto de comparación", 21, _serif)
 	var snapshot := _row(setup)
@@ -247,7 +247,7 @@ func _show_panel(open: bool) -> void:
 		play_button.grab_focus()
 	else:
 		get_viewport().gui_release_focus()
-		game_hint.text = "F2  ·  Sala de pruebas     ×%d" % _speed
+		game_hint.text = "F2    Sala de pruebas     ×%d" % _speed
 
 
 func _set_speed(speed: int) -> void:
@@ -261,8 +261,8 @@ func _set_speed(speed: int) -> void:
 
 func _refresh() -> void:
 	var run := game.run
-	summary.text = "%s   ·   Árbol %d   ·   R%d   ·   Semilla %d" % [_route, run.stage, run.fracture_variant(), run.run_seed]
-	measurements.text = "Vida %s / %s     ·     %d daño por flecha     ·     %.2f flechas/s producidas     ·     %.1f s de juego" % [
+	summary.text = "%s    Árbol %d    R%d    Semilla %d" % [_route, run.stage, run.fracture_variant(), run.run_seed]
+	measurements.text = "Vida %s / %s    %d daño por flecha    %.2f flechas/s producidas    %.1f s de juego" % [
 		Amount.short(run.hp), Amount.short(run.max_hp()), run.damage(), run.production_rate() if run.workshop else 0.0, run.elapsed]
 	stage_choice.select(stage_choice.get_item_index(run.stage))
 	sap_value.value = run.sap

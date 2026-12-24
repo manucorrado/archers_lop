@@ -4,6 +4,9 @@ render_mode unshaded;
 uniform bool walnut = true;
 uniform vec4 ground : source_color;
 uniform vec2 dimensions;
+uniform sampler2D bow : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec4 bow_rect;
+uniform float ink = 0.0;
 
 void fragment() {
 	vec2 p = UV * dimensions;
@@ -18,6 +21,16 @@ void fragment() {
 		vec2 thread = vec2(p.x + p.y * .13, p.y - p.x * .13);
 		vec2 weave = cos(thread * 1.33);
 		color *= .994 + .010 * weave.x + .014 * weave.y + .005 * weave.x * weave.y;
+	}
+	if (ink > 0.) {
+		vec2 art_uv = (p - bow_rect.xy) / bow_rect.zw;
+		vec4 art = texture(bow, art_uv);
+		if (walnut) {
+			// Turn dark contour lines into brass and let the grain show through the fills.
+			float fill = smoothstep(.16, .86, art.g);
+			art.rgb = mix(vec3(.99, .85, .62), color + vec3(.24, .16, .09), fill);
+		}
+		color = mix(color, art.rgb, art.a * ink);
 	}
 	COLOR = vec4(color, 1.);
 }

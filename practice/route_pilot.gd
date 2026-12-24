@@ -11,6 +11,7 @@ const SAMPLE_TREE := 8
 const GIFT_ORDER := ["D01", "D03", "D09", "D04", "D12", "D08", "D05", "D10", "D14"]
 
 var run := Run.new()
+var gift_order := GIFT_ORDER.duplicate()
 var pos := SPAWN
 var shots_due: Array[Dictionary] = []
 var next_shot := 0.0
@@ -34,9 +35,7 @@ func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 		var starting_shots := run.shots
 		var starting_collected := run.collected
 		var prior_damage := run.damage_by_source.duplicate()
-		row = {"tree": tree, "route": route, "sap_start": starting_sap,
-			"empty_s": 0.0, "walking_s": 0.0, "saving_s": 0.0, "spent": 0,
-			"volleys": 0, "triples": 0, "buys": [], "fork_options": [], "card": ""}
+		row = _start_row(route)
 		if _can_buy_next():
 			_visit_shop(tree)
 		if not failure.is_empty():
@@ -46,35 +45,20 @@ func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 		row.release_per_s = 1.0 / run.shot_interval()
 		if tree == SAMPLE_TREE:
 			var aim := pos.direction_to(Clearing.TARGET_POSITION)
-			sample = {"version": 1, "label": "%s · árbol %d" % [
+			sample = {"version": 1, "label": "%s   árbol %d" % [
 				"Taller" if route == "taller" else "Daño", tree], "run": run.save_state(),
 				"pose": {"x": pos.x, "y": pos.y, "z": pos.z, "yaw": atan2(-aim.x, -aim.z), "pitch": 0.0},
 				"shot_wait": maxf(0.0, next_shot - run.elapsed)}
 		# The final tree can fund the last purchases before it falls. Visit once
 		# when the entire outstanding basket is affordable, in both Atlas runs.
 		var finish_cost := _unbought_cost() if route == "atlas" and tree == Run.HEALTH.size() else 0
-		while run.hp > 0:
-			if finish_cost > 0 and run.sap >= finish_cost:
-				_visit_shop(tree)
-				if not failure.is_empty():
-					return false
-				finish_cost = 0
-				continue
-			if run.elapsed - active_start > 7.0 * 86400.0:
-				failure = "Árbol %d sin terminar tras siete días simulados" % tree
-				return false
-			if run.arrows == 0:
-				if not _refill():
-					return false
-			elif next_shot > run.elapsed + 0.000001:
-				_advance(next_shot - run.elapsed)
-			else:
-				_shoot()
+		if not _fight(finish_cost):
+			return false
 		if tree < Run.HEALTH.size():
 			_advance(Clearing.BREAK_DURATION)  # The next encounter waits for the fall.
 		if tree in Run.GIFT_STAGES:
 			run.prepare_gifts()
-			for id: String in GIFT_ORDER:
+			for id: String in gift_order:
 				if run.gift_offer.has(id):
 					_menu_time(2.0)
 					if not run.choose_gift(id):
@@ -93,11 +77,51 @@ func simulate(route: String, last_tree: int = Run.HEALTH.size()) -> bool:
 			return false
 		row.sap_end = run.sap
 		row.earned = run.sap - starting_sap + int(row.spent)
+		row.supply_end = _supply_snapshot()
 		rows.append(row)
 		if tree < last_tree and not run.next_knot():
 			failure = "No se pudo pasar del árbol %d" % tree
 			return false
 		shots_due.clear()  # Impacts aimed at an old stage cannot hurt a new one.
+	return true
+
+
+func _start_row(route: String) -> Dictionary:
+	return {"tree": run.stage, "route": route, "sap_start": run.sap, "supply_start": _supply_snapshot(),
+		"empty_s": 0.0, "walking_s": 0.0, "saving_s": 0.0, "waiting_s": 0.0, "spent": 0,
+		"volleys": 0, "triples": 0, "empty_count": 0, "chain": 0, "longest_chain": 0,
+		"buys": [], "fork_options": [], "card": ""}
+
+
+func _supply_snapshot() -> Dictionary:
+	var in_flight := 0
+	for flight: Dictionary in run.workshop_flights:
+		in_flight += int(flight.count)
+	return {"arrows": run.arrows, "piles": run.workshop_piles.duplicate(), "stock": run.workshop_stock,
+		"sent": run.batches_launched, "airborne": in_flight, "buffer": run.workshop_buffer + run.workshop_fraction,
+		"spent": run.arrows_spent, "direct": run.shots, "secondary": run.secondary_shots,
+		"pickups": run.pickups.duplicate()}
+
+
+func _fight(finish_cost: int) -> bool:
+	var started := run.elapsed
+	while run.hp > 0:
+		if finish_cost > 0 and run.sap >= finish_cost:
+			_visit_shop(run.stage)
+			if not failure.is_empty():
+				return false
+			finish_cost = 0
+			continue
+		if run.elapsed - started > 7.0 * 86400.0:
+			failure = "Árbol %d sin terminar tras siete días simulados" % run.stage
+			return false
+		if run.arrows == 0:
+			if not _refill():
+				return false
+		elif next_shot > run.elapsed + 0.000001:
+			_advance(next_shot - run.elapsed)
+		else:
+			_shoot()
 	return true
 
 
@@ -158,7 +182,8 @@ func _plan_cheapest_level() -> void:
 	for id: String in offers:
 		if offers[id].maxed or not offers[id].requirement_met:
 			continue
-		if cheapest.is_empty() or offers[id].cost < offers[cheapest].cost:
+		if cheapest.is_empty() or offers[id].cost < offers[cheapest].cost \
+				or (offers[id].cost == offers[cheapest].cost and id < cheapest):
 			cheapest = id
 	if not cheapest.is_empty():
 		plan.append(cheapest)
@@ -253,7 +278,9 @@ func _refill() -> bool:
 	if nearest < INF:
 		_walk(destination)
 	elif run.workshop:
+		var before := run.elapsed
 		_advance(0.25)
+		row.waiting_s += run.elapsed - before
 	else:
 		failure = "Sin abastecimiento en árbol %d" % run.stage
 		return false
@@ -261,8 +288,8 @@ func _refill() -> bool:
 
 
 func _shoot() -> void:
-	run.begin_volley()
-	var count := mini(run.volley_size(), run.arrows)
+	var gap := run.elapsed - run.last_volley
+	var count := run.begin_volley()
 	var body := "body"
 	if run.split:
 		body = "left" if run.left_hp > 0 else "right"
@@ -279,14 +306,21 @@ func _shoot() -> void:
 	var flight := clampf(distance / 59.0, 0.045, 0.55)
 	next_shot = run.elapsed + ceilf(60.0 * run.shot_interval() - 0.000001) / 60.0
 	row.volleys += 1
+	if run.arrows == 0:
+		row.empty_count += 1
+	if count != 3 or gap > maxf(0.35, run.shot_interval() * 1.55):
+		row.chain = 0
 	if count == 3:
 		row.triples += 1
+		row.chain += 1
+		row.longest_chain = maxi(row.longest_chain, row.chain)
 	for index in count:
 		run.note_shot()
 		var target := center if index == 0 else body
 		shots_due.append({"at": run.elapsed + flight, "order": run.shots * 4, "id": target, "damage": damage,
 			"weak": weak, "serial": run.target_serial, "rain": false, "volley": volley})
 		if rain_damage > 0:
+			run.secondary_shots += 3
 			for i in 3:
 				# Rain starts halfway to the target plus a small overhead/side offset.
 				var fall := clampf(Vector2(distance * 0.45, 2.6).length() / 36.0, 0.13, 0.4)

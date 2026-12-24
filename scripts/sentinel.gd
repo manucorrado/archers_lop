@@ -11,6 +11,7 @@ const BARK := Color("#533e32")
 const END_GRAIN := Color("#dbac70")
 const IRON := Color("#586b69")
 const BRASS := Color("#d5a953")
+const SHOT_TRIM_DB := -6.0
 
 var _carriage := Node3D.new()
 var _arm := Node3D.new()
@@ -132,8 +133,11 @@ func receive() -> void:
 
 func set_volume(value: float) -> void:
 	_volume = value
-	for speaker: AudioStreamPlayer3D in _sounds.values():
-		speaker.volume_db = -9.0 + linear_to_db(maxf(_volume, 0.00001))
+	for cue: String in _sounds:
+		var trim := SHOT_TRIM_DB if cue == "shot" else 0.0
+		_sounds[cue].volume_db = -9.0 + trim + linear_to_db(maxf(_volume, 0.00001))
+		# Close to the crossbow, distance attenuation reaches the 3D gain cap.
+		_sounds[cue].max_db = 3.0 + trim
 
 func _sound(cue: String) -> void:
 	if _volume > 0.0:

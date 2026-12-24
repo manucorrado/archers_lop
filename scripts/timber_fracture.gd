@@ -12,6 +12,7 @@ const BREAK_DURATION := 1.65
 const SIZE := Vector3(2.18, 2.47, 1.96)
 
 var variant := 1
+var crown_height := 0.0
 var parts: Array[StaticBody3D] = []
 var _corners: Array[PackedVector3Array] = []
 var _cracks: Array[Node3D] = []
@@ -49,6 +50,8 @@ func build(cube: BoxMesh, growth: Vector3, stain: float, style: int) -> void:
 		collider.shape = shape
 		body.add_child(collider)
 		_corners.append(Timber.corners(shape) if parts.size() > 1 else PackedVector3Array())
+		for corner in _corners.back():
+			crown_height = maxf(crown_height, corner.y)
 	for seam: Blocks in _model.cracks:
 		var origin := seam.poses[0].origin * _size
 		_points.append(origin)

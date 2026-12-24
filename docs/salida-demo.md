@@ -1,22 +1,30 @@
 # Archers Lop · Salida de la demo en Windows
 
-20 de diciembre de 2026 · Ensayo interno 0.21.0 · [Campaña](../build/versiones/0.21.0/windows/ArchersLop.exe) · [Probar el primer retiro con un perfil aparte](../build/itch/0.21.0/Probar-prestigio.cmd)
+24 de diciembre de 2026 · Ensayo interno 0.23.0 · [Campaña](../build/versiones/0.23.0/windows/ArchersLop.exe) · [Primer reinicio con un perfil aparte](../build/itch/0.23.0/Probar-prestigio.cmd)
 
 **El árbol 20 cierra la demo.** Desde el resumen del 10, Brizno ofrece el prestigio, que permite volver al principio con una mejora permanente antes de la barrera del 11. La despedida todavía necesita el texto del autor. El título definitivo es **Archers Lop** en ambos idiomas. El autor confirmó la firma pública **Kenzah** el 11 de diciembre. Queda por elegir la dirección de la ficha. [Perfil de itch.io](https://kenzah.itch.io)
 
-En el ensayo 0.21, Atados abundantes permite subir de 3 a 6 y después a 9 flechas por envío del taller. Comparar el primer retiro y los viajes por munición con los [resultados y accesos del ensayo](ritmo-demo.md).
+**Pendiente de autoría.** El ZIP es para ensayo interno. El control de publicación con `-GuionDefinitivo` detecta la ausencia de la despedida en el catálogo de campaña. Los ensayos de continuidad permiten verificar el recorrido mientras se escribe. [Resultados y accesos del ensayo](ritmo-demo.md)
 
 ## P0 · Antes de cerrar el juego de la demo
 
 | Orden | Autor | Desarrollo |
 |---|---|---|
 | 1 · Brizno | Completar en español la [despedida y revisión de los siete relatos](textos-de-brizno.md). Marcar cuáles quedan, cuáles salen y cuáles cambian. | Adaptar el inglés, integrar las páginas y probar que se retoman en orden. La primera irreverencia se habilita al romper el primer árbol del regreso. Todavía se usa texto de ensayo únicamente en pruebas. |
-| 2. Ritmo | Partida completa. El autor acepta la duración y confirma que esperó para acumular flechas y sostener el ritmo de tiro. En el siguiente ensayo, valorar cuánto necesita esperar para disfrutar de las ráfagas. | Probar el disparo triple, que lanzará tres proyectiles por una sola flecha desde el desbloqueo. Después comparar la redistribución de costes por separado. [Plan y criterios de prueba](plan-ajustes-demo-021.md) |
-| 3 · Lectura | Conseguir una persona que pueda jugar sin indicaciones para la prueba privada. | Contrastar con esa persona el [inicio y los jefes](lectura-demo.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas y entiende dónde apuntar. |
+| 2 · Ritmo | Probar [Daño](../tests/windows/Jugar-dano.cmd) priorizando el arco y [Producción](../tests/windows/Jugar-produccion.cmd) priorizando la fabricación de flechas. Valorar esperas, cambios al comprar, blancos opcionales y fatiga sonora. | Comparar los registros locales con las [rutas simuladas](../practice/results/ajustes-021.md). Los perfiles se guardan por separado y permiten continuar. |
+| 3 · Lectura | Elegir a alguien que pueda jugar sin indicaciones en otro equipo. | Usar la [hoja de observación](distribucion/p1/observacion.md). Ver si encuentra la primera compra, descubre cómo recuperar flechas, vuelve a comprar durante el árbol 11 y entiende dónde apuntar. |
 
 Se demora la publicación si las compras no cambian cómo se juega o si se pierde el recorrido hasta la despedida. Ver los [criterios acordados](decisiones-pendientes.md#corte-de-demo).
 
-### Qué se comprobó en 0.21
+### Qué se comprobó en 0.23
+
+- **El disparo triple** lanza tres proyectiles por una sola flecha. La ruta de prueba lo sostuvo cuatro veces por segundo en el árbol 9. El primer nivel de Atados abundantes, que sube de tres a seis las flechas de cada envío del taller, quitó casi toda la caminata del 20 en la simulación con reinicio. [Mediciones](ritmo-demo.md)
+- **Las cartas**, ventajas que duran hasta reiniciar, ofrecen apoyo en el 5 y el 10 y daño al terminar el 15. Cosecha abundante deja 64 flechas junto a cada árbol que se derriba después de elegirla. Acertar un brote móvil en el 15 suma un segundo de daño del equipo al tronco, con tope del 4 % de la vida máxima. Las vueltas antiguas respetan las reglas anteriores hasta reiniciar. Se conservan los precios de 0.21.
+- Las tres exportaciones de Windows arrancaron sin errores ni avisos. Se comprobó el guardado al actualizar desde 0.22, la interfaz en ambos idiomas, los controles, el audio y el rendimiento. La prueba a 1080p dio 143,90 FPS de media y 142 de mínimo por segundo en este equipo. [Informe y huellas](pruebas/p1-demo/0.23.0.md)
+- [ZIP de campaña 0.23](../build/itch/ArchersLop-0.23.0-demo-win64.zip) · SHA-256 `654D1529BDEC8E8E21FDA2155D9A81E0C64A29C82FBAB829D7A51AA7D1E68CC8`
+- [Kit interno 0.23](../build/itch/ArchersLop-0.23.0-prueba-interna-win64.zip) · SHA-256 `3C53A6A9A3D8D324A8C00045125A22A5B4742C5A995A026869E7F5EF9C00571E`
+
+### Historial · Qué se comprobó en 0.21
 
 - **27 comprobaciones de juego y guardado**. Campaña, sala y estudio arrancaron con los mismos scripts compartidos. Exportación sin errores ni avisos. Los dos ZIP se probaron tras extraerlos. Los ocho accesos del kit reinician su escenario por defecto. La [carpeta Continuar](../build/itch/0.21.0/Continuar/) retoma cada intento con sus ajustes y récords.
 - **[Revisión de pantallas](lectura-demo.md)**. Se verificaron el último impacto del árbol 10, el salto en el claro, el acceso a la Vidriera del alba para elegir mejoras permanentes y la confirmación breve en ambos idiomas. [Comparación visual local del ensayo](../build/itch/revision-0.21.0.html).
@@ -52,22 +60,21 @@ Pasaron las 26 comprobaciones de juego y guardado. La campaña, la sala y el est
 
 El [ZIP de ensayo de campaña](../build/itch/ArchersLop-0.19.0-demo-win64.zip) tiene la huella SHA-256 `31AB921B9DB4CDDF04B70296A967EB9CE399875B0E5E639A7C0AF0963EC5F5CB`. Todavía falta el guion para preparar la candidata privada.
 
-## P1 · Prueba privada y distribución a cargo del otro agente
+## P1 · Prueba privada y distribución
 
 **Del autor.** Elegir dirección, contacto, recepción de comentarios y modalidad de descarga. Verificar recuperación y seguridad de la cuenta en privado. Elegir a quién invitar, autorizar la carga restringida y aprobar la ficha, el ZIP y la fecha antes de abrir la descarga. La cuenta de creador ya está creada.
 
-**Coordinación.** Usar una rama y un directorio de trabajo propios. Tomar la revisión de P0 desde staging antes de capturar o empaquetar. Mantener el informe de las pruebas por separado y coordinar cambios de interfaz, guion, exportación y documentos compartidos. Integrar por staging según las reglas del proyecto.
-
-[Informe independiente del ensayo P1 0.19.0](pruebas/p1-demo/0.19.0.md) · [Portada, cuatro capturas y preparación de la ficha](distribucion/p1/README.md). La revisión de staging `94c60f3` corrige el control reasignado de Brizno y el aviso de cierre del exportador. La candidata privada espera el guion definitivo.
+**Estado del panel.** El 24 de diciembre la cuenta de Kenzah todavía no tenía proyectos. La [ficha bilingüe](ficha-demo.md), la [portada, las cuatro capturas y los créditos](distribucion/p1/README.md) están preparados localmente. La candidata privada espera el guion definitivo y la autorización del titular.
 
 ### Comprobaciones de la candidata
 
-- [ ] Revisar navegación, controles reasignados, audio rápido y volúmenes, escala y recortes ES/EN en ventana y pantalla completa. Medir estabilidad y objetivo de 60 FPS a 1080p en una escena cargada con Lluvia de flechas, que añade impactos desde arriba. Documentar equipo y mínimos observados. Probar sin red y revisar el aviso de cierre del exportador.
+- [x] [Ensayo local 0.23.0](pruebas/p1-demo/0.23.0.md) con navegación, controles reasignados, ráfagas, volúmenes, escala y recortes ES/EN en ventana y pantalla completa, rendimiento con Lluvia de flechas, que añade impactos desde arriba, y arranque con red restringida.
+- [ ] Repetir con el guion definitivo en la versión que se descargue de itch.io. Probar el arranque en otro equipo sin conexión.
 
 ### Material y configuración de itch.io
 
-- [x] Preparar [borrador ES/EN e informe de errores](ficha-demo.md) y [cuatro capturas de ensayo a 1920 × 1080](../build/itch/capturas-0.18/). Se prepararon estados de juego para las tomas. Son capturas del motor sin retoque. Compararlas con la candidata antes de subirlas.
-- [ ] Preparar portada de 630 × 500, confirmar 3–5 capturas definitivas y adaptar duración, alcance, requisitos, controles, instrucciones, versión, problemas conocidos y contacto. Reservar la despedida para el juego.
+- [x] Preparar el [borrador ES/EN y las instrucciones para informar errores](ficha-demo.md), la [portada de 630 × 500](distribucion/p1/portada.png) y [cuatro capturas del ensayo 0.23 a 1920 × 1080](distribucion/p1/capturas-0.23.0/). Son capturas del motor sin retoque.
+- [ ] Aprobar las imágenes. Al cerrar la candidata actualizar duración observada, versión, problemas conocidos y contacto. Reservar la despedida para el juego.
 - [ ] Revisar autoría y permisos de imágenes, tipografías, sonidos y textos. Incluir créditos del equipo, [grabaciones](../assets/audio/freesound/CREDITOS.md), [motor y bibliotecas](https://docs.godotengine.org/en/stable/about/complying_with_licenses.html). Completar con el autor la declaración de IA según el uso efectivo en código y recursos publicados. [Pautas de itch.io](https://itch.io/docs/creators/quality-guidelines).
 - [ ] Con acceso y autorización, buscar primero el borrador en el [panel](https://itch.io/dashboard). Si falta, crear *Archers Lop*. Probar la dirección `archers-lop`, elegir **Games**, **Downloadable**, **Draft**, Windows x64, idiomas, estado de desarrollo, género y etiquetas. Se propone [No payments](https://itch.io/docs/creators/pricing). [Guía de la primera ficha](https://itch.io/docs/creators/getting-started).
 - [ ] Configurar comentarios, correo o formulario según la elección del autor. Probar recepción y respuesta. Para balance alcanza compartir voluntariamente el registro local. Si se agrega medición remota, definir consentimiento, alcance y retención antes de activarla.

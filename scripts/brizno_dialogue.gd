@@ -84,8 +84,8 @@ func display(language: String, interact_key: String, pause_key: String) -> void:
 	line.text = text[page]
 	_counter.text = "%d / %d" % [page + 1, text.size()]
 	var final_page := page + 1 == text.size()
-	_next.text = "%s · %s" % [interact_key, ("Volver al claro" if language == "es" else "Back to the clearing") if final_page else ("Seguir" if language == "es" else "Next")]
-	_leave.text = "%s · %s" % [pause_key, "Volver al claro" if language == "es" else "Back to the clearing"]
+	_next.text = "%s    %s" % [interact_key, ("Volver al claro" if language == "es" else "Back to the clearing") if final_page else ("Seguir" if language == "es" else "Next")]
+	_leave.text = "%s    %s" % [pause_key, "Volver al claro" if language == "es" else "Back to the clearing"]
 	_leave.visible = not final_page
 	show()
 	_next.grab_focus()

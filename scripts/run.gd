@@ -29,7 +29,9 @@ const LEGACY_WHEEL_BATCH := 6
 const WORKSHOP_FLIGHT := 0.8
 const LANDING_COUNT := 4
 const SEED_LIFETIMES := [8.0, 9.0, 10.0]
-const ARROWS_PER_SEED := 4
+const SEED_IDS := ["seed_0", "seed_1", "seed_2"]
+const ARROWS_PER_SEED := 40
+const LEGACY_ARROWS_PER_SEED := 4
 const ALL_SEEDS_MULTIPLIER := 2
 const SENTINEL_CAPACITY := 12
 const SENTINEL_INTERVAL := 2.0
@@ -96,10 +98,18 @@ var workshop_flights: Array = []
 var batches_launched := 0
 var sentinel_ammo := 0
 var sentinel_wait := SENTINEL_INTERVAL
+var sentinel_stats := {"loaded_seconds": 0.0, "arrows_loaded": 0, "shots": 0}
 var knot_stock := 0
 var workshop_fraction := 0.0
 var elapsed := 0.0
+# Only the isolated 0.21 comparison uses the old per-projectile tariff.
+var legacy_volley_cost := false
 var shots := 0
+var volleys := 0
+var arrows_spent := 0
+var secondary_shots := 0
+var pickups := {"workshop": 0, "knot": 0, "seeds": 0}
+var supply_history_complete := true
 var hits := 0
 var collected := 0
 var pickup_notices := 0
@@ -123,9 +133,16 @@ var event_remaining := 0.0
 var event_serial := 0
 var seeds: Array = []
 var seed_hits := 0
+var legacy_seeds := false
+# Keep the reward of an active wave across updates, including its completion message.
+var _wave_reward := ARROWS_PER_SEED
 var last_seed_bonus := -10.0
 var seed_drops: Dictionary = {}
 var gift_offer: Array = []
+# New laps use the support deck and the one-second reward. An unversioned
+# 0.22 checkpoint keeps the old order and double damage until the next lap.
+var gift_trial := 64
+var fork_trial := 1
 var chosen_gift := ""
 var first_gift := ""
 var later_gifts: Array = []
@@ -201,6 +218,11 @@ func at_act_summary() -> bool:
 	return hp == 0 and (stage == HEALTH.size() or (stage in GIFT_STAGES and not chosen_gift.is_empty()))
 
 
+func prestige_introduced() -> bool:
+	return not prestige_perks.is_empty() or stage > FIRST_PRESTIGE_STAGE \
+		or (stage == FIRST_PRESTIGE_STAGE and at_act_summary())
+
+
 func fracture_variant() -> int:
 	return 1 + (stage - 1 + int(reverse_fractures)) % 2
 
@@ -246,6 +268,8 @@ func hint_elapsed() -> float:
 
 func _new_lap() -> RefCounted:
 	var next_run = get_script().new()
+	next_run.legacy_volley_cost = legacy_volley_cost
+	next_run.legacy_seeds = legacy_seeds
 	next_run.reverse_fractures = not reverse_fractures if stage > 5 or split else reverse_fractures
 	return next_run
 
@@ -326,12 +350,19 @@ func volley_size() -> int:
 	return 3 if damage_rank == TREE.damage.costs.size() else 1
 
 
-func begin_volley() -> void:
+func begin_volley() -> int:
+	if arrows <= 0:
+		return 0
+	last_volley_size = mini(arrows, volley_size()) if legacy_volley_cost else volley_size()
+	var cost := last_volley_size if legacy_volley_cost else 1
+	arrows -= cost
+	arrows_spent += cost
+	volleys += 1
 	var continuous := elapsed - last_volley <= maxf(0.35, shot_interval() * 1.55)
 	steady_count = mini(4, steady_count + 1) if continuous else 1
 	last_volley = elapsed
-	last_volley_size = mini(arrows, volley_size())
 	volley_critical = rank_of("crit") > 0 and _draw(0.0, 1.0) < 0.1
+	return last_volley_size
 
 
 func _volley_power(weak_spot: bool) -> float:
@@ -426,7 +457,7 @@ func _rank_value(id: String, rank: int, gears: int) -> float:
 		"wheel_step": return _workshop_output(rank_of("wheel"), gears + rank - rank_of(id))
 		"bundles": return _bundle_size(rank)
 		"sentinel": return SENTINEL_CAPACITY * rank
-		"seeds": return ARROWS_PER_SEED * rank
+		"seeds": return _seed_reward() * rank
 		"weak": return 1.5 + 0.5 * rank + (0.5 if has_gift("D05") else 0.0)
 		"recurve": return 1.0 if rank == 0 else 2.5
 		"workshop": return _workshop_output(rank_of("wheel"), gears) * rank
@@ -541,6 +572,7 @@ func load_sentinel() -> int:
 	if amount > 0:
 		arrows -= amount
 		sentinel_ammo += amount
+		sentinel_stats.arrows_loaded += amount
 		mark("first_sentinel_load")
 	return amount
 
@@ -554,8 +586,10 @@ func sentinel_target() -> String:
 
 
 func tick_sentinel(delta: float) -> String:
-	if sentinel_ammo == 0 or rank_of(Paths.SENTINEL_NODE) == 0:
+	if sentinel_ammo == 0 or hp <= 0 or rank_of(Paths.SENTINEL_NODE) == 0:
 		return ""
+	# Count loaded play time even while waiting for the archer to open a hollow.
+	sentinel_stats.loaded_seconds += delta
 	var target := sentinel_target()
 	if target.is_empty():
 		return ""
@@ -564,6 +598,7 @@ func tick_sentinel(delta: float) -> String:
 		return ""
 	sentinel_wait = SENTINEL_INTERVAL
 	sentinel_ammo -= 1
+	sentinel_stats.shots += 1
 	mark("first_sentinel_shot")
 	return target
 
@@ -577,7 +612,6 @@ func equip(id: String) -> bool:
 
 func note_shot() -> void:
 	shots += 1
-	arrows -= 1
 	if collected > 0:
 		fired_after_collect = true
 		mark("fired_after_collection")
@@ -672,7 +706,7 @@ func damage_part(amount: int, id: String, source := "other") -> int:
 		core_hit = false
 		mark("core_phase_" + str(core_phase))
 	if hp == 0:
-		knot_stock += 16 if has_gift("D12") else 8
+		knot_stock += maxi(16, gift_trial) if has_gift("D12") else 8
 		mark("broke_" + str(stage))
 	return effective
 
@@ -690,9 +724,10 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int, 
 	if id in ForkWave.IDS:
 		if stage != 15 or hp <= 0 or not fork_wave.hit(id, serial):
 			return result
+		var reward: int = fork_wave.rewards[ForkWave.IDS.find(id)]
 		id = "body"
 		weak_spot = true
-		weak_damage = shot_damage * ForkWave.MULTIPLIER
+		weak_damage = shot_damage + reward if reward > 0 else shot_damage * ForkWave.MULTIPLIER
 		mark("first_fork_hit")
 	var seed_hit := false
 	if id.begins_with("seed_"):
@@ -702,11 +737,7 @@ func manual_impact(id: String, shot_damage: int, weak_damage: int, serial: int, 
 			if seeds[i].id == id:
 				seeds.remove_at(i)
 				seed_hits += 1
-				var arrows_due := ARROWS_PER_SEED
-				if seed_hits == SEED_LIFETIMES.size():
-					arrows_due += SEED_LIFETIMES.size() * ARROWS_PER_SEED * (ALL_SEEDS_MULTIPLIER - 1)
-					last_seed_bonus = elapsed
-				seed_drops[id] = int(seed_drops.get(id, 0)) + arrows_due
+				_drop_seed_reward(id)
 				if seeds.is_empty():
 					_finish_seed_wave()
 				seed_hit = true
@@ -791,14 +822,33 @@ func _offer_target() -> void:
 	target_clock = 7.0
 
 
+func _seed_reward() -> int:
+	return LEGACY_ARROWS_PER_SEED if legacy_seeds else ARROWS_PER_SEED
+
+
+func _drop_seed_reward(id: String) -> void:
+	var amount := _wave_reward
+	if seed_hits == SEED_IDS.size():
+		amount += SEED_IDS.size() * _wave_reward * (ALL_SEEDS_MULTIPLIER - 1)
+		last_seed_bonus = elapsed
+	# Reuse the same two spots across waves. A legacy bundle stays in its original spot.
+	if _wave_reward == ARROWS_PER_SEED:
+		var outer := id + "_outer"
+		var half := floori(amount * 0.5)
+		seed_drops[outer] = int(seed_drops.get(outer, 0)) + half
+		amount -= half
+	seed_drops[id] = int(seed_drops.get(id, 0)) + amount
+
+
 func _start_seed_wave() -> void:
 	event_serial += 1
+	_wave_reward = _seed_reward()
 	event_remaining = SEED_LIFETIMES.max()
 	seed_hits = 0
 	seeds.clear()
 	for i in SEED_LIFETIMES.size():
 		var duration: float = SEED_LIFETIMES[posmod(i + event_serial, SEED_LIFETIMES.size())]
-		seeds.append({"id": "seed_%d" % i, "duration": duration, "remaining": duration})
+		seeds.append({"id": SEED_IDS[i], "duration": duration, "remaining": duration})
 	mark("first_seed_rain")
 
 
@@ -838,6 +888,25 @@ func _opportunities(delta: float) -> void:
 		_offer_target()
 
 
+func _sprout_reward() -> int:
+	# Expected sustained body damage, without weak points, stored shots,
+	# past sprout rewards or idle time. Rain does not inherit the combo.
+	var power := _arrow_power(false)
+	if rank_of("steady") > 0:
+		power *= 1.2
+	var direct := power * (1.0 + combo_bonus(combo))
+	var rain := 3 * rank_of("rain")
+	var average := float(roundi(direct) + rain * roundi(power))
+	if rank_of("crit") > 0:
+		average = 0.9 * average + 0.1 * (roundi(2 * direct) + rain * roundi(2 * power))
+	if rank_of("spark") > 0:
+		average += 20.0 / 8.0
+	var interval := ceilf(60.0 * shot_interval() - 0.000001) / 60.0
+	var dps := average * volley_size() / interval
+	var cap := floori(max_hp() * (0.04 if fork_trial == 1 else 0.05))
+	return mini(cap, roundi(dps * (1.0 if fork_trial == 1 else 1.5)))
+
+
 func tick(delta: float) -> void:
 	if stage == HEALTH.size() and hp == 0:
 		return
@@ -847,6 +916,10 @@ func tick(delta: float) -> void:
 	if hp > 0:
 		if stage == 15:
 			fork_wave.tick(delta)
+			if fork_trial > 0:
+				for index in ForkWave.IDS.size():
+					if fork_wave.active(index) and fork_wave.age(index) < delta:
+						fork_wave.rewards[index] = _sprout_reward()
 		var decay_delta := maxf(0.0, delta - combo_grace)
 		combo_grace = maxf(0.0, combo_grace - delta)
 		combo = maxf(1.0, combo - decay_delta * 0.5)
@@ -890,6 +963,7 @@ func collect(from_workshop: bool, slot: int = 0) -> int:
 	var stock: int = workshop_piles[slot] if from_workshop else knot_stock
 	var transfer := mini(maxi(0, capacity() - arrows), stock)
 	arrows += transfer
+	pickups["workshop" if from_workshop else "knot"] += transfer
 	if from_workshop:
 		workshop_piles[slot] -= transfer
 		if transfer > 0:
@@ -907,6 +981,7 @@ func collect_seeds(id: String) -> int:
 	var stock := int(seed_drops.get(id, 0))
 	var transfer := mini(maxi(0, capacity() - arrows), stock)
 	arrows += transfer
+	pickups.seeds += transfer
 	if stock == transfer:
 		seed_drops.erase(id)
 	else:
@@ -918,6 +993,9 @@ func collect_seeds(id: String) -> int:
 
 func prepare_gifts() -> void:
 	if stage not in GIFT_STAGES or hp > 0 or not gift_offer.is_empty() or not chosen_gift.is_empty():
+		return
+	if gift_trial > 0:
+		_prepare_support_gifts()
 		return
 	var pool := FIRST_GIFTS.duplicate()
 	if stage == 10:
@@ -933,6 +1011,22 @@ func prepare_gifts() -> void:
 	rng.seed = run_seed + stage
 	while gift_offer.size() < 3:
 		gift_offer.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
+
+
+func _prepare_support_gifts() -> void:
+	if stage == 5:
+		gift_offer = ["D10", "D03" if workshop else "D08", "D12"]
+		return
+	# Fill gaps with unchosen support cards. Never reroll a saved offer.
+	var priorities := ["D08", "D09", "D14", "D03", "D10", "D12"]
+	if stage == 15:
+		priorities = ["D04", "D01", "D05"] + priorities
+	for id in priorities:
+		if has_gift(id) or (id == "D14" and rank_of("combo") == 0) or (id == "D03" and not workshop):
+			continue
+		gift_offer.append(id)
+		if gift_offer.size() == 3:
+			return
 
 
 func choose_gift(id: String) -> bool:
@@ -952,7 +1046,9 @@ func save_state() -> Dictionary:
 		"prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals, "prior_hint_seconds": _prior_hint_seconds,
 		"target_max_hp": max_hp(), "pickup_notices": pickup_notices, "reverse_fractures": reverse_fractures,
 		"purchased_rain_rule": true, "last_volley_size": last_volley_size,
-		"seed_hits": seed_hits, "last_seed_bonus": last_seed_bonus,
+		"volleys": volleys, "arrows_spent": arrows_spent, "secondary_shots": secondary_shots,
+		"pickups": pickups, "supply_history_complete": supply_history_complete, "sentinel_stats": sentinel_stats,
+		"seed_hits": seed_hits, "last_seed_bonus": last_seed_bonus, "wave_reward": _wave_reward,
 		"experience_us": experience_us, "damage_by_source": damage_by_source,
 		"damage_history_complete": damage_history_complete, "tenth_entry": tenth_entry,
 		"sentinel_ammo": sentinel_ammo, "sentinel_wait": sentinel_wait,
@@ -963,6 +1059,10 @@ func save_state() -> Dictionary:
 		"supply_hints": supply_hints.checkpoint(), "later_gifts": later_gifts}
 	if stage == 15:
 		data["fork_wave"] = fork_wave.save_state()
+	if gift_trial > 0:
+		data.gift_trial = gift_trial
+	if fork_trial > 0:
+		data.fork_trial = fork_trial
 	if _farewell_from_prior_lap:
 		data["farewell_from_prior_lap"] = true
 	if _migrated_combat_paid >= 0:
@@ -1034,6 +1134,14 @@ func _valid_holdings(owned: Dictionary, history: Dictionary) -> bool:
 
 
 func _valid_seed_state(data: Dictionary) -> bool:
+	var reward = data.get("wave_reward", LEGACY_ARROWS_PER_SEED)
+	if not reward is int or reward not in [ARROWS_PER_SEED, LEGACY_ARROWS_PER_SEED]:
+		return false
+	for spot in data.seed_drops:
+		if not spot is String or spot.trim_suffix("_outer") not in SEED_IDS:
+			return false
+		if not data.seed_drops[spot] is int or data.seed_drops[spot] <= 0:
+			return false
 	var hits_in_wave = data.get("seed_hits", 0)
 	if not hits_in_wave is int or hits_in_wave < 0 or hits_in_wave + data.seeds.size() > SEED_LIFETIMES.size():
 		return false
@@ -1045,7 +1153,7 @@ func _valid_seed_state(data: Dictionary) -> bool:
 		if not seed_state is Dictionary or not seed_state.has_all(["id", "remaining"]):
 			return false
 		var id = seed_state.id
-		if id not in ["seed_0", "seed_1", "seed_2"] or visited.has(id):
+		if id not in SEED_IDS or visited.has(id):
 			return false
 		visited[id] = true
 		var duration = seed_state.get("duration", 9.0)
@@ -1056,6 +1164,21 @@ func _valid_seed_state(data: Dictionary) -> bool:
 
 
 func _valid_observed_run(data: Dictionary) -> bool:
+	for key in ["volleys", "arrows_spent", "secondary_shots"]:
+		if not data.get(key, 0) is int or data.get(key, 0) < 0:
+			return false
+	if not data.get("supply_history_complete", false) is bool:
+		return false
+	for key in ["pickups", "sentinel_stats"]:
+		var counters = data.get(key, {})
+		if not counters is Dictionary:
+			return false
+		var defaults: Dictionary = get(key)
+		for source in counters:
+			if not defaults.has(source) or typeof(counters[source]) != typeof(defaults[source]):
+				return false
+			if counters[source] < 0 or not is_finite(counters[source]):
+				return false
 	var duration = data.get("experience_us", -1)
 	var totals = data.get("damage_by_source", {})
 	if not duration is int or duration < -1 or not totals is Dictionary or not data.get("damage_history_complete", false) is bool:
@@ -1130,6 +1253,8 @@ func _restore_sap(data: Dictionary, saved_max: int) -> void:
 func restore_state(data: Dictionary) -> bool:
 	if not data.has_all(SAVE_FIELDS):
 		return false
+	if data.get("gift_trial", 0) not in [0, 64, 80] or data.get("fork_trial", 0) not in [0, 1, 2]:
+		return false
 	for field: String in SAVE_FIELDS:
 		if typeof(data[field]) != typeof(get(field)):
 			return false
@@ -1196,6 +1321,8 @@ func restore_state(data: Dictionary) -> bool:
 	if data.has("fork_wave") and not restored_wave.restore_state(data.fork_wave):
 		return false
 	fork_wave = restored_wave
+	gift_trial = data.get("gift_trial", 0)
+	fork_trial = data.get("fork_trial", 0)
 	for field: String in SAVE_FIELDS:
 		if data[field] is Array or data[field] is Dictionary:
 			set(field, data[field].duplicate(true))
@@ -1250,9 +1377,20 @@ func restore_state(data: Dictionary) -> bool:
 		paid_prices.damage = damage_prices
 	last_volley = saved_last_volley
 	last_volley_size = saved_volley_size
+	# Pre-update saves know the lifetime direct count, but not the number
+	# of releases. Keep the new counters on the same, explicitly partial span.
+	volleys = data.get("volleys", 0)
+	arrows_spent = data.get("arrows_spent", 0)
+	secondary_shots = data.get("secondary_shots", 0)
+	supply_history_complete = data.get("supply_history_complete", false)
+	for source in pickups:
+		pickups[source] = data.get("pickups", {}).get(source, 0)
+	for key in sentinel_stats:
+		sentinel_stats[key] = data.get("sentinel_stats", {}).get(key, 0.0 if key == "loaded_seconds" else 0)
 	# Old active waves only lost seeds when hit; they all shared a nine-second fall.
 	seed_hits = data.get("seed_hits", SEED_LIFETIMES.size() - seeds.size() if event_remaining > 0 else 0)
 	last_seed_bonus = data.get("last_seed_bonus", -10.0)
+	_wave_reward = data.get("wave_reward", LEGACY_ARROWS_PER_SEED)
 	for seed_info: Dictionary in seeds:
 		if not seed_info.has("duration"):
 			seed_info.duration = 9.0
@@ -1282,6 +1420,10 @@ func restore_state(data: Dictionary) -> bool:
 func snapshot() -> Dictionary:
 	return {"stage": stage, "fracture_variant": fracture_variant(), "hp": hp, "max_hp": max_hp(),
 		"sap": sap, "sap_progress": sap_progress(), "arrows": arrows,
+		"prestige_introduced": prestige_introduced(),
+		"gift_trial": gift_trial, "legacy_volley_cost": legacy_volley_cost,
+		"volleys": volleys, "arrows_spent": arrows_spent, "secondary_shots": secondary_shots,
+		"pickups": pickups.duplicate(), "supply_history_complete": supply_history_complete, "sentinel_stats": sentinel_stats.duplicate(),
 		"next_prestige_stage": next_prestige_stage(), "pending_prestige_medals": pending_prestige_medals(), "prestige_perks": prestige_perks.duplicate(), "prestige_medals": prestige_medals,
 		"recent_volley": last_volley_size if elapsed - last_volley < 0.9 else 0,
 		"sentinel_owned": rank_of(Paths.SENTINEL_NODE) > 0, "sentinel_ammo": sentinel_ammo,
@@ -1302,7 +1444,8 @@ func snapshot() -> Dictionary:
 		"spark_hits": spark_hits, "target_active": target_active, "target_side": target_side,
 		"seeds": seeds, "seed_drops": seed_drops, "event": "seed_rain" if event_remaining > 0 else "",
 		"seed_hits": seed_hits, "seed_count": SEED_LIFETIMES.size(), "seed_multiplier": ALL_SEEDS_MULTIPLIER,
-		"seed_bonus": SEED_LIFETIMES.size() * ARROWS_PER_SEED * ALL_SEEDS_MULTIPLIER if elapsed - last_seed_bonus < 2.5 else 0,
+		"legacy_seeds": legacy_seeds,
+		"seed_bonus": SEED_IDS.size() * _wave_reward * ALL_SEEDS_MULTIPLIER if elapsed - last_seed_bonus < 2.5 else 0,
 		"event_remaining": event_remaining, "gift_offer": gift_offer, "chosen_gift": chosen_gift,
 		"fired_after_collect": fired_after_collect, "observations": observations,
 		"session_observations": session_observations, "experience_us": experience_us,

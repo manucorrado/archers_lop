@@ -3,8 +3,8 @@ extends Node
 const Timbres := preload("res://scripts/arrow_timbres.gd")
 # Small original sounds generated once. All voices may overlap the bowstring.
 const MIX_RATE := 22050
-const PICKUP_MIN_MS := 240
-const PICKUP_MAX_MS := 520
+const PICKUP_GAP_MS := 2_000
+const PICKUP_WINDOW_MS := 10_000
 const LENGTHS := {
 	"shot": 0.21, "hit": 0.15, "miss": 0.08, "empty": 0.09,
 	"buy": 0.43, "break": 0.43, "win": 0.95, "branch": 0.14,
@@ -17,8 +17,8 @@ var _original := {}
 var _generated := {}
 var _preview_generation := 0
 var _impact_frame := -1
-var _next_pickup_ms := 0
-var _sound_rng := RandomNumberGenerator.new()
+var _last_pickup_ms := -PICKUP_WINDOW_MS
+var _previous_pickup_ms := -PICKUP_WINDOW_MS
 
 
 func _ready() -> void:
@@ -30,6 +30,11 @@ func _ready() -> void:
 		voice.max_polyphony = 2
 		add_child(voice)
 		_voices[cue] = voice
+	# Reuse the wood sample with a separate gain. Seeds still use the full hit.
+	var wood := AudioStreamPlayer.new()
+	wood.stream = _voices.hit.stream
+	add_child(wood)
+	_voices.branch_wood = wood
 	_original = {Timbres.SHOT: _voices.shot.stream, Timbres.IMPACT: _voices.hit.stream}
 	for cue: String in Timbres.CUE_SETTING:
 		if not _voices.has(cue):
@@ -56,6 +61,8 @@ func apply_settings(options: Dictionary) -> void:
 		var mix := clampf(options.get(group, 1.0), 0, 1)
 		var voice := _voices[cue] as AudioStreamPlayer
 		var base_db := -10.0
+		if cue in ["branch_hit", "branch_wood"]:
+			base_db += linear_to_db(0.25)
 		if cue in _preview_voices:
 			var setting: String = Timbres.CUE_SETTING[cue]
 			var id := Timbres.selected(setting, options.get(setting))
@@ -78,13 +85,18 @@ func apply_settings(options: Dictionary) -> void:
 			_preview_voices[cue].volume_db = voice.volume_db
 
 
+func _allow_pickup(now_ms: int) -> bool:
+	# Only audible pickups move the window. Practice speed does not affect it.
+	if now_ms - _last_pickup_ms < PICKUP_GAP_MS or now_ms - _previous_pickup_ms < PICKUP_WINDOW_MS:
+		return false
+	_previous_pickup_ms = _last_pickup_ms
+	_last_pickup_ms = now_ms
+	return true
+
+
 func play(cue: String) -> void:
-	if cue == "pickup":
-		# Limit only the sound, even when practice accelerates the simulation.
-		var now := Time.get_ticks_msec()
-		if now < _next_pickup_ms:
-			return
-		_next_pickup_ms = now + _sound_rng.randi_range(PICKUP_MIN_MS, PICKUP_MAX_MS)
+	if cue == "pickup" and not _allow_pickup(Time.get_ticks_msec()):
+		return
 	if cue == "arrow_impact":
 		# Several arrows can land together. One wood transient per physics tick
 		# keeps multishot from tripling the gain of an identical sample.

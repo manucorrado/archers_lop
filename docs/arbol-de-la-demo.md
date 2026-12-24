@@ -1,8 +1,8 @@
 # Árbol de mejoras de la demo
 
-**Prueba interna 0.21.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
+**Prueba interna 0.23.0.** Esta guía recoge los precios de la partida actual y las mejoras que podés conservar al reiniciar mediante el prestigio. Para medir el balance, empezá una vuelta nueva o usá las [rutas de práctica regeneradas](../practice/results/lectura.md).
 
-La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno transmite daño doble al tronco. Si tenés Lluvia de flechas, que añade tres impactos por flecha, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
+La partida recorre veinte blancos. En el 15, **La Horquilla** alterna tres bifurcaciones que sueltan pares de brotes. La central ahora está casi en la copa, en la misma vertical. Acertar a uno suma al impacto un segundo de daño sostenido del equipo al salir el brote, con un máximo adicional del 4 % de la vida del árbol. Cada brote paga una vez. Si tenés Lluvia de flechas, que añade tres impactos por proyectil directo, el acierto también dirige esos impactos al tronco con daño normal. Elegís cartas que modifican el resto de la vuelta en el 5, el 10 y el 15. El resumen final aparece cuando rompés el 20. La madera se oscurece desde el blanco 10. Para la prueba privada queda por medir cuánto agrega esta segunda mitad al tiempo de compras, diálogos y combate.
 
 ## Qué podés comprar
 
@@ -10,7 +10,7 @@ Pipo se sienta bajo el pino a la izquierda del taller. Acercate y apretá **E**.
 
 | Mejora | Necesitás tener | Precio por nivel en savia | Qué cambia |
 |---|---|---|---|
-| Daño por flecha | Desde el inicio | 0, 9, 14, 21, 31, 46, 69, 104, 156, 1.600 | Cada nivel suma el 20 % del daño base del arco. El arco de rama gana 2 por nivel. En el décimo salen hasta tres flechas en abanico con el daño completo de cada una. |
+| Daño por flecha | Desde el inicio | 0, 9, 14, 21, 31, 46, 69, 104, 156, 1.600 | Cada nivel suma el 20 % del daño base del arco. El arco de rama gana 2 por nivel. En el décimo salen tres proyectiles en abanico por una flecha. Cada uno conserva su daño. |
 | Velocidad de ataque | Daño | 14, 21, 32, 48, 71, 107, 160, 240, 359, 539 | Cada nivel suma el 12 % de la cadencia base del arco equipado. |
 | Arco rápido | Velocidad | 100 | Base de 11 de daño y 2,5 disparos por segundo. Con los diez niveles iniciales de velocidad llega a 5,5. |
 | Arco largo | Arco rápido y los dos nodos de Suelta ágil que le siguen en la cuerda | 3.200 | Tercer arco. Base de 22 de daño y 2 disparos por segundo. Favorece el daño por flecha y comparte el mismo carcaj. |
@@ -18,7 +18,7 @@ Pipo se sienta bajo el pino a la izquierda del taller. Acercate y apretá **E**.
 | Chispa de copa | Ojo de veta | 18 | Cada ocho aciertos, una descarga de 20 de daño base. |
 | Golpe crítico | La primera Punta reforzada después de Chispa de copa | 400 | Cada disparo tiene un 10 % de probabilidad de duplicar el daño de las flechas de esa suelta. |
 | Buena racha | Ojo de veta | 100 | Cada suelta que acierta añade un 2,5 % al daño de las siguientes flechas del arco. Una diana, un hueco activo, una semilla o un brote móvil suman un 5 % en su lugar. Cuenta el mejor acierto de la suelta y el tope es +50 %. |
-| Lluvia de flechas | Arco largo | 6.400 | Cada flecha que sale del carcaj llama otras tres al mismo lugar. Funciona con cualquiera de los arcos. |
+| Lluvia de flechas | Arco largo | 6.400 | Cada proyectil directo llama otras tres flechas al mismo lugar. Funciona con cualquiera de los arcos. |
 | Tiro sostenido | Buena racha | 200 | A partir de la cuarta suelta seguida, cada flecha hace un 20 % más de daño mientras mantengas el ritmo. |
 | Taller de flechas | Daño | 17 | El taller de la izquierda produce 1,25 flechas por segundo y lanza atados de tres a cuatro lugares del claro. |
 | Rueda de savia | Taller | 21 | La producción base pasa de 1,25 a 2,5 flechas por segundo. El taller alterna los mismos cuatro sectores y envía tres flechas cada 1,2 segundos en lugar de cada 2,4. Los engranajes acortan algo más ese intervalo. |
@@ -39,7 +39,7 @@ En los tramos intermedios, cada vértice es una compra de un nivel. El precio de
 | Punta reforzada | 31 vértices | 34–95.000.000 por vértice | Suma 1 al daño de la flecha antes de aplicar los multiplicadores. |
 | Suelta ágil | 36 vértices | 67–70.000.000 por vértice | Suma un 2 % de la cadencia base del arco. |
 | Engranaje del taller | 24 vértices | 67–6.200 por vértice | El taller produce 0,025 flechas más por segundo. |
-| Semillas aladas | Primer engranaje de la rama que baja de la Rueda de savia hacia el fondo del carcaj | 200 | Habilita tandas de tres semillas con caídas de 8, 9 y 10 segundos. Cada acierto deja cuatro flechas para recoger. Si acertás las tres, la última deja 16, lo que lleva la cosecha total a 24. El taller mantiene los 0,025 flechas/s de este engranaje. |
+| Semillas aladas | Primer engranaje de la rama que baja de la Rueda de savia hacia el fondo del carcaj | 200 | Habilita tandas de tres semillas con caídas de 8, 9 y 10 segundos. Cada acierto deja dos atados con 40 flechas en total. La tercera suma 160 al completar la tanda, para un total de 240. El taller mantiene los 0,025 flechas/s de este engranaje. |
 | Ballesta del claro | Después de los cuatro engranajes que bajan desde la Rueda hacia el extremo derecho de la flecha | 3.200 | Instala una ballesta a la derecha del sendero y suma otras 0,025 flechas/s al taller. |
 | Potencia multiplicada | Extremo de la rama que pasa por Golpe crítico | 6.400, 832.000, 108.160.000 | Cada nivel multiplica el daño que ya tiene la flecha por 1,2. Los tres juntos aplican ×1,728. |
 | Disparo adicional | Después del arco largo | 409.600, 4.505.600, 8.601.600, 12.697.600, 16.793.600, 20.889.600, 24.985.600, 29.081.600 | Suma un disparo por segundo por nivel, para cualquiera de los tres arcos. |
@@ -58,15 +58,23 @@ El Atlas, el árbol de compras de la vuelta, reúne **114 nodos y 143 niveles po
 
 **Continuar una partida.** Hasta 0.20, las partidas usaban otra escala de daño y vida. Al continuar se conserva la proporción de vida restante, la savia ya cobrada y el precio de devolución de cada compra. Para partidas de 0.15 a 0.17 sigue vigente la compensación única por la diferencia de ingresos desde el 11 en la vuelta actual.
 
-**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **1 h 59 min 32 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **2 h 40 min 05 s**. La ruta de daño con el suministro inicial tarda **3 h 49 min 04 s**. Las tres rutas omiten los reinicios y Atados abundantes. [Ensayo con retiro temprano](ritmo-demo.md). Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
+**Tiempo de referencia.** En la [comparación simulada](../practice/results/lectura.md), priorizar daño y después ampliar el abastecimiento lleva **45 min 24 s** hasta romper el 20, con menús. Invertir primero en el taller lleva **1 h 15 min 41 s**. La ruta de daño con el suministro inicial tarda **1 h 20 min 23 s**. Las tres rutas omiten los reinicios y Atados abundantes. [Ensayo con retiro temprano](ritmo-demo.md). Para la campaña de unos 50 árboles, el objetivo de **2 a 4 horas para el 100 %** incluye los reinicios. [Tiempo disponible al repetir](prestigio.md#límite-de-tiempo-de-la-campaña)
 
 Acertar a la diana temporal del tronco aplica el daño de punto débil a ese impacto y consume la marca. El carcaj conserva las flechas restantes. Al entrar al sexto blanco hay una oportunidad de siete segundos.
 
 El combo muestra el daño extra y cuánto falta para que empiece a bajar. Fallar deja correr el plazo. Tras 3,5 segundos de combate sin acertar, el bono pierde cinco puntos porcentuales por segundo hasta llegar a cero. La carta Aliento largo extiende el plazo a 5,5 segundos. El bono se fija al soltar y se multiplica con el crítico, que duplica el daño de la suelta, y con Tiro sostenido. Solo se aplica a las flechas directas.
 
-Abajo a la izquierda se ve cuánta munición queda sobre la capacidad del carcaj. Con disparo triple, lluvia y tres flechas en el carcaj, una suelta produce tres flechas en abanico y nueve adicionales desde arriba. Los huecos del jefe se abren con un acierto directo o un golpe de rama en la raíz correspondiente.
+Abajo a la izquierda se ve cuánta munición queda sobre la capacidad del carcaj. Con disparo triple y lluvia, gastar una sola flecha produce tres flechas en abanico y nueve adicionales desde arriba. Los huecos del jefe se abren con un acierto directo o un golpe de rama en la raíz correspondiente.
 
-Al romper el blanco 15, elegís entre **Ojo de búho** (+0,5 al multiplicador del punto débil), **Paso ligero** (+15 % de velocidad al caminar) y **Cosecha doble** (16 flechas al pie de cada árbol roto).
+### Cartas de la vuelta
+
+| Árbol | Tres opciones disponibles |
+|---|---|
+| 5 | **Paso ligero** aumenta un 15 % la velocidad al caminar. **Manantial** aumenta un 30 % la producción. Sin taller lo reemplaza **Carcaj profundo**, que agrega 24 plazas. **Cosecha abundante** deja 64 flechas al pie de cada árbol que rompas desde el siguiente, aunque se divida. |
+| 10 | Carcaj profundo, **Hojas imantadas**, que amplía dos metros la recogida, y **Aliento largo**, que agrega dos segundos de margen antes de perder la racha. Si falta el combo o una carta ya se eligió, se completa con opciones de apoyo disponibles. |
+| 15 | **Corteza viva** aumenta un 20 % el daño directo. **Pulso de liebre** aumenta un 50 % la cadencia del arco. **Ojo de búho** suma 0,5 al multiplicador del punto débil. |
+
+Las vueltas antiguas conservan el orden anterior, la oferta guardada, la cosecha de 16 y el daño doble de los brotes. Al comenzar otra vuelta se aplican los valores nuevos.
 
 Para la prueba privada, observá el primer cambio de táctica después de la carta del quinto blanco y qué hace el jugador cuando se queda sin flechas. En el registro de una partida nueva podés cotejar la duración de la vuelta con el tiempo activo, los niveles comprados y el saldo al entrar al décimo, y el daño efectivo de arco y ballesta.
 
@@ -74,9 +82,9 @@ Para la prueba privada, observá el primer cambio de táctica después de la car
 
 Medir si se compran las puntas y sueltas exteriores tras redistribuir los costes. Queda por decidir cómo agrupar los vértices repetidos de daño, cadencia y taller. También se estudia devolver los hijos dependientes al reembolsar un nodo. [Modelo de precios y de ingreso de savia](curvas-de-costes-incrementales.md)
 
-**Disparo triple en Daño 10** permite soltar hasta tres flechas juntas al llegar al décimo nivel de la compra, aunque estés en otro blanco. En el primer impacto que quita vida aparece una cifra que suma el daño efectivo de esa suelta, incluso si acierta en dos mitades distintas. Tres aciertos de 20 muestran 60 si queda vida suficiente. Si uno falla, muestran 40. Cada abanico tiene su propia cifra aunque actives la agrupación de impactos cercanos. La lluvia de flechas que cae desde arriba y las demás fuentes se muestran aparte. Sigue en estudio gastar menos munición por abanico mediante prestigio. [Decisiones de combate y pendientes](decisiones-pendientes.md)
+**Disparo triple en Daño 10** permite lanzar tres proyectiles por una sola flecha desde el décimo nivel de la compra, aunque estés en otro blanco. En el primer impacto que quita vida aparece una cifra que suma el daño efectivo de esa suelta, incluso si acierta en dos mitades distintas. Tres aciertos de 20 muestran 60 si queda vida suficiente. Si uno falla, muestran 40. Cada abanico tiene su propia cifra aunque actives la agrupación de impactos cercanos. La lluvia de flechas que cae desde arriba y las demás fuentes se muestran aparte. El coste de una flecha es provisional para la demo. [Decisiones de combate y pendientes](decisiones-pendientes.md)
 
-Se propone convertir Cosecha doble, que hoy da 16 flechas como carta de rotura, en una compra con un botín mayor por árbol completo. El [índice para revisar todas las mejoras](lista-de-mejoras.md) indica qué se puede probar hoy y qué sigue en diseño.
+El ensayo de 80 flechas por rotura sigue disponible para comparar con las 64 de la campaña. El [índice para revisar todas las mejoras](lista-de-mejoras.md) indica qué se puede probar hoy y qué sigue en diseño.
 
 ## Cómo se rompe la madera
 
@@ -84,7 +92,7 @@ La grieta en V y el desgarro diagonal se alternan entre árboles. En el quinto s
 
 ## Mejoras de prestigio y Atlas extendido
 
-Desde el primer árbol, **E junto a Brizno** abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. Podés cobrarlas en el resumen o seguir al 11 y visitar a Brizno. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
+**E junto a Brizno** abre el relato disponible hasta que rompas el árbol 10 y elijas la carta. Desde entonces abre la Vidriera del alba. Ahí ves las mejoras que se conservan al reiniciar, tu saldo y el próximo hito. Otra pulsación de **E** abre el relato disponible. **Esc** vuelve al claro. Las primeras tres medallas se ganan al romper el árbol 10. Podés cobrarlas en el resumen o seguir al 11 y visitar a Brizno. Si en una vuelta posterior seguís jugando con medallas pendientes, podés cobrarlas desde Brizno sin esperar al próximo resumen. El reinicio requiere confirmación.
 
 En el resumen del árbol 10, **Hablar con Brizno** abre **Vidriera del alba**, el árbol de prestigio con los anillos de Brizno y tres ramas lineales. El primer retiro da tres medallas. Cada nodo cuesta dos. Podés combinar un 50 % más de daño del arco, un 50 % más de sueltas por segundo y el doble de savia, incluida la rotura. Al confirmar volvés al árbol 1 con las mejoras permanentes elegidas y las medallas libres. Se reinician la savia, las compras del Atlas y las cartas. Entre vueltas podés reasignar medallas gratis. Los récords, los ajustes y los relatos escuchados se conservan.
 

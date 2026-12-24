@@ -12,12 +12,13 @@ var numbers := Label.new()
 var requirement := Label.new()
 var actions := Label.new()
 var _panel := Journal.box(Color("#fbf4e3"), Color("#998569"), 13, 9)
+const WIDTH := 282.0
 
 func _ready() -> void:
 	name = "UpgradeDetail"
 	z_index = 5
 	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
-	custom_minimum_size.x = 282
+	custom_minimum_size.x = WIDTH
 	_panel.border_width_left = 3
 	_panel.bg_color = Finish.palette(atlas_style).popup
 	_panel.border_color = Finish.palette(atlas_style).rule
@@ -38,6 +39,9 @@ func _ready() -> void:
 		_line(column, item, 15, Journal.sans())
 	for item: Label in [title, effect, numbers, requirement, actions]:
 		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Hidden labels have no container allocation yet. Lay out their first
+		# lines at the final width before the panel asks for a minimum height.
+		item.size.x = WIDTH - _panel.get_minimum_size().x
 	var rule := ColorRect.new()
 	rule.custom_minimum_size.y = 1
 	rule.color = Finish.palette(atlas_style).rule

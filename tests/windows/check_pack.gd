@@ -65,6 +65,13 @@ func _check() -> void:
 			_fail("Cannot write engine notices")
 			return
 		var run := Run.new()
+		run.stage = 5
+		run.hp = 0
+		run.prepare_gifts()
+		if run.gift_offer != ["D10", "D08", "D12"] or run.gift_trial != 64 or run.fork_trial != 1:
+			_fail("Packed campaign is missing the 0.23 rewards")
+			return
+		run = Run.new()
 		run.stage = Run.FIRST_PRESTIGE_STAGE
 		run.hp = 1
 		run.core_phase = 2
@@ -115,10 +122,12 @@ func _check() -> void:
 			return
 		# Also check the ordinary interaction in the clearing. The end-of-lap
 		# shortcut alone did not catch the missing entry in 0.17.
-		current_scene.run = Run.new()
+		current_scene._continue_act()
+		if current_scene.view != "play" or current_scene.run.stage != 11 or current_scene.run.hp <= 0:
+			_fail("Continuing after the introduction must unlock Brizno at tree 11")
+			return
 		current_scene.archer.position = current_scene.clearing.BRIZNO_POSITION + Vector3(0, 0, 1)
 		current_scene._redraw_world()
-		current_scene._set_view("play")
 		for down in [true, false]:
 			var key := InputEventKey.new()
 			key.keycode = KEY_E

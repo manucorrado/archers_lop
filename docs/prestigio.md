@@ -1,12 +1,12 @@
 # Prestigio y Medallas de prestigio
 
-**0.21.0.** Prestigiar permite volver al árbol 1 con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
+**0.23.0.** Prestigiar permite volver al árbol 1 con mejoras permanentes. Brizno ofrece canjear medallas al retirarte. El Atlas de Pipo reúne las compras que pagás con savia y perdés al reiniciar. La campaña completa necesita un árbol de prestigio mucho más amplio que las tres compras de la demo. Sus ventajas deben ser necesarias para alcanzar el 100 % en unas cuatro horas. Sin ellas, superar las mismas barreras debería llevar muchísimo más tiempo.
 
 > **Pendiente de rediseño para la campaña.** Las medallas extra del 5, 10 y 15 después del primer retiro se mantienen **exclusivamente como ajuste provisional de la demo**. Hay que sustituir ese reparto al ampliar el árbol de Brizno. Quedan por decidir dónde conviene retirarse, cuánto paga avanzar más y cuánto cuesta cada rama. La ampliación y el nuevo reparto pueden esperar hasta después de la demo.
 
 ## Lugar en la campaña
 
-Desde el primer árbol, **Interactuar** junto a Brizno (**E** por defecto) abre la **Vidriera del alba**, el árbol de mejoras permanentes. Mientras no haya medallas por cobrar, podés consultar las ramas y el próximo hito. Otra pulsación abre el relato disponible. Brizno sigue flotando mientras leés. **Esc** vuelve al claro.
+Al principio, **Interactuar** junto a Brizno (**E** por defecto) abre el relato disponible. Después de romper el árbol 10 y elegir la carta, esa tecla abre la **Vidriera del alba**, el árbol de mejoras permanentes. El acceso sigue disponible al continuar y al reiniciar con prestigio, incluso si gastaste todas las medallas. Otra pulsación abre el relato disponible. Brizno sigue flotando mientras leés. **Esc** vuelve al claro.
 
 La Vidriera ocupa toda la pantalla y conserva los anillos de crecimiento alrededor de Brizno, a partir de [P2](arte-016/p2/index.html) y [Anillos de memoria](prestigio-ui/b.html). Cada rama muestra su efecto y su precio. Al elegirla, una marca reemplaza el precio y el saldo muestra cuántas medallas te quedarían. Podés volver a pulsarla para devolverlas.
 

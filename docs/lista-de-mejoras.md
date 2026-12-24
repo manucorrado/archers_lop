@@ -1,6 +1,6 @@
 # Lista de mejoras para revisar
 
-**Versión 0.21.0.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
+**Versión 0.23.0.** Buscá el efecto por lo que hace o por cualquiera de sus nombres. Las versiones con distinto origen comparten fila cuando producen el mismo cambio. El estado aclara qué ya se juega, qué se quiere probar y qué se descartó.
 
 - [Arcos y disparo](#arcos-y-disparo) · [Puntería, partes y trayectorias](#puntería-partes-y-trayectorias) · [Fuego, congelación y otros estados](#fuego-congelación-y-otros-estados) · [Taller y carcaj](#taller-y-carcaj)
 - [Movimiento y golpe de rama](#movimiento-y-golpe-de-rama) · [Combo, savia y reembolso](#combo-savia-y-reembolso) · [Ballestas y carga](#ballestas-y-carga) · [Chispa y grandes ataques](#chispa-y-grandes-ataques)
@@ -27,8 +27,8 @@ En 0.21 se eliminó el aumento automático de daño de ×1,52 al pasar de árbol
 | **Arco de rama** | El arco inicial dispara una flecha por vez y ayuda a cuidar el carcaj. | Jugable. Ventaja tardía en revisión. Equipo inicial · T07 |
 | **Arco rápido · Arco recurvo** | Dispara 2,5 veces por segundo y mantiene la presión a cambio de consumir más flechas. | Jugable. Atlas y campaña A5 · Ficha 3 |
 | **Arco largo** | Sus 22 de daño base aprovechan mejor cada flecha cuando falta munición. | Jugable. Atlas · T09 |
-| **Disparo triple** | Daño nivel 10 hace salir hasta tres flechas a la vez en abanico. Con una sola, sale la central. Cada una conserva su daño. | Jugable y confirmado. Hito del Atlas · T14 · Of. 10 |
-| **Lluvia de flechas** | Cada flecha gastada atrae tres flechas gratuitas desde arriba hacia donde apuntaste. | Jugable. Atlas · T15 |
+| **Disparo triple** | Daño nivel 10 lanza tres proyectiles en abanico por una flecha. Cada proyectil conserva su daño. | Consumo provisional de la demo. Hito del Atlas · T14 · Of. 10 |
+| **Lluvia de flechas** | Cada proyectil directo atrae tres flechas gratuitas desde arriba. El triple atrae nueve. | Jugable. Atlas · T15 |
 | **Arco en abanico** | Un arco específico abre el disparo hacia los lados. Combinado con el triple podría lanzar una matriz tipo escopeta. | Probar para el tramo tardío. Campaña A6 · Ficha 8 · T10 |
 | **Arco de tejo repetidor · Arco repetidor** | Permite sostener una ráfaga continua. Empezar a probar con cuatro sueltas por segundo. | A probar. Campaña A7 · Ficha 9 · T11–T12 |
 | **Tiro sostenido** | La cuarta suelta seguida gana daño mientras mantenés el ritmo. Revisar si debe depender de acertar. | Jugable. En revisión. Atlas · T16 · Of. 09 |
@@ -105,7 +105,7 @@ En 0.21 se eliminó el aumento automático de daño de ×1,52 al pasar de árbol
 | **Atados abundantes · Tandas más grandes** | Suma tres flechas por envío y mantiene la frecuencia. Con la rueda, pasar de 3 a 6 y luego a 9 flechas eleva la producción de 2,5 a 5 y 7,5 flechas/s. Requiere Recogida de hojas y llegar al árbol 11. | [Ensayo 0.21](ritmo-demo.md). Precios provisionales de 400.000 y 32.000.000 de savia. En 0.20 había un nivel por 2.000.000. El reembolso conserva el importe pagado. Atlas · Ficha 23 · L04 · Posible prestigio X09 |
 | **Compartimento de reserva** | Una reserva cargada físicamente en el taller soltaría munición al vaciarse el carcaj. | En revisión. Ficha 25 · L09 |
 | **Flecha recuperada · Brote de recambio** | Devuelve una flecha cada cinco sueltas que consumen munición. Una suelta triple también cuenta una vez. | Acordado. Elegir una procedencia principal. Ficha 26 · Carta D11 · L10 |
-| **Rotura abundante · Cosecha doble** | Aumenta las flechas que deja un árbol al romperse. Hay una sola rotura por árbol, incluso si se divide. Las 16 de la carta actual son demasiado pocas. Fijar la nueva cantidad como compra. | Carta jugable. Convertir en compra. Ficha 27 · Carta D12 · L11 |
+| **Cosecha abundante · Rotura abundante · Cosecha doble** | Desde que elegís esta carta, cada árbol que derribás deja 64 flechas, incluso si se divide. La vuelta de un guardado anterior conserva las 16 de Cosecha doble. | Jugable desde el 5. Ficha 27 · Carta D12 · L11 |
 | **Lanzar el haz de rotura hacia el jugador** | Envía la recompensa hacia el sector de aparición del arquero para cambiar el recorrido de recogida. | A probar como compra. L11 |
 | **Compra por adelantado** | Gastar savia encarga un lote de repuesto que sale con la próxima tanda del taller. | En revisión. Ficha 46 · L12 |
 | **Recarga de emergencia** | Permite solicitar una recarga con un botón. Probar un disparador automático si se acumulan demasiados controles. | Candidata aceptada. Prestigio X04 |
@@ -193,7 +193,7 @@ La **savia** paga las mejoras de la vuelta. La gota junto al saldo muestra el av
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
 | **Frecuencia de blancos opcionales** | Reduce el tiempo entre oportunidades laterales del claro para que puedas cambiar de objetivo más seguido. | Acordado. Propuesta original · O01 |
-| **Semillas aladas · Lluvia de semillas** | Desbloquea semillas que caen y dejan flechas al acertarles. Probar nueva trayectoria y altura antes de cambiar cantidad o velocidad. | Jugable. Revisar modelo, animación y recompensas. Atlas · O04–O05 |
+| **Semillas aladas · Lluvia de semillas** | Tres blancos caen desde la copa. Cada acierto deja dos atados con 40 flechas en total. El tercer acierto deja 160, para un total de 240. | Jugable desde la copa en 0.22. Atlas · O04–O05 |
 | **Semillas con más flechas** | Aumenta el número de flechas que paga cada semilla acertada. | A probar. Ficha 63 · O06 |
 | **Bono por acertar todas las semillas** | Sube el premio adicional por completar la tanda. Se puede balancear por separado del premio por una semilla. | A probar. O06 |
 | **Nudo áureo · blanco dorado** | Un objetivo lateral dorado paga savia al acertarle. Determinar la recompensa individual y su frecuencia. | Revisión del objetivo individual. Oportunidad O07 |
@@ -215,7 +215,7 @@ El prestigio permite reiniciar con mejoras permanentes. Las tres ramas de la dem
 
 | Mejora o nombre alternativo | Qué hace | Estado y procedencia |
 | --- | --- | --- |
-| **Medallas de prestigio** | E junto a Brizno muestra las ramas desde el comienzo y una segunda pulsación permite escuchar sus relatos. Romper el árbol 10 habilita el primer retiro. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable. Prestigio P02–P10 |
+| **Medallas de prestigio** | E junto a Brizno abre sus relatos. Romper el árbol 10 y elegir carta habilita las ramas permanentes y el primer retiro. Desde entonces una segunda pulsación abre los relatos. Al confirmar con Brizno cobrás tres medallas, gastás dos en una mejora permanente y volvés al inicio con una libre. | Jugable. Prestigio P02–P10 |
 | **Prima por primer hito** | Después del primer retiro, romper el 5, el 10 y el 15 suma una medalla por hito, una sola vez. Podés retirarte tras elegir carta o seguir acumulando. Cada nuevo cierre del 20 añade otra medalla. | **Provisional. Sustituir el reparto del 5, 10 y 15** al ampliar la campaña. Prestigio P09–P10 |
 | **Hazañas con recompensa limitada** | Podrían premiar la primera rotura con rama, un combo alto, completar el Atlas, elegir cartas, lograr un tiempo o construir infraestructura. Se descarta reunir 500 flechas en el piso como hito. | En revisión. Prestigio P14–P15 |
 | **Medallas por savia conservada** | Una compra podría conceder medallas extra por cada X de savia que todavía tenés al reiniciar. | En revisión. Prestigio P06 |
@@ -249,7 +249,7 @@ Estos jefes y barreras dan contexto a efectos como el eco lateral, la penetraci�
 | --- | --- | --- |
 | **Horqueta gemela · árbol partido** | A media vida se divide. Cada mitad tiene vida propia. Las [dos roturas](arte-016/index.html) se alternan. Una abre el tronco en V y la otra desprende una cuña en diagonal. | Jugable. Jefe N5 · J01 |
 | **Tres cavidades** | El segundo jefe se abre por fases. Representarlas como huecos reales que se agotan. El tamaño debe intimidar, hasta sobrepasar el campo visual. Su efecto jugable sigue abierto. | Jugable. Rediseñar su lectura. Jefe N10 · J02–J03 |
-| **Semillero fugitivo** | Un jefe suelta brotes que huyen por carriles. Acertarles transfiere daño al tronco. En La Horquilla, tres bifurcaciones se alternan y cada brote acertado transmite daño doble. La central está casi en la copa. | Jugable en el árbol 15 · J05 |
+| **Semillero fugitivo** | Un jefe suelta brotes que huyen por carriles. Acertarles transfiere daño al tronco. En La Horquilla, tres bifurcaciones se alternan y cada brote acertado suma un segundo de daño del equipo al impacto, limitado al 4 % de la vida del árbol. La central está casi en la copa. | Jugable en el árbol 15 · J05 |
 | **Corona acorazada** | Las ballestas desgastarían placas del tronco. El arquero podría abrirlas antes apuntando a los broches. | En revisión. Jefe propuesto · J06 |
 | **Tronco de los dos cauces** | Dos raíces mandarían pulsos que crean una cubierta temporal. Interrumpirlos abriría la veta. | En revisión. Jefe propuesto · J07 |
 | **Árbol del sol hueco** | Se dividiría, ofrecería una carta a media vida y alternaría una veta móvil con brotes en la segunda mitad. | En revisión. Jefe propuesto · J08 |

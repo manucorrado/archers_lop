@@ -131,7 +131,7 @@ func check_empty_quiver(game: Game) -> void:
 	game.run.arrows = 0
 	game.hud.preferences.bindings.strike = KEY_G
 	game._sync()
-	check(game.hud.guide_text.text.contains("G ·") and game.hud.guide_text.text.contains("4 flechas"),
+	check(game.hud.guide_text.text.begins_with("G ") and game.hud.guide_text.text.contains("4 flechas"),
 			"The first empty quiver shows the bound action and what it drops")
 	game.run.fired_after_collect = true
 	game.archer.restore_pose({"x": -0.3, "z": -1.7})

@@ -9,8 +9,8 @@ const INK := Color("#2c211c")
 const PAPER := Color("#fff1cf")
 const CRITICAL_INK := Color("#51221c")
 const CRITICAL := Color("#ffaf63")
+const RAIN := Color("#a9e3ff")
 const PREFIX := {"sentinel": ["Ballesta ", "Crossbow "], "spark": ["Chispa ", "Spark "],
-	"rain": ["Lluvia ", "Rain "], "rain_critical": ["Lluvia crítica ", "Critical rain "],
 	"critical": ["Crítico ", "Critical "]}
 var stamps: Array[Dictionary] = []
 var typeface := Journal.sans()
@@ -73,8 +73,9 @@ func _draw() -> void:
 		var hit := get_global_transform_with_canvas().affine_inverse() * camera.unproject_position(stamp.point)
 		if not Rect2(Vector2.ZERO, size).has_point(hit):
 			continue
-		var names: Array = PREFIX.get(stamp.source, ["", ""])
 		var critical: bool = stamp.source in ["critical", "rain_critical"]
+		var rain: bool = stamp.source in ["rain", "rain_critical"]
+		var names: Array = PREFIX.get("critical" if critical else stamp.source, ["", ""])
 		var caption := "−" + AmountFormat.short(stamp.amount, language)
 		if not critical:
 			caption = str(names[1 if language == "en" else 0]) + caption
@@ -85,6 +86,8 @@ func _draw() -> void:
 		var baseline := hit + Vector2(0, -lift - (34.0 if critical else 9.0))
 		var size_px := roundi(31 + punch * 6) if critical else roundi(23 + punch * 3)
 		var color := CRITICAL if critical else (Color("#ffe397") if stamp.source == "weak" else PAPER)
+		if rain:
+			color = RAIN
 		var outline := CRITICAL_INK if critical else INK
 		var width := _centered(caption, baseline, size_px, color, outline, alpha)
 		if critical:

@@ -9,6 +9,7 @@ var pods := Pods.new()
 var sprouts: Array[Node3D] = []
 var targetable := [false, false]
 var current := 0
+var recoil := 0.0
 
 
 func _ready() -> void:
@@ -32,7 +33,7 @@ func sync(wave: Wave) -> void:
 			opening = maxf(opening, 1.0 - smoothstep(0.04, 0.53, age))
 		if sprouts[i].visible:
 			sprouts[i].launch(age, -1 if i == 0 else 1, pods.point(current))
-	pods.pose(current, warning, opening, 0.0)
+	pods.pose(current, warning, opening, recoil)
 
 
 func intercept(origin: Vector3, endpoint: Vector3) -> Dictionary:
@@ -56,4 +57,10 @@ func pulse(origin: Vector3) -> void:
 	Pods.trace(trail, origin, destination, 0.0)
 	var tween := trail.create_tween()
 	tween.tween_method(func(t: float): Pods.trace(trail, origin, destination, t), 0.0, 1.0, 0.46)
+	# Carry the hit from the fork down the branch to the trunk.
+	var trunk := to_global(Vector3(0.0, destination.y * 0.65, 0.85))
+	tween.tween_callback(func(): recoil = 1.0)
+	tween.tween_method(func(t: float):
+		recoil = 1.0 - t
+		Pods.trace(trail, destination, trunk, t), 0.0, 1.0, 0.25)
 	tween.tween_callback(trail.queue_free)

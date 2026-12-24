@@ -33,9 +33,9 @@ const REWARD_STAMPS := {
 	"D05": Vector2i(0, 2), "D10": Vector2i(1, 2), "D12": Vector2i(2, 2),
 }
 const UPGRADES := {
-	"seeds": ["Semillas aladas", "Winged seeds", "4 flechas por semilla. Acertá las tres para recibir 24. Taller base +0,025 flechas/s.", "4 arrows per seed. Hit all three for 24. Base output +0.025 arrows/s."],
+	"seeds": ["Semillas aladas", "Winged seeds", "Cada acierto deja 40 flechas en dos atados. Acertá las tres para recibir 240 en total. Taller base +0,025 flechas/s.", "Each hit drops 40 arrows in two bundles. Hit all three for 240 in total. Base output +0.025 arrows/s."],
 	"sentinel": ["Ballesta del claro", "Clearing crossbow", "Dispara sola al tronco. Cada recarga usa hasta medio carcaj. Taller base +0,025 flechas/s.", "Fires at the trunk automatically. Refill with up to half your quiver. Base output +0.025 arrows/s."],
-	"damage": ["Daño por flecha", "Arrow damage", "+20 % del daño base por nivel. Nivel 10 · Hasta 3 flechas por disparo.", "+20% base damage per level. Level 10 · Up to 3 arrows per shot."],
+	"damage": ["Daño por flecha", "Arrow damage", "+20 % de daño base por nivel. En el nivel 10 lanzás 3 proyectiles por 1 flecha.", "+20% base damage per level. At level 10, fire 3 projectiles for 1 arrow."],
 	"workshop": ["Taller de flechas", "Arrow workshop", "Reparte flechas por el claro.", "Sends arrows across the clearing."],
 	"capacity": ["Carcaj de viaje", "Travel quiver", "+16 flechas de capacidad por nivel.", "+16 arrows per level."],
 	"bundles": ["Atados abundantes", "Abundant bundles", "+3 flechas por envío sin cambiar la frecuencia.", "+3 arrows per bundle at the same delivery rate."],
@@ -54,7 +54,7 @@ const UPGRADES := {
 	"refund": ["Recuperar savia", "Reclaim sap", "Devolvé un nivel para recuperar lo pagado.", "Refund a level for its full price."],
 	"longbow": ["Arco largo", "Longbow", "Más daño por flecha que el arco rápido.", "More damage per arrow than the recurve bow."],
 	"combo": ["Buena racha", "On a roll", "Por disparo acertado, +2,5 % de daño o +5 % en la veta. Máximo +50 %.", "Each shot that lands adds 2.5% damage, or 5% on a weak spot. Up to +50%."],
-	"rain": ["Lluvia de flechas", "Arrow rain", "3 flechas extra desde arriba por cada flecha gastada.", "3 extra arrows from above per arrow spent."],
+	"rain": ["Lluvia de flechas", "Arrow rain", "Caen 3 flechas por proyectil directo, 9 con el disparo triple.", "3 arrows fall per direct projectile, 9 with a triple shot."],
 	"crit": ["Golpe crítico", "Critical hit", "10 % de probabilidad de duplicar el daño de toda la suelta.", "10% chance to double damage for the whole volley."],
 	"steady": ["Tiro sostenido", "Steady fire", "+20 % de daño desde la cuarta suelta consecutiva.", "+20% damage from the fourth consecutive shot."],
 	"leap": ["Salto al atado", "Bundle leap", "Mirá un atado y saltá hacia él.", "Look at a bundle and jump toward it."],
@@ -168,6 +168,8 @@ var stage_text: Label
 var ammo_text: Label
 var guide_text: Label
 var guide_panel: PanelContainer
+var guide_bundle: TextureRect
+var _bundle_prompt := false
 var toast: Label
 var toast_panel: PanelContainer
 var shop_sap: Label
@@ -311,6 +313,7 @@ func _build_hud() -> void:
 	_place(balances, 1, 0, -30, 24, -30, 24)
 	balances.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	var purse := _sheet(balances, 14, 8)
+	purse.name = "SapBalance"
 	purse.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var purse_col := _stack(purse, 3)
 	var wallet := _row(purse_col, 7)
@@ -318,7 +321,16 @@ func _build_hud() -> void:
 	wallet.add_child(sap_drop)
 	_label(wallet, _t("Savia", "Sap"), 16, MUTED)
 	sap_text = _label(wallet, "", 23, INK, title_font)
-	sap_gain = _label(wallet, "", 14, ACCENT, mono_font)
+	var sample := AmountFormat.grouped(9_999_999_999, language == "es")
+	sap_text.custom_minimum_size.x = ceilf(title_font.get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x)
+	sap_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var gain_slot := Control.new()
+	gain_slot.custom_minimum_size.x = ceilf(mono_font.get_string_size("+99.999", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x)
+	gain_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wallet.add_child(gain_slot)
+	sap_gain = _label(gain_slot, "", 14, ACCENT, mono_font)
+	sap_gain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sap_gain.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sap_gain.hide()
 	combo_panel = _sheet(purse_col, 0, 0, "inline")
 	combo_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -342,13 +354,19 @@ func _build_hud() -> void:
 	ledger.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ammo_text = _label(ledger, "", 30, INK, title_font)
 	ammo_text.accessibility_name = _t("Munición", "Ammunition")
-	guide_panel = _sheet(hud, 14, 8, "inline")
-	guide_panel.add_theme_stylebox_override("panel", Journal.box(INK, Color("#d4c8a0"), 14, 8))
-	_place(guide_panel, 1, 1, -416, -72, -34, -34)
+	guide_panel = _sheet(hud, 12, 6, "inline")
+	guide_panel.add_theme_stylebox_override("panel", Journal.box(INK, Color("#d4c8a0"), 12, 6, 4))
+	_place(guide_panel, 0, 1, 30, -85, 30, -85)
 	guide_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	guide_text = _label(guide_panel, "", 17, PAPER, title_font)
-	guide_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guide_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var guide_row := _row(guide_panel, 9)
+	guide_bundle = TextureRect.new()
+	guide_bundle.texture = UpgradeMap.Icons.texture("bundles", true)
+	guide_bundle.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	guide_bundle.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	guide_bundle.custom_minimum_size = Vector2(22, 22)
+	guide_bundle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide_row.add_child(guide_bundle)
+	guide_text = _label(guide_row, "", 16, PAPER)
 
 	toast_panel = _sheet(hud, 15, 6)
 	_place(toast_panel, 0.5, 0, -220, 22, 220, 60)
@@ -390,6 +408,8 @@ func set_can_continue(enabled: bool) -> void:
 		_render_view()
 
 func _open_submenu(name_: String) -> void:
+	if name_ in ["prestige", "confirm_prestige"] and not values.get("prestige_introduced", false):
+		return
 	if name_ == "prestige" and submenu != "confirm_prestige":
 		selected_prestige = values.get("prestige_perks", []).duplicate()
 		prestige_focus = ""
@@ -452,7 +472,7 @@ func _build_overlay() -> void:
 	card.custom_minimum_size.x = 880 if wide else 500
 	var content := _stack(card, 10)
 	if submenu == "run_log":
-		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, GIFTS, profile_directory)
+		preload("res://scripts/run_log.gd").build(content, values, language, UPGRADES, _gift_catalog(), profile_directory)
 	elif submenu == "test_times":
 		_build_test_times(content)
 	elif submenu == "confirm_new":
@@ -579,7 +599,7 @@ func _build_start(parent: Control) -> void:
 	_place(cover, 0.055, 0.5, 0, -245, 562, 245)
 	var leaf := _sheet(cover, 32, 22, "folio")
 	var content := _stack(leaf, 9)
-	_label(content, _t("CUADERNO DE CAMPO", "FIELD JOURNAL") + "   ·   " + str(ProjectSettings.get_setting("application/config/version")), 15, MUTED)
+	_label(content, _t("CUADERNO DE CAMPO", "FIELD JOURNAL") + "    " + str(ProjectSettings.get_setting("application/config/version")), 15, MUTED)
 	_rule(content)
 	_label(content, ProjectSettings.get_setting("application/config/name"), 58, INK, title_font)
 	_rule(content)
@@ -605,10 +625,21 @@ func _build_start(parent: Control) -> void:
 
 func _build_confirmation(content: Control) -> void:
 	_label(content, _t("¿Empezar de nuevo?", "Start a new game?"), 33, INK, title_font)
-	var explanation := _label(content, _t("Perdés las compras y cartas de esta vuelta. Conservás el prestigio.",
-		"This run’s purchases and cards reset. You keep your prestige."), 18, MUTED)
+	var introduced := bool(values.get("prestige_introduced", false))
+	var pending_medals := int(values.get("pending_prestige_medals", 0))
+	if current_view == "start":
+		# The live run is still empty on the title screen.
+		var saved := preload("res://scripts/save_data.gd").load_campaign(profile_directory)
+		var previous := Run.new()
+		if saved.get("run") is Dictionary and previous.restore_state(saved.run):
+			introduced = previous.prestige_introduced()
+			pending_medals = previous.pending_prestige_medals()
+	var message := _t("Perdés las compras y cartas de esta vuelta.", "This run’s purchases and cards reset.")
+	if introduced:
+		message += _t(" Conservás el prestigio.", " You keep your prestige.")
+	var explanation := _label(content, message, 18, MUTED)
 	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if current_view == "start" or int(values.get("pending_prestige_medals", 0)) > 0:
+	if introduced and pending_medals > 0:
 		var pending := _label(content, _t("Las medallas sin cobrar se pierden.",
 			"Unclaimed medals will be lost."), 18, ACCENT)
 		pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -677,7 +708,7 @@ func _build_shop(cover: Control) -> void:
 	shop_notice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	shop_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if options.first_steps and not values.get("observations", {}).has("first_purchase") and available.get("damage", {}).get("cost", -1) == 0:
-		shop_notice.text = _t("Flecha central · Daño gratis", "Center arrow · Free damage upgrade")
+		shop_notice.text = _t("Flecha central    Daño gratis", "Center arrow    Free damage upgrade")
 	for id: String in ["branch", "recurve", "longbow"]:
 		var button := _entry(equipment, _bow_name(id), equip_requested.emit.bind(id))
 		AtlasFinish.style_link(button, finish)
@@ -721,13 +752,23 @@ func _upgrade_name(id: String) -> String:
 	var item: Array = UPGRADES[Paths.family(id)]
 	return _t(item[0], item[1])
 
+func _gift_catalog() -> Dictionary:
+	var amount := int(values.get("gift_trial", 0))
+	if amount == 0:
+		return GIFTS
+	var catalog := GIFTS.duplicate()
+	catalog.D12 = ["Cosecha abundante", "Bountiful harvest", "%d flechas por árbol derribado." % amount,
+		"%d arrows per fallen tree." % amount]
+	return catalog
+
 func _build_gifts(content: Control) -> void:
+	var catalog := _gift_catalog()
 	_label(content, _t("Elegí una carta", "Choose a card"), 37, INK, title_font)
 	var cards := _row(content, 10)
 	for id in values.get("gift_offer", []):
-		if not GIFTS.has(id):
+		if not catalog.has(id):
 			continue
-		var data: Array = GIFTS[id]
+		var data: Array = catalog[id]
 		var card := Journal.RewardCard.new()
 		cards.add_child(card)
 		var col := _stack(card, 8)
@@ -831,7 +872,7 @@ func _story_button(actions: Control) -> Button:
 		"new": caption = _t("Nuevo relato", "New story")
 		"listen": caption = _t("Escuchar a Brizno", "Listen to Brizno")
 	if not caption.is_empty() and int(preferences.bindings.shop) > 0:
-		caption = preferences.binding_name("shop") + " · " + caption
+		caption = preferences.binding_name("shop") + "    " + caption
 	var available := not caption.is_empty()
 	if not available:
 		caption = _t("Sin relatos por ahora", "No stories right now")
@@ -870,14 +911,13 @@ func _build_prestige(cover: Control) -> void:
 	var purse := _row(cover, 12)
 	_place(purse, 1, 0, -42, 24, -42, 24)
 	purse.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	if preview or (invested > 0 and values.next_prestige_stage > values.stage):
-		var reward := Run.FIRST_PRESTIGE_REWARD if invested == 0 else 1
-		var milestone := _t("Árbol %d · +%d", "Tree %d · +%d") % [values.next_prestige_stage, reward]
+	if invested > 0 and values.next_prestige_stage > values.stage:
+		var milestone := _t("Árbol %d    +1", "Tree %d    +1") % values.next_prestige_stage
 		var upcoming := _label(purse, milestone, 18, PrestigeTree.DIM)
 		upcoming.accessibility_description = _t("Próximas medallas", "Next medals")
 	var wallet := _medal_balance(purse, left)
-	wallet.accessibility_description = _t("En mano %d · Invertidas %d · Por cobrar %d · Selección %d",
-		"Held %d · Invested %d · Pending %d · Selected %d") % [balance, invested, pending, spent]
+	wallet.accessibility_description = _t("En mano %d, Invertidas %d, Por cobrar %d, Selección %d",
+		"Held %d, Invested %d, Pending %d, Selected %d") % [balance, invested, pending, spent]
 	if visiting:
 		var stories := _row(cover, 0)
 		_place(stories, 0, 1, 42, -32, 42, -32)
@@ -902,7 +942,7 @@ func _medal_balance(parent: Control, amount: int) -> Label:
 	tally.add_child(PrestigeTree.medal_icon())
 	var count := _label(tally, str(amount), 30, PrestigeTree.INK, title_font)
 	count.name = "FreeMedals"
-	count.accessibility_name = _t("Medallas libres · %d", "Free medals · %d") % amount
+	count.accessibility_name = _t("Medallas libres %d", "Free medals %d") % amount
 	return count
 
 
@@ -959,7 +999,7 @@ func _stage_label(stage: int) -> String:
 func _build_end(summary: Control, actions: Control) -> void:
 	var stage := int(values.get("stage", 5))
 	var can_continue := bool(values.get("can_continue_act", false))
-	var prestige_available := int(values.get("pending_prestige_medals", 0)) > 0
+	var prestige_available := bool(values.get("prestige_introduced", false)) and int(values.get("pending_prestige_medals", 0)) > 0
 	var first_prestige: bool = prestige_available and values.get("prestige_perks", []).is_empty()
 	var title := _t("%s completado", "%s complete") % _act_name(stage) if can_continue else _t("El claro es tuyo", "The clearing is yours")
 	_label(summary, title, 38, INK, title_font)
@@ -971,7 +1011,7 @@ func _build_end(summary: Control, actions: Control) -> void:
 	if prestige_available and (first_prestige or not can_continue):
 		if not can_continue:
 			_label(actions, _t("Fin de la demo", "Demo complete"), 34, INK, title_font)
-		_medal_balance(actions, int(values.pending_prestige_medals)).accessibility_name = _t("Medallas por cobrar", "Medals to claim") + " · %d" % values.pending_prestige_medals
+		_medal_balance(actions, int(values.pending_prestige_medals)).accessibility_name = _t("Medallas por cobrar", "Medals to claim") + " %d" % values.pending_prestige_medals
 	else:
 		_label(actions, _t("Tu vuelta", "Your run"), 34, INK, title_font)
 	if can_continue:
@@ -981,7 +1021,7 @@ func _build_end(summary: Control, actions: Control) -> void:
 		if not first_prestige:
 			proceed.grab_focus()
 			if prestige_available:
-				_entry(actions, _t("Reiniciar con Brizno · +%d", "Reset with Brizno · +%d") % values.pending_prestige_medals,
+				_entry(actions, _t("Reiniciar con Brizno    +%d", "Reset with Brizno    +%d") % values.pending_prestige_medals,
 					_open_submenu.bind("prestige"), "action")
 	elif prestige_available:
 		_entry(actions, _t("Mejoras permanentes", "Permanent upgrades"), _open_submenu.bind("prestige"), "lead").grab_focus()
@@ -1070,7 +1110,7 @@ func _update_values() -> void:
 			maximum += int(offer.get("max_rank", 0))
 			_update_offer(id, offer)
 		upgrade_map.sync_visibility()
-		shop_sap.text = _t("%s savia  ·  %d/%d niveles", "%s sap  ·  %d/%d levels") % [AmountFormat.grouped(values.get("sap", 0), language == "es"), ranks, maximum]
+		shop_sap.text = _t("%s savia    %d/%d niveles", "%s sap    %d/%d levels") % [AmountFormat.grouped(values.get("sap", 0), language == "es"), ranks, maximum]
 		for id: String in equipment_buttons:
 			var equipped := id == str(values.get("bow", "branch"))
 			var button: Button = equipment_buttons[id]
@@ -1079,9 +1119,10 @@ func _update_values() -> void:
 			button.text = _bow_name(id) + ("  ✓" if equipped else "")
 	elif current_view == "end" and is_instance_valid(end_stats):
 		var elapsed := roundi(values.get("observations", {}).get("broke_%d" % int(values.stage), values.get("elapsed", 0.0)))
-		var gift: Array = GIFTS.get(str(values.get("chosen_gift", "")), ["—", "—", "", ""])
-		end_stats.text = _t("Tiempo activo     %d:%02d\nAciertos     %d / %d\nFlechas recogidas     %d",
-			"Active time     %d:%02d\nHits     %d / %d\nArrows collected     %d") % [
+		var catalog := _gift_catalog()
+		var gift: Array = catalog.get(str(values.get("chosen_gift", "")), ["—", "—", "", ""])
+		end_stats.text = _t("Tiempo activo     %d:%02d\nAciertos directos     %d / %d\nFlechas del taller     %d",
+			"Active time     %d:%02d\nDirect hits     %d / %d\nWorkshop arrows     %d") % [
 			floori(elapsed / 60.0), elapsed % 60, values.get("hits", 0), values.get("shots", 0),
 			values.get("collected", 0)]
 		if int(values.get("ranks", {}).get("combo", 0)) > 0 or float(values.get("max_combo", 1.0)) > 1.0:
@@ -1094,17 +1135,17 @@ func _update_values() -> void:
 		else:
 			var names := PackedStringArray()
 			for id: String in [values.first_gift] + values.later_gifts:
-				if GIFTS.has(id):
-					names.append(_t(GIFTS[id][0], GIFTS[id][1]))
+				if catalog.has(id):
+					names.append(_t(catalog[id][0], catalog[id][1]))
 			end_stats.text += _t("\nCartas de la vuelta     ", "\nCards this run     ") + ", ".join(names)
 
 func _reward_result(id: String) -> String:
 	match id:
-		"D01": return _t("Cadencia actual · %s disparos/s", "Current firing rate · %s shots/s") % _number(values.shot_rate, 2)
-		"D03": return _t("Producción actual · %s flechas/s", "Current production · %s arrows/s") % _number(values.production_rate, 2)
-		"D04": return _t("Daño por flecha al tronco · %d", "Arrow damage to the trunk · %d") % values.damage
-		"D08": return _t("Capacidad actual · %d flechas", "Current capacity · %d arrows") % values.capacity
-		"D09": return _t("Distancia de recogida · %s m", "Pickup distance · %s m") % _number(values.pickup_radius, 2)
+		"D01": return _t("Cadencia actual    %s disparos/s", "Current firing rate    %s shots/s") % _number(values.shot_rate, 2)
+		"D03": return _t("Producción actual    %s flechas/s", "Current production    %s arrows/s") % _number(values.production_rate, 2)
+		"D04": return _t("Daño por flecha al tronco    %d", "Arrow damage to the trunk    %d") % values.damage
+		"D08": return _t("Capacidad actual    %d flechas", "Current capacity    %d arrows") % values.capacity
+		"D09": return _t("Distancia de recogida    %s m", "Pickup distance    %s m") % _number(values.pickup_radius, 2)
 		"D14": return _t("El combo empieza a caer tras %s s", "Combo starts falling after %s s") % _number(values.combo_delay, 1)
 	return ""
 
@@ -1120,7 +1161,7 @@ func _update_hud() -> void:
 	hp_bar.value = values.get("hp", 160)
 	lobes_text.visible = values.get("split", false)
 	if lobes_text.visible:
-		lobes_text.text = _t("Izq. %d  ·  Der. %d", "Left %d  ·  Right %d") % [values.get("left_hp", 0), values.get("right_hp", 0)]
+		lobes_text.text = _t("Izq. %d    Der. %d", "Left %d    Right %d") % [values.get("left_hp", 0), values.get("right_hp", 0)]
 	ammo_text.text = "%d / %d" % [ammo, values.get("capacity", 24)]
 	ammo_text.add_theme_color_override("font_color", ACCENT if ammo == 0 else INK)
 	var combo := float(values.get("combo", 1.0))
@@ -1137,23 +1178,33 @@ func _update_hud() -> void:
 	event_text.visible = wave_active or harvest > 0
 	if wave_active:
 		var hit_seeds: int = values.seed_hits
-		var wave_label := _t("Semillas %d/%d · %d s", "Seeds %d/%d · %d s") % [hit_seeds, values.seed_count, ceili(values.event_remaining)]
+		var wave_label := _t("Semillas %d/%d    %d s", "Seeds %d/%d    %d s") % [hit_seeds, values.seed_count, ceili(values.event_remaining)]
 		if hit_seeds + values.seeds.size() == int(values.seed_count):
-			wave_label += _t(" · Cosecha ×%d", " · Harvest ×%d") % values.seed_multiplier
+			wave_label += _t("    Cosecha ×%d", "    Harvest ×%d") % values.seed_multiplier
 		event_text.text = wave_label
 	elif harvest > 0:
-		event_text.text = _t("Cosecha ×%d · %d flechas", "Harvest ×%d · %d arrows") % [values.seed_multiplier, harvest]
+		event_text.text = _t("Cosecha ×%d    %d flechas", "Harvest ×%d    %d arrows") % [values.seed_multiplier, harvest]
 	var guide := _guide()
 	guide_panel.visible = not guide.is_empty()
-	guide_text.text = guide
+	if guide_text.text != guide:
+		guide_bundle.visible = _bundle_prompt
+		guide_text.text = guide
+		guide_panel.reset_size()
 
 func _guide() -> String:
+	_bundle_prompt = false
 	if values.get("near_brizno", false):
 		if int(values.get("hp", 0)) <= 0:
 			return ""
-		return _t("%s · Brizno · Prestigio y relatos", "%s · Brizno · Prestige and stories") % preferences.binding_name("shop")
+		var key := preferences.binding_name("shop")
+		if values.get("prestige_introduced", false):
+			return _t("%s    Brizno    Prestigio y relatos", "%s    Brizno    Prestige and stories") % key
+		match values.get("story_status", ""):
+			"resume": return _t("%s    Retomar el relato", "%s    Resume story") % key
+			"": return ""
+		return _t("%s    Escuchar a Brizno", "%s    Listen to Brizno") % key
 	if values.get("near_sentinel", false):
-		return _t("%s · Cargar ballesta · %d/%d flechas", "%s · Load crossbow · %d/%d arrows") % [preferences.binding_name("shop"), values.get("sentinel_ammo", 0), values.get("sentinel_capacity", 12)]
+		return _t("%s    Cargar ballesta    %d/%d flechas", "%s    Load crossbow    %d/%d arrows") % [preferences.binding_name("shop"), values.get("sentinel_ammo", 0), values.get("sentinel_capacity", 12)]
 	if values.get("near_dog", false):
 		return ""
 	if int(values.get("hp", 0)) <= 0:
@@ -1164,32 +1215,34 @@ func _guide() -> String:
 		if not values.get("core_needs_hit", false):
 			return ""
 		if int(values.get("arrows", 0)) == 0:
-			return _t("%s · Golpeá la raíz iluminada", "%s · Strike the glowing root") % preferences.binding_name("strike")
+			return _t("%s    Golpeá la raíz iluminada", "%s    Strike the glowing root") % preferences.binding_name("strike")
 		return _t("Apuntá al hueco iluminado", "Aim at the glowing hollow")
 	if not options.get("first_steps", true) or values.get("fired_after_collect", false) or not values.get("learning_supplies", true):
 		return ""
 	var shoot := preferences.binding_name("shoot")
 	if int(values.get("hits", 0)) == 0 and int(values.get("arrows", 24)) > 0:
-		return _t("%s · Dispará al tronco", "%s · Shoot the trunk") % shoot
+		return _t("%s    Dispará al tronco", "%s    Shoot the trunk") % shoot
 	if int(values.get("arrows", 24)) == 0:
 		if int(values.get("workshop_stock", 0)) > 0:
+			_bundle_prompt = true
 			return _t("Recogé un atado del suelo", "Pick up a bundle")
 		if int(values.get("knot_stock", 0)) > 0:
 			return _t("Flechas al pie del tronco", "Arrows at the trunk")
-		return _t("%s · Golpeá de cerca · +4 flechas", "%s · Strike up close · +4 arrows") % preferences.binding_name("strike")
+		return _t("%s    Golpeá de cerca    +4 flechas", "%s    Strike up close    +4 arrows") % preferences.binding_name("strike")
 	if int(values.get("collected", 0)) > 0:
-		return _t("%s · Dispará de nuevo", "%s · Shoot again") % shoot
+		return _t("%s    Dispará de nuevo", "%s    Shoot again") % shoot
 	if values.get("workshop", false):
 		if int(values.get("arrows", 0)) >= int(values.get("capacity", 24)):
-			return _t("%s · Dispará para hacer lugar", "%s · Shoot to make room") % shoot
+			return _t("%s    Dispará para hacer lugar", "%s    Shoot to make room") % shoot
+		_bundle_prompt = true
 		return _t("Recogé el atado al caer", "Collect the bundle when it lands")
 	var history: Dictionary = values.get("observations", {})
 	if not history.has("buy_workshop") and values.get("offers", {}).get("workshop", {}).get("available", false):
-		return _t("Pipo · Taller disponible", "Pipo · Workshop available")
+		return _t("Pipo    Taller disponible", "Pipo    Workshop available")
 	if not history.has("buy_damage") and int(values.get("damage_rank", 0)) == 0 and values.get("offers", {}).get("damage", {}).get("available", false):
 		if not values.get("guide_to_dog", false):
-			return _t("Mejora gratis · Pipo está bajo el pino", "Free upgrade · Pipo is under the pine")
-		return _t("Mejora gratis · Seguí la huella", "Free upgrade · Follow the paw print")
+			return _t("Mejora gratis    Pipo está bajo el pino", "Free upgrade    Pipo is under the pine")
+		return _t("Mejora gratis    Seguí la huella", "Free upgrade    Follow the paw print")
 	return ""
 
 func _number(number: float, precision: int = 1) -> String:
@@ -1219,7 +1272,7 @@ func _effect_values(id: String, offer: Dictionary) -> String:
 			suffix = _t(" flechas/s", " arrows/s")
 		"sentinel": name_tag = _t("Capacidad del depósito", "Crossbow capacity")
 		"seeds": name_tag = _t("Flechas por semilla", "Arrows per seed")
-		"rain": name_tag = _t("Flechas extra por flecha", "Extra arrows per arrow")
+		"rain": name_tag = _t("Flechas por proyectil", "Arrows per projectile")
 		"capacity": name_tag = _t("Flechas en el carcaj", "Quiver capacity")
 		"bundles": name_tag = _t("Flechas por atado", "Arrows per bundle")
 		"weak":
@@ -1255,12 +1308,16 @@ func _update_offer(id: String, offer: Dictionary) -> void:
 	details.set_pigment(upgrade_map.family_ink(group))
 	details.category.text = upgrade_map.group_name(group).to_upper()
 	details.level.text = level.to_upper()
-	details.title.text = _t("%s · Disparo triple", "%s · Triple shot") % name_tag if id == "damage" and rank >= 9 else name_tag
+	details.title.text = _t("%s    Disparo triple", "%s    Triple shot") % name_tag if id == "damage" and rank >= 9 else name_tag
 	var family := Paths.family(id)
 	var item: Array = UPGRADES[family]
 	# For simple upgrades the before/after line already describes the full effect.
 	details.effect.visible = family not in ["capacity", "pickup", "weak", "rate", "rate_step"]
 	details.effect.text = _t("Misma frecuencia de envío.", "Same delivery rate.") if family == "bundles" else _t(item[2], item[3])
+	if family == "seeds" and values.get("legacy_seeds", false):
+		details.effect.text = _t("4 flechas por semilla. Acertá las tres para recibir 24. Taller base +0,025 flechas/s.", "4 arrows per seed. Hit all three for 24. Base output +0.025 arrows/s.")
+	if family == "damage" and values.get("legacy_volley_cost", false):
+		details.effect.text = _t("+20 % de daño base por nivel. En el nivel 10 lanzás hasta 3 flechas.", "+20% base damage per level. At level 10, fire up to 3 arrows.")
 	details.numbers.text = _effect_values(id, offer)
 	details.numbers.visible = not details.numbers.text.is_empty()
 
@@ -1282,12 +1339,11 @@ func _update_offer(id: String, offer: Dictionary) -> void:
 	details.requirement.visible = not lines.is_empty()
 	var action := status
 	if bool(offer.available):
-		action = _t("Comprar · ", "Buy · ") + status
+		action = _t("Comprar    ", "Buy    ") + status
 	if bool(offer.get("refundable", false)):
-		action += _t("\nClic derecho o Supr · Devolver %s de savia", "\nRight-click or Delete · Refund %s sap") % AmountFormat.grouped(int(offer.refund_cost), language == "es")
+		action += _t("\nClic derecho o Supr    Devolver %s de savia", "\nRight-click or Delete    Refund %s sap") % AmountFormat.grouped(int(offer.refund_cost), language == "es")
 	details.actions.text = action
 	_position_upgrade_detail()
-	_position_upgrade_detail.call_deferred()
 
 
 func _build_settings(left: Control, right: Control) -> void:
@@ -1334,8 +1390,8 @@ func _build_settings(left: Control, right: Control) -> void:
 		credit.add_theme_font_override("normal_font", ui_font)
 		credit.add_theme_font_size_override("normal_font_size", 15)
 		credit.add_theme_color_override("default_color", MUTED)
-		credit.text = "CosmicEmbers · [url=https://freesound.org/people/CosmicEmbers/sounds/387478/]Dart-Thud-1[/url] · [url=https://freesound.org/people/CosmicEmbers/sounds/387479/]Dart Thud 3[/url] · [url=https://creativecommons.org/licenses/by/3.0/]CC BY 3.0[/url]"
-		credit.text += _t(" · recorte y nivelación", " · trimmed and level-matched")
+		credit.text = "CosmicEmbers    [url=https://freesound.org/people/CosmicEmbers/sounds/387478/]Dart-Thud-1[/url]    [url=https://freesound.org/people/CosmicEmbers/sounds/387479/]Dart Thud 3[/url]    [url=https://creativecommons.org/licenses/by/3.0/]CC BY 3.0[/url]"
+		credit.text += _t("    recorte y nivelación", "    trimmed and level-matched")
 		credit.meta_clicked.connect(func(url): OS.shell_open(str(url)))
 		facing.add_child(credit)
 	else:
@@ -1369,7 +1425,7 @@ func _timbre_picker(parent: Control, setting: String, title: String, cue: String
 		audio_preview_requested.emit(cue)
 	)
 	var listen := _entry(picker.get_parent() as Control, _t("Escuchar", "Listen"), audio_preview_requested.emit.bind(cue))
-	listen.accessibility_name = _t("Escuchar · ", "Listen · ") + title
+	listen.accessibility_name = _t("Escuchar ", "Listen ") + title
 	listen.name = "Listen" + setting.to_pascal_case()
 
 func _settings_picker(parent: Control, setting: String, title: String, choices: Dictionary) -> OptionButton:
@@ -1559,6 +1615,7 @@ func show_sap_earned(amount: int) -> void:
 	grouped_sap = (grouped_sap if gain_remaining > 0 else 0) + amount
 	gain_remaining = 0.55
 	sap_gain.text = "+" + AmountFormat.short(grouped_sap, language)
+	sap_gain.modulate.a = 1.0
 	sap_gain.show()
 
 func show_damage(amount: int, point: Vector3, source := "manual", volley_id := 0) -> void:
@@ -1573,6 +1630,7 @@ func _process(delta: float) -> void:
 		return
 	if gain_remaining > 0:
 		gain_remaining = maxf(0, gain_remaining - delta)
+		sap_gain.modulate.a = minf(1, gain_remaining / 0.18)
 		sap_gain.visible = gain_remaining > 0
 	if toast_remaining > 0.0:
 		toast_remaining = maxf(0.0, toast_remaining - delta)

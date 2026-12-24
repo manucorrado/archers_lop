@@ -288,19 +288,19 @@ func _run() -> void:
 		if not await _fight_until(func(): return game.run.offers().rain.available, "core_0"):
 			return
 		await _buy("rain")
-	if game.run.arrows < 3:
+	if game.run.arrows == 0:
 		await _refill()
 	elif not await _walk_to(Vector2(0.0, 5.0)):
 		return
 	_aim_at("core_0")
 	var arrows_before := game.run.arrows
 	_mouse_left(true)
-	if not await _until(func(): return game.in_flight.size() == 12, 90, "Three paid arrows call a nine-arrow rain"):
+	if not await _until(func(): return game.in_flight.size() == 12, 90, "Three direct projectiles call a nine-arrow rain"):
 		return
 	_mouse_left(false)
-	var paid := game.in_flight.filter(func(flight: Dictionary): return not flight.has("source"))
-	if not _expect(game.run.arrows == arrows_before - 3 and paid.size() == 3 and paid[0].end != paid[1].end
-			and paid[0].damage == paid[2].damage, "The fan spends three arrows with three trajectories and equal base damage"):
+	var direct := game.in_flight.filter(func(flight: Dictionary): return not flight.has("source"))
+	if not _expect(game.run.arrows == arrows_before - 1 and direct.size() == 3 and direct[0].end != direct[1].end
+			and direct[0].damage == direct[2].damage, "The fan spends one arrow with three trajectories and equal base damage"):
 		return
 	for phase in 3:
 		if not await _fight_until(func(): return game.run.core_phase > phase or game.view == "gift", "core_%d" % phase):

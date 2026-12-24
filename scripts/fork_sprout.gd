@@ -10,6 +10,7 @@ const LIFETIME := Wave.LIFE
 var hull := Node3D.new()
 var blade := Node3D.new()
 var spur := Node3D.new()
+var rim := StandardMaterial3D.new()
 
 
 func _ready() -> void:
@@ -34,6 +35,18 @@ func _ready() -> void:
 		shell.box(Vector3(-0.02, 0.077, face * 0.151), Vector3(0.17, 0.08, 0.042), AMBER.lightened(0.18))
 		shell.box(Vector3(0.02, -0.13, face * 0.132), Vector3(0.16, 0.07, 0.04), AMBER.darkened(0.13))
 	shell.bake(hull, cube, "Cáscara y savia")
+	# Thin, light bevels read against both bark and foliage. They turn with
+	# the hull and leave the aim point and the collision radius untouched.
+	rim.albedo_color = Color("#ffedb5")
+	rim.emission_enabled = true
+	rim.emission = Color("#ffcd5c")
+	var trim := BoxMesh.new()
+	trim.material = rim
+	var edge := Blocks.new()
+	for side in [-1, 1]:
+		edge.box(Vector3(side * 0.19, 0, 0), Vector3(0.038, 0.27, 0.31), Color.WHITE)
+		edge.box(Vector3(0, side * 0.13, 0), Vector3(0.40, 0.035, 0.31), Color.WHITE)
+	edge.bake(hull, trim, "Borde de savia", false)
 
 	blade.position = Vector3(0.05, 0.16, 0)
 	blade.name = "Pala larga"
@@ -93,6 +106,7 @@ func sample(age: float, side: int) -> void:
 
 func launch(age: float, side: int, origin: Vector3) -> void:
 	sample(age, side)
+	rim.emission_energy_multiplier = 0.22 + 1.8 * (1.0 - smoothstep(Wave.DETACHED, 0.8, age))
 	# The glider retains some launch height. The nut always lands on the ground.
 	if side < 0:
 		position.y += (origin.y - 0.85) * (1.0 - clampf(age / LIFETIME, 0.0, 1.0))

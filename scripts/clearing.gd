@@ -1,6 +1,7 @@
 extends Node3D
 
 const Fracture := preload("res://scripts/timber_fracture.gd")
+const Run := preload("res://scripts/run.gd")
 const BREAK_DURATION := Fracture.BREAK_DURATION
 const TARGET_POSITION := Vector3(0.0, 1.65, -5.0)
 const WORKSHOP_PICKUP := Vector3(-6.6, 0.0, 0.15)
@@ -10,6 +11,11 @@ const ARENA_HALF_WIDTH := 11.70
 const ARENA_HALF_LENGTH := 13.55
 const DOG_REACH := 1.9
 const KNOT_PICKUP := Vector3(0.9, 0.0, -2.85)
+const SEED_LANDINGS := {
+	"seed_0": Vector3(-2.95, 0, -2.1), "seed_0_outer": Vector3(-4.65, 0, -1.2),
+	"seed_1": Vector3(1.85, 0, -1.95), "seed_1_outer": Vector3(0.45, 0, 0.0),
+	"seed_2": Vector3(3.45, 0, -1.56), "seed_2_outer": Vector3(6.35, 0, -1.85),
+}
 const WORKSHOP_BASE := Vector3(-7.2, 0.0, -1.40)
 const WORKSHOP_LANDINGS: Array[Vector3] = [
 	Vector3(-5.0, 0, 4.8), Vector3(0.7, 0, 2.0), Vector3(4.5, 0, -0.5), Vector3(-7.9, 0, -5.2)
@@ -63,6 +69,8 @@ var _wheel_time := 0.0
 var _cavities := Node3D.new()
 var _targets := {}
 var _seed_piles := {}
+var _seed_surface: ConcavePolygonShape3D
+var _legacy_seeds := false
 var _audio_sources := {}
 var _flashes := 1.0
 var _world_volume := 1.0
@@ -100,7 +108,7 @@ func _ready() -> void:
 	set_workshop(false)
 	set_piles(0, 0)
 	add_child(sentinel)
-	sentinel.build(_cube, preload("res://scripts/run.gd").SENTINEL_CAPACITY)
+	sentinel.build(_cube, Run.SENTINEL_CAPACITY)
 
 func _setup_light() -> void:
 	var sky_colors := ProceduralSkyMaterial.new()
@@ -368,21 +376,7 @@ func _make_encounter() -> void:
 	disk.position.z = 0.05
 	target.add_child(disk)
 	_set_interactive("target", false)
-	for i in 3:
-		var id := "seed_%d" % i
-		var seed_body := _new_interactive(id)
-		var seed_mesh := Blocks.new()
-		seed_mesh.box(Vector3(0, -0.10, 0), Vector3(0.35, 0.42, 0.31), Color("#dca965"), Vector3(0,0,0.22))
-		seed_mesh.box(Vector3(0, 0.12, 0), Vector3(0.49, 0.19, 0.40), BARK)
-		seed_mesh.beam(Vector3(0,0.16,0), Vector3(0.13,0.36,0), 0.055,0.055, CUT)
-		for side in [-1.0,1.0]:
-			seed_mesh.beam(Vector3(side*0.06,0.16,0), Vector3(side*0.40,0.31,0),0.16,0.07,FEATHER)
-		seed_mesh.bake(seed_body, _cube, "Semilla alada")
-		_collider(seed_body, Vector3.ZERO, Vector3(0.74, 0.58, 0.5))
-		_set_interactive(id, false)
-		var models: Array[Node3D] = []
-		_make_pile_models(seed_drop_position(id), models)
-		_seed_piles[id] = models
+	_make_falling_seeds()
 	var synth := CUE_AUDIO.new()
 	for cue: String in ["target", "event"]:
 		var source := AudioStreamPlayer3D.new()
@@ -391,6 +385,54 @@ func _make_encounter() -> void:
 		add_child(source)
 		_audio_sources[cue] = source
 	synth.free()
+
+func _make_falling_seeds() -> void:
+	var seed_mesh := Blocks.new()
+	seed_mesh.box(Vector3(0, -0.10, 0), Vector3(0.35, 0.42, 0.31), Color("#dca965"), Vector3(0,0,0.22))
+	seed_mesh.box(Vector3(0, 0.12, 0), Vector3(0.49, 0.19, 0.40), BARK)
+	seed_mesh.beam(Vector3(0,0.16,0), Vector3(0.13,0.36,0), 0.055,0.055, CUT)
+	for side in [-1.0,1.0]:
+		seed_mesh.beam(Vector3(side*0.06,0.16,0), Vector3(side*0.40,0.31,0),0.16,0.07,FEATHER)
+	_seed_surface = Fracture.Timber.collision(seed_mesh, _cube)
+	var outline := ShaderMaterial.new()
+	outline.shader = Shader.new()
+	outline.shader.code = """
+		shader_type spatial;
+		render_mode cull_front, unshaded;
+		void vertex() { VERTEX *= 1.18; }
+		void fragment() { ALBEDO = vec3(0.13, 0.08, 0.07); }
+	"""
+	var halo := GradientTexture2D.new()
+	halo.fill = GradientTexture2D.FILL_RADIAL
+	halo.fill_from = Vector2(0.5, 0.5)
+	halo.fill_to = Vector2(0.5, 1)
+	halo.gradient = Gradient.new()
+	halo.gradient.colors = PackedColorArray([Color(1.0, 0.86, 0.39, 0.52), Color(1.0, 0.74, 0.19, 0)])
+	for id: String in Run.SEED_IDS:
+		var seed_body := _new_interactive(id)
+		var model := seed_mesh.bake(seed_body, _cube, "Semilla alada")
+		var edge := MultiMeshInstance3D.new()
+		edge.name = "Contorno"
+		edge.multimesh = model.multimesh
+		edge.material_override = outline
+		edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		seed_body.add_child(edge)
+		var glow := Sprite3D.new()
+		glow.name = "Halo"
+		glow.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		glow.texture = halo
+		glow.pixel_size = 1.55 / halo.width
+		seed_body.add_child(glow)
+		var shape := CollisionShape3D.new()
+		shape.name = "Superficie"
+		shape.shape = _seed_surface
+		seed_body.add_child(shape)
+		seed_body.scale = Vector3.ONE * 1.5
+		_set_interactive(id, false)
+	for id: String in SEED_LANDINGS:
+		var models: Array[Node3D] = []
+		_make_pile_models(seed_drop_position(id), models)
+		_seed_piles[id] = models
 
 func _new_interactive(id: String) -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -464,10 +506,7 @@ func _set_interactive(id: String, enabled: bool) -> void:
 	body.collision_layer = 1 if enabled else 0
 
 func seed_drop_position(id: String) -> Vector3:
-	match id:
-		"seed_0": return Vector3(-2.95, 0, -2.1)
-		"seed_1": return Vector3(1.85, 0, -1.95)
-		_: return Vector3(3.45, 0, -1.56)
+	return SEED_LANDINGS[id]
 
 func target_center(id: String) -> Vector3:
 	if id in ["left", "right"] and _timber:
@@ -499,17 +538,28 @@ func sync_encounter(state: Dictionary) -> void:
 		_set_interactive("root_%d" % i, exposed)
 	_first_pickup_help = state.get("early_pickup_glow", false)
 	_update_workshop_delivery(state)
+	if _legacy_seeds != state.get("legacy_seeds", false):
+		_legacy_seeds = state.get("legacy_seeds", false)
+		var old_box := BoxShape3D.new()
+		old_box.size = Vector3(0.74, 0.58, 0.5)
+		for id: String in Run.SEED_IDS:
+			var seed_body: StaticBody3D = _targets[id]
+			seed_body.get_node("Superficie").shape = old_box if _legacy_seeds else _seed_surface
+			seed_body.scale = Vector3.ONE * (1.0 if _legacy_seeds else 1.5)
+			seed_body.get_node("Contorno").visible = not _legacy_seeds
+			seed_body.get_node("Halo").visible = not _legacy_seeds
 	update_falling_seeds(state.get("seeds", []))
 	var drops: Dictionary = state.get("seed_drops", {})
 	for id: String in _seed_piles:
 		_show_pile(_seed_piles[id], int(drops.get(id, 0)))
 
 
-func update_falling_seeds(seeds: Array) -> void:
+func update_falling_seeds(seeds: Array, height_factor := 1.0) -> void:
 	var active := {}
 	for seed_state: Dictionary in seeds:
 		active[seed_state.id] = clampf(float(seed_state.remaining) / float(seed_state.duration), 0.0, 1.0)
-	for id: String in _seed_piles:
+	var top := 4.05 if _legacy_seeds else _timber.crown_height * height_factor
+	for id: String in Run.SEED_IDS:
 		var alive := active.has(id)
 		var seed_body: StaticBody3D = _targets[id]
 		if seed_body.visible != alive:
@@ -518,7 +568,10 @@ func update_falling_seeds(seeds: Array) -> void:
 			var t: float = active[id]
 			var lane := int(id.right(1))
 			var wind := sin(t * TAU + lane) * sin(t * PI)
-			seed_body.position = seed_drop_position(id) + Vector3(wind * 0.38, 0.45 + t * 3.6, 0)
+			var center := seed_drop_position(id)
+			if not _legacy_seeds:
+				center = center.lerp(seed_drop_position(id + "_outer"), 0.5)
+			seed_body.position = center + Vector3(wind * 0.38, lerpf(0.45, top, t), 0)
 			seed_body.rotation.z = wind * 0.28
 
 func apply_settings(options: Dictionary) -> void:
@@ -702,6 +755,9 @@ func _process(delta: float) -> void:
 
 func hit_feedback(point: Vector3) -> void:
 	_splinters(point, roundi(1 + 4 * _flashes), 0.37)
+
+func seed_burst(id: String) -> void:
+	_splinters(target_center(id), roundi(4 + 14 * _flashes), 1.2)
 
 func break_feedback() -> void:
 	_splinters(target_center("body"), roundi(3 + 13 * _flashes), 1.35)

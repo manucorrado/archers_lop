@@ -69,7 +69,7 @@ func _prepare_last_tree() -> bool:
 	run.hp = 1
 	run.core_phase = 2
 	run.core_hit = true
-	run.first_gift = "D01"
+	run.first_gift = "D10"
 	var checkpoint := {"run": run.save_state(), "pose": {}, "brizno": {},
 		"shot_wait": 0.0, "branch_wait": 0.0, "recovery_wait": 0.0, "break_wait": 0.0, "in_flight": []}
 	return Save.store_campaign(checkpoint) or _fail("Could not prepare the first prestige threshold at one remaining HP")

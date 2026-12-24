@@ -10,17 +10,17 @@ const DEFAULT_PICKUP := "shafts"
 const CUE_SETTING := {"shot": SHOT, "arrow_impact": IMPACT, "pickup": PICKUP}
 const CATALOG := {
 	SHOT: {
-		"recorded_dry": ["Suelta seca · grabación", "Dry release · recording", preload("res://assets/audio/freesound/suelta_seca.wav"), 0.0],
-		"recorded_fiber": ["Cuerda y fibra · grabación", "String and fiber · recording", preload("res://assets/audio/freesound/suelta_fibra.wav"), -6.0],
+		"recorded_dry": ["Suelta seca (grabación)", "Dry release (recording)", preload("res://assets/audio/freesound/suelta_seca.wav"), 0.0],
+		"recorded_fiber": ["Cuerda y fibra (grabación)", "String and fiber (recording)", preload("res://assets/audio/freesound/suelta_fibra.wav"), -6.0],
 		"short": ["Cuerda corta", "Short string", null, 0.0],
 		"resonant": ["Cuerda resonante", "Resonant string", null, 0.0],
 		"original": ["Original de la demo", "Demo original", null, -6.0],
 	},
 	IMPACT: {
-		"dart_1": ["Dardo 1 · golpe sordo", "Dart 1 · low thud", preload("res://assets/audio/freesound/dardo_1.wav"), 0.0],
-		"dart_3": ["Dardo 3 · golpe corto", "Dart 3 · short thump", preload("res://assets/audio/freesound/dardo_3.wav"), 0.0],
-		"recorded_dry": ["Golpe seco · grabación", "Dry knock · recording", preload("res://assets/audio/freesound/impacto_seco.wav"), 3.0],
-		"recorded_deep": ["Golpe grave · grabación", "Deep thud · recording", preload("res://assets/audio/freesound/impacto_grave.wav"), -3.5],
+		"dart_1": ["Dardo 1 (golpe sordo)", "Dart 1 (low thud)", preload("res://assets/audio/freesound/dardo_1.wav"), 0.0],
+		"dart_3": ["Dardo 3 (golpe corto)", "Dart 3 (short thump)", preload("res://assets/audio/freesound/dardo_3.wav"), 0.0],
+		"recorded_dry": ["Golpe seco (grabación)", "Dry knock (recording)", preload("res://assets/audio/freesound/impacto_seco.wav"), 3.0],
+		"recorded_deep": ["Golpe grave (grabación)", "Deep thud (recording)", preload("res://assets/audio/freesound/impacto_grave.wav"), -3.5],
 		"wood": ["Madera seca", "Dry timber", null, 0.0],
 		"crack": ["Tronco con crujido", "Cracking trunk", null, 0.0],
 		"original": ["Original de la demo", "Demo original", null, -4.5],

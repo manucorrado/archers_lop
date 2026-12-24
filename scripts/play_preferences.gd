@@ -4,8 +4,8 @@ extends RefCounted
 const FILE := "user://interface.cfg"
 const Timbres := preload("res://scripts/arrow_timbres.gd")
 const ATLAS_STYLES := {
-	"walnut": ["C · Nogal y latón", "C · Walnut and brass"],
-	"linen": ["A · Lino y tinta", "A · Linen and ink"],
+	"walnut": ["Nogal y latón", "Walnut and brass"],
+	"linen": ["Lino y tinta", "Linen and ink"],
 }
 const DEFAULT_BINDINGS := {
 	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,

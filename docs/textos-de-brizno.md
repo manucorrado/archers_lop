@@ -1,6 +1,6 @@
 # Archers Lop · Textos de Brizno
 
-**0.21.0.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor.
+**0.23.0.** Brizno tiene **7 relatos jugables, todos provisorios**, con 14 páginas en español y las mismas 14 en inglés. La despedida todavía necesita la frase del autor.
 
 Podés escribir acá mismo. Debajo de cada relato anotá «queda», «sacar» o el reemplazo en español. Si querés un corte de página, dejá una línea en blanco. Nos ocupamos de adaptar el inglés y pasar los cambios al juego. Los títulos cortos de esta hoja son para ubicarnos durante la revisión.
 
@@ -22,7 +22,7 @@ En el resumen, «Mejoras permanentes» abre la **Vidriera del alba**, donde canj
 
 ## Relatos jugables
 
-Acercate a Brizno en el claro. Con los controles por defecto, **E** abre la Vidriera y otra **E** abre el relato. El combate se pausa mientras leés y Brizno sigue flotando y moviendo las alas. **E** avanza y, en la última página, registra que terminaste. **Esc** permite salir y retomar la página pendiente.
+Acercate a Brizno en el claro. Al principio, **E** abre el relato. Una vez elegida la carta del árbol 10, **E** abre la Vidriera y otra **E** abre el relato. El combate se pausa mientras leés y Brizno sigue flotando y moviendo las alas. **E** avanza y, en la última página, registra que terminaste. **Esc** permite salir y retomar la página pendiente.
 
 El orden de abajo es el que usa el juego para elegir **el primer relato disponible que todavía no terminaste**. Por eso podés escuchar la historia del sombrero ya en el árbol 1. Al agotar las novedades, Brizno elige entre los dos relatos repetibles el que menos veces terminaste. En caso de empate, gana el sombrero. Al reiniciar con prestigio se conserva el historial de relatos terminados y se descarta la página a medias.
 
@@ -103,6 +103,10 @@ El orden de abajo es el que usa el juego para elegir **el primer relato disponib
 
 **Decisión o versión nueva en español** —
 
+## Comprobación antes de publicar
+
+Con el texto integrado, corré `.\tests\run-tests.ps1 -GuionDefinitivo` desde la raíz con Godot en el PATH o indicá la ruta con `-Godot`. El control lee el catálogo real y rechaza una despedida ausente, incompleta o con las páginas de ensayo. Después se ejecuta el recorrido de guardado de seis procesos. La aprobación del texto la da el autor.
+
 ## Textos de prueba
 
 La prueba de guardado agrega estas dos páginas en memoria cuando falta la despedida. Sirven para reconocer la página al cerrar y continuar. Solo aparecen en esa prueba. [Recorrido de guardado](../tests/prestige_checkpoint_journey.gd)
@@ -125,7 +129,7 @@ La prueba del catálogo también usa palabras sueltas para detectar traducciones
 
 ## Interfaz
 
-Estas líneas pertenecen a la interfaz. Las teclas son las predeterminadas y las cifras son ejemplos. El idioma se cambia en Ajustes o en el menú principal.
+Las tablas de esta sección documentan las líneas de 0.21 como referencia histórica. Desde 0.22 se quitaron los separadores centrados, el anuncio «Árbol 10 +3» y el acceso anticipado a las mejoras permanentes. Las teclas son las predeterminadas y las cifras son ejemplos. El idioma se cambia en Ajustes o en el menú principal.
 
 ### Encuentro y lectura
 

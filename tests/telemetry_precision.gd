@@ -168,8 +168,8 @@ func _tenth_entry() -> void:
 		var tabs := page.get_child(1) as TabContainer
 		_check(tabs.get_tab_count() == 3, "All report pages are navigable in " + lang)
 		tabs.current_tab = 2
-		var expected := ("Al aparecer el árbol     6 niveles comprados     ·     %d de savia" if lang == "es" else
-			"When the tree appeared     6 upgrade levels owned     ·     %d sap on hand") % balance
+		var expected := ("Al aparecer el árbol     6 niveles comprados     %d de savia" if lang == "es" else
+			"When the tree appeared     6 upgrade levels owned     %d sap on hand") % balance
 		var has_balance := false
 		var has_seeds := false
 		for label: Label in tabs.get_current_tab_control().find_children("*", "Label", true, false):

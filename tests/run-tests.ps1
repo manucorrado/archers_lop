@@ -1,4 +1,4 @@
-param([string]$Godot = 'godot', [switch]$PrestigeCheckpointsOnly)
+param([string]$Godot = 'godot', [switch]$PrestigeCheckpointsOnly, [switch]$GuionDefinitivo)
 
 $ErrorActionPreference = 'Stop'
 $engine = (Get-Command $Godot -CommandType Application).Source
@@ -6,6 +6,7 @@ $project = Split-Path -Parent $PSScriptRoot
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/')
 $qaRoot = Join-Path $tempRoot ('archer-qa-' + [Guid]::NewGuid().ToString('N'))
 $priorAppData = $env:APPDATA
+$priorLocalAppData = $env:LOCALAPPDATA
 $priorQa = $env:ARCHER_QA_DIR
 
 function Invoke-GameTest([string]$suite, [string]$phase = '') {
@@ -30,14 +31,18 @@ function Invoke-GameTest([string]$suite, [string]$phase = '') {
 New-Item -ItemType Directory -Path $qaRoot | Out-Null
 try {
     $env:APPDATA = $qaRoot
+    $env:LOCALAPPDATA = $qaRoot
     $env:ARCHER_QA_DIR = $qaRoot
     $importLog = Join-Path $qaRoot 'import.log'
     & $engine --headless --path $project --log-file $importLog --import
     if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath $importLog -Pattern 'SCRIPT ERROR:|ERROR:' -Quiet)) {
         throw 'Falló la importación de los recursos del juego.'
     }
+    if ($GuionDefinitivo) {
+        Invoke-GameTest 'release_stories'
+    }
     if (-not $PrestigeCheckpointsOnly) {
-        foreach ($suite in 'save_recovery', 'act_rules', 'upgrade_map', 'first_steps_and_records', 'first_prestige', 'return_prestige', 'abundant_bundles', 'brizno_prestige', 'sap_continuity', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'fracture_checkpoint', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'fork_boss', 'practice_room', 'prototype_smoke') {
+        foreach ($suite in 'save_recovery', 'act_rules', 'demo_prices', 'upgrade_map', 'panel_layout', 'first_steps_and_records', 'first_prestige', 'return_prestige', 'abundant_bundles', 'brizno_prestige', 'sap_continuity', 'field_feedback', 'sentinel', 'narrative', 'timber_geometry', 'fracture_checkpoint', 'ground_contact', 'telemetry_precision', 'audio_options', 'final_rain', 'fork_boss', 'winged_seeds', 'demo_variants', 'workshop_visit', 'practice_room', 'prototype_smoke') {
             Invoke-GameTest $suite
         }
     }
@@ -48,6 +53,7 @@ try {
 }
 finally {
     $env:APPDATA = $priorAppData
+    $env:LOCALAPPDATA = $priorLocalAppData
     $env:ARCHER_QA_DIR = $priorQa
     $actual = (Resolve-Path -LiteralPath $qaRoot).Path
     if ([IO.Directory]::GetParent($actual).FullName -eq $tempRoot -and [IO.Path]::GetFileName($actual) -match '^archer-qa-[0-9a-f]{32}$') {

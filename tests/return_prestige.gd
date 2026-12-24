@@ -55,7 +55,7 @@ func _test() -> void:
 	if root.gui_get_focus_owner().text != "Continuar al blanco 16":
 		_fail("Continuing must remain the default")
 		return
-	if not await _press("Reiniciar con Brizno · +3"):
+	if not await _press("Reiniciar con Brizno    +3"):
 		return
 	var hud = current_scene.hud
 	# The glass spans the whole viewport. Check both the seals and the bottom bar,

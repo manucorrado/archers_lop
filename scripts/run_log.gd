@@ -99,8 +99,8 @@ static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, ser
 	var total := _clock(total_us / 1000000.0) if marks.has("broke_20") and total_us >= 0 else "—"
 	var active := _clock(marks.get("broke_20", -1.0))
 	if marks.has("broke_20"):
-		_line(parent, ("Con pausas  %s     ·     En juego  %s" if es else
-				"With pauses  %s     ·     Active play  %s") % [total, active], sans, 18, Journal.INK)
+		_line(parent, ("Con pausas  %s     En juego  %s" if es else
+				"With pauses  %s     Active play  %s") % [total, active], sans, 18, Journal.INK)
 	var times := splits(marks)
 	var scroll := ScrollContainer.new()
 	Journal.scrollbar(scroll)
@@ -136,15 +136,15 @@ static func _times(parent: Control, state: Dictionary, es: bool, sans: Font, ser
 	for offer: Dictionary in state.get("offers", {}).values():
 		levels += int(offer.rank)
 		possible += int(offer.max_rank)
-	var balance := ("Niveles comprados  %d / %d     ·     Savia disponible  %s" if es else
-			"Upgrade levels owned  %d / %d     ·     Sap on hand  %s") % [levels, possible, AmountFormat.grouped(state.get("sap", 0), es)]
+	var balance := ("Niveles comprados  %d / %d     Savia disponible  %s" if es else
+			"Upgrade levels owned  %d / %d     Sap on hand  %s") % [levels, possible, AmountFormat.grouped(state.get("sap", 0), es)]
 	_line(parent, balance, sans, 17, Journal.INK)
 
 
 static func _damage(parent: Control, state: Dictionary, es: bool, sans: Font) -> void:
 	if not state.get("damage_history_complete", false):
-		_line(parent, "Partida anterior · Las cifras cubren desde la actualización." if es else
-			"Older save · Figures cover play since the update.", sans, 16, Journal.ACCENT)
+		_line(parent, "Partida anterior. Las cifras cubren desde la actualización." if es else
+			"Older save. Figures cover play since the update.", sans, 16, Journal.ACCENT)
 	var totals: Dictionary = state.get("damage_by_source", {})
 	var total := 0
 	for amount: int in totals.values():
@@ -163,6 +163,22 @@ static func _damage(parent: Control, state: Dictionary, es: bool, sans: Font) ->
 		var share := "%.1f %%" % (100.0 * amount / total) if total > 0 else "—"
 		_line(table, share.replace(".", ",") if es else share, sans, 18, Journal.ACCENT)
 	_line(parent, ("Daño total  %s" if es else "Total damage  %s") % AmountFormat.grouped(total, es), sans, 18, Journal.INK)
+	parent.add_child(HSeparator.new())
+	_line(parent, ("Aciertos directos  %d / %d" if es else "Direct hits  %d / %d") % [
+		state.get("hits", 0), state.get("shots", 0)], sans, 17, Journal.INK)
+	if not state.get("supply_history_complete", false):
+		_line(parent, "Munición desde la actualización" if es else "Ammunition since the update", sans, 16, Journal.ACCENT)
+	var supplies: Dictionary = state.get("pickups", {})
+	var crossbow: Dictionary = state.get("sentinel_stats", {})
+	_line(parent, ("Sueltas  %d     Flechas gastadas  %d     Proyectiles de lluvia  %d" if es else
+		"Releases  %d     Arrows spent  %d     Rain projectiles  %d") % [
+		state.get("volleys", 0), state.get("arrows_spent", 0), state.get("secondary_shots", 0)], sans, 16, Journal.INK)
+	_line(parent, ("Recogidas     Taller  %d     Tronco  %d     Semillas  %d" if es else
+		"Pickups     Workshop  %d     Trunk  %d     Seeds  %d") % [
+		supplies.get("workshop", 0), supplies.get("knot", 0), supplies.get("seeds", 0)], sans, 16, Journal.INK)
+	_line(parent, ("Ballesta     Cargada  %d s     Flechas cargadas  %d     Disparos  %d" if es else
+		"Crossbow     Loaded  %d s     Arrows loaded  %d     Shots  %d") % [
+		roundi(crossbow.get("loaded_seconds", 0.0)), crossbow.get("arrows_loaded", 0), crossbow.get("shots", 0)], sans, 16, Journal.INK)
 
 
 static func _entry(parent: Control, state: Dictionary, es: bool, sans: Font, upgrades: Dictionary, gifts: Dictionary) -> void:
@@ -181,10 +197,10 @@ static func _entry(parent: Control, state: Dictionary, es: bool, sans: Font, upg
 	var bow_names := {"branch": ["Arco de rama", "Branch bow"], "recurve": ["Arco rápido", "Recurve bow"],
 		"longbow": ["Arco largo", "Longbow"]}
 	var gift: Array = gifts.get(entry.gift, ["—", "—"])
-	var header := ("Al aparecer el árbol     %d niveles comprados     ·     %s de savia" if es else
-		"When the tree appeared     %d upgrade levels owned     ·     %s sap on hand") % [levels, AmountFormat.grouped(entry.sap, es)]
+	var header := ("Al aparecer el árbol     %d niveles comprados     %s de savia" if es else
+		"When the tree appeared     %d upgrade levels owned     %s sap on hand") % [levels, AmountFormat.grouped(entry.sap, es)]
 	_line(parent, header, sans, 18, Journal.INK)
-	_line(parent, "%s     ·     %s" % [bow_names[entry.bow][index], gift[index]], sans, 17, Journal.MUTED)
+	_line(parent, "%s     %s" % [bow_names[entry.bow][index], gift[index]], sans, 17, Journal.MUTED)
 	var scroll := ScrollContainer.new()
 	Journal.scrollbar(scroll)
 	scroll.custom_minimum_size.y = 247

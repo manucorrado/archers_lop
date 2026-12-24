@@ -1,6 +1,8 @@
 # Archers Lop | Plan de ajustes tras la partida de la demo 0.21.0
 
-**21 de diciembre de 2026. Guía para el próximo desarrollador.** La referencia jugable sigue siendo `a36e145`. Este documento sustituye la propuesta anterior. Todos los cambios de juego están pendientes.
+**24 de diciembre de 2026 · Ensayo 0.23.0.** En vueltas nuevas, las cartas que dan ventajas temporales ofrecen apoyo en el 5 y el 10 y daño tras el 15. Acertar un brote móvil del 15 suma un segundo de daño sostenido al tronco, hasta el 4 % de su vida máxima. La campaña conserva los precios anteriores. [Mediciones y accesos de juego](ritmo-demo.md) · [Comparación de precios](../practice/results/ajustes-021.md) · [Pendientes de salida](salida-demo.md). El resto del plan conserva las condiciones originales.
+
+**21 de diciembre de 2026.** La referencia original de juego es `a36e145`. La [revisión 0.22.0](ajustes-demo-021/lectura.md) recoge los resultados, las capturas y las pruebas de audio. Las casillas indican implementación y comprobación técnica. Los precios C, los premios alternativos por brote y el nuevo orden de cartas quedan en perfiles de ensayo. La evaluación con jugadores y el trabajo posterior a la demo siguen pendientes.
 
 ## Qué está decidido y en qué orden trabajar
 
@@ -65,10 +67,10 @@ En el 15 de la última vuelta hubo **300,17 s seguidos de preparación**. Durant
 | 2 | 1 | 3 | 1 |
 | 3 | 1 | 3 | 2 |
 
-- [ ] En [run.gd](../scripts/run.gd) y [game.gd](../scripts/game.gd), separar pago por suelta de creación de proyectiles. Revisar `begin_volley()`, `last_volley_size`, `note_shot()` y `_shoot()`. Hoy se recorta la cantidad por el saldo y se descuenta una flecha por proyectil. Con cero, mantener la respuesta de vacío sin lanzar, cobrar ni avanzar la racha. Al perder el nivel 10 se vuelve al disparo simple.
-- [ ] Conservar dispersión, daño individual e identificadores. Mantener el **combo**, que aumenta el daño con aciertos consecutivos, y el **crítico**, que puede duplicar el daño, por suelta. **Lluvia de flechas** genera tres impactos desde arriba por cada proyectil directo. Un triple con lluvia sigue generando tres directos y nueve secundarios por una flecha. Respetar los fallos y los objetivos especiales.
-- [ ] Mantener `shots` como contador de proyectiles directos para la precisión y los vuelos guardados. Registrar aparte sueltas, flechas gastadas, secundarios y recogidas por origen. Evitar que un campo obligatorio nuevo en `SAVE_FIELDS` invalide partidas 0.21. Probar un vuelo viejo de dos proyectiles y guardar un triple nuevo tras el primer impacto. Cargar dos veces sin duplicar coste ni daño.
-- [ ] Aplicar la misma regla en [route_pilot.gd](../practice/route_pilot.gd). Revisar [final_rain.gd](../tests/final_rain.gd), [prototype_smoke.gd](../tests/prototype_smoke.gd) y [late_supply_pacing.gd](../tests/late_supply_pacing.gd). Actualizar ayuda, descripción y contadores de ambas lenguas cuando se implemente.
+- [x] En [run.gd](../scripts/run.gd) y [game.gd](../scripts/game.gd), separar pago por suelta de creación de proyectiles. Revisar `begin_volley()`, `last_volley_size`, `note_shot()` y `_shoot()`. En 0.21 se recortaba la cantidad por el saldo y se descontaba una flecha por proyectil. Con cero, mantener la respuesta de vacío sin lanzar, cobrar ni avanzar la racha. Al perder el nivel 10 se vuelve al disparo simple.
+- [x] Conservar dispersión, daño individual e identificadores. Mantener el **combo**, que aumenta el daño con aciertos consecutivos, y el **crítico**, que puede duplicar el daño, por suelta. **Lluvia de flechas** genera tres impactos desde arriba por cada proyectil directo. Un triple con lluvia sigue generando tres directos y nueve secundarios por una flecha. Respetar los fallos y los objetivos especiales.
+- [x] Mantener `shots` como contador de proyectiles directos para la precisión y los vuelos guardados. Registrar aparte sueltas, flechas gastadas, secundarios y recogidas por origen. Evitar que un campo obligatorio nuevo en `SAVE_FIELDS` invalide partidas 0.21. Probar un vuelo viejo de dos proyectiles y guardar un triple nuevo tras el primer impacto. Cargar dos veces sin duplicar coste ni daño.
+- [x] Aplicar la misma regla en [route_pilot.gd](../practice/route_pilot.gd). Revisar [final_rain.gd](../tests/final_rain.gd), [prototype_smoke.gd](../tests/prototype_smoke.gd) y [late_supply_pacing.gd](../tests/late_supply_pacing.gd). Actualizar ayuda, descripción y contadores de ambas lenguas cuando se implemente.
 
 ### Qué podría resolver y qué medir
 
@@ -99,7 +101,7 @@ Las tres compras grandes del 15 fueron el segundo nivel de **Atados abundantes**
 
 ### Propuesta de precios
 
-**Propuesta C para ensayar, pendiente de aprobación.** Conservar los 114 nodos, sus 143 niveles y sus efectos. Aplanar los escalones de precios de las ramas exteriores. El cambio principal es que el jugador siga eligiendo entre daño, ritmo y producción en los árboles 12 a 15.
+**Propuesta C ensayada, sin activar en campaña.** [Efecto sobre las dos aperturas](../practice/results/ajustes-021.md#distribución-de-compras). Conservar los 114 nodos, sus 143 niveles y sus efectos. Aplanar los escalones de precios de las ramas exteriores. El cambio principal es que el jugador siga eligiendo entre daño, ritmo y producción en los árboles 12 a 15.
 
 | Indicador del catálogo completo | 0.21.0 | Propuesta C |
 |---|---:|---:|
@@ -155,20 +157,20 @@ Con esa prioridad, el salto en el 11 baja de **58 a 29 compras adicionales**. En
 | B | Triple por una flecha desde el desbloqueo. | Precios, potencia, cartas, vida, ingresos, producción y ocho niveles de Disparo adicional. |
 | C | Sobre B, únicamente la tabla de 56 precios. | Misma ruta inicial, prioridades, equipo de partida, semilla aleatoria y ventajas permanentes. |
 
-- [ ] Repetir con prioridad de daño y abastecimiento básico, y con prioridad de taller. Probar la primera vuelta y el regreso tras el 10. En los árboles 9, 11, 15, 18 y 20 comparar puestos vacíos con una reserva ganada durante la partida. Incluir el tiempo invertido en formar esa reserva.
-- [ ] Para A y B informar por árbol sueltas/s, directos/s, munición pagada/s, producción, envíos y recogidas por fuente, existencias iniciales y finales en carcaj y puestos, segundos caminando, esperando y sin flechas, y racha triple máxima. Usar el mismo criterio de continuidad en todas las variantes. El registro 0.21 tolera pausas de hasta el mayor entre 0,35 s y 1,55 intervalos de tiro. El piloto mide una racha más estricta.
-- [ ] Buscar menos preparación y menos vaciados entre el 7 y el 11, poder sostener cuatro triples por segundo en el 9 con reserva y conservar las ráfagas del final. Si mejora el tiempo vacío a costa de más espera previa, la escasez sigue pendiente.
-- [ ] Para B y C informar compras por visita y por árbol, visitas con más de 20 compras, porcentaje gastado en las tres mayores, mayor intervalo activo sin compra útil y disponibilidad de los atados. Aceptar C solo si reduce las tandas, reparte decisiones en 12–15 y conserva aperturas de producción viables y la ventaja de priorizar daño. Revisar también el tramo 16–20.
-- [ ] Al preparar el ensayo, incluir deliberadamente el capturador local o un equivalente. Regenerar las partidas de prueba con [prepare_supply_trials.gd](../tests/windows/prepare_supply_trials.gd), comparar rutas con [compare_routes.gd](../practice/compare_routes.gd) y pasar [run-tests.ps1](../tests/run-tests.ps1). Separar perfiles por variante, reiniciar por defecto y permitir continuar. Conservar la 0.21 y sus métricas.
+- [x] Repetir con prioridad de daño y abastecimiento básico, y con prioridad de taller. Probar la primera vuelta y el regreso tras el 10. En los árboles 9, 11, 15, 18 y 20 comparar puestos vacíos con una reserva ganada durante la partida. Incluir el tiempo invertido en formar esa reserva.
+- [x] Para A y B informar por árbol sueltas/s, directos/s, munición pagada/s, producción, envíos y recogidas por fuente, existencias iniciales y finales en carcaj y puestos, segundos caminando, esperando y sin flechas, y racha triple máxima. Usar el mismo criterio de continuidad en todas las variantes. El registro 0.21 tolera pausas de hasta el mayor entre 0,35 s y 1,55 intervalos de tiro. Se aplicó el mismo criterio al piloto.
+- [x] Buscar menos preparación y menos vaciados entre el 7 y el 11, poder sostener cuatro triples por segundo en el 9 con reserva y conservar las ráfagas del final. Si mejora el tiempo vacío a costa de más espera previa, la escasez sigue pendiente.
+- [x] Para B y C informar compras por visita y por árbol, visitas con más de 20 compras, porcentaje gastado en las tres mayores, mayor intervalo activo sin compra útil y disponibilidad de los atados. Aceptar C solo si reduce las tandas, reparte decisiones en 12–15 y conserva aperturas de producción viables y la ventaja de priorizar daño. Revisar también el tramo 16–20.
+- [x] Al preparar el ensayo, incluir deliberadamente el capturador local o un equivalente. Regenerar las partidas de prueba con [prepare_supply_trials.gd](../tests/windows/prepare_supply_trials.gd), comparar rutas con [compare_routes.gd](../practice/compare_routes.gd) y pasar [run-tests.ps1](../tests/run-tests.ps1). Separar perfiles por variante, reiniciar por defecto y permitir continuar. Conservar la 0.21 y sus métricas.
 
 ## P0.3 | Pantallas y audio
 
 ### Acceso y lectura
 
-- [ ] **Vidriera del alba**. Es el árbol donde se invierten las medallas de prestigio. En 0.21 se puede abrir desde el primer árbol. Antes de la introducción, interactuar con Brizno debe ir al relato disponible o a su interacción habitual. Ocultar también atajos y accesos secundarios. Desbloquear desde el hito de presentación, hoy tras romper el 10 y resolver la carta. Eliminar el anticipo «Árbol 10 +3». El desbloqueo sobrevive a reiniciar con prestigio y a continuar. Reconocer el hito en partidas viejas aunque ya se hayan gastado todas las medallas. Probar teclado y botón lateral reasignado, con y sin relato. Revisar [interface.gd](../scripts/interface.gd) y [brizno_prestige.gd](../tests/brizno_prestige.gd).
-- [ ] **Saldo fijo**. Reservar ancho para diez dígitos con separadores de miles y un espacio propio para el incremento temporal. Conservar la gota que muestra el progreso fraccionario. Probar al pasar de 999 a 1.000, recibir varias ganancias seguidas y dejar que se desvanezcan. El anclaje y los bordes deben quedar quietos. **Mantener la palabra «Savia» y su traducción.** Evaluar en otra revisión si basta el icono.
-- [ ] **Ficha que crece al comprar**. En el video `20261221-1016-21.9035360.mp4`, entre 2,07 y 2,22 s, zoom al 400 %, Daño por flecha sube de 2/10 a 3/10, el saldo pasa de 17 a 3 y aparece «Faltan 18 de savia» con espacio vertical sobrante. Revisar `_update_offer()` y [atlas_detail.gd](../scripts/atlas_detail.gd) en `place()` y `reset_size()`. Comprobar si se mide antes del ajuste de líneas. Fijar ancho, medir el contenido final y mantener el anclaje al nodo. Repetir al comprar, devolver, cambiar el foco y llegar al máximo a 100 % y 400 %. Solo pueden crecer las líneas que requiere el contenido.
-- [ ] **Separadores**. Retirar los puntos centrados Unicode U+2022 y U+00B7 usados para separar datos de interfaz en español e inglés. Usar agrupación, espacio y jerarquía. Mantener la puntuación numérica. Revisar inicio, pausa, ajustes, juego, cartas, resúmenes, diálogos, Atlas, prestigio y final.
+- [x] **Vidriera del alba**. Es el árbol donde se invierten las medallas de prestigio. En 0.21 se puede abrir desde el primer árbol. Antes de la introducción, interactuar con Brizno debe ir al relato disponible o a su interacción habitual. Ocultar también atajos y accesos secundarios. Desbloquear desde el hito de presentación, hoy tras romper el 10 y resolver la carta. Eliminar el anticipo «Árbol 10 +3». El desbloqueo sobrevive a reiniciar con prestigio y a continuar. Reconocer el hito en partidas viejas aunque ya se hayan gastado todas las medallas. Probar teclado y botón lateral reasignado, con y sin relato. Revisar [interface.gd](../scripts/interface.gd) y [brizno_prestige.gd](../tests/brizno_prestige.gd).
+- [x] **Saldo fijo**. Reservar ancho para diez dígitos con separadores de miles y un espacio propio para el incremento temporal. Conservar la gota que muestra el progreso fraccionario. Probar al pasar de 999 a 1.000, recibir varias ganancias seguidas y dejar que se desvanezcan. El anclaje y los bordes deben quedar quietos. **Mantener la palabra «Savia» y su traducción.** Evaluar en otra revisión si basta el icono.
+- [x] **Ficha que crece al comprar**. En el video `20261221-1016-21.9035360.mp4`, entre 2,07 y 2,22 s, zoom al 400 %, Daño por flecha sube de 2/10 a 3/10, el saldo pasa de 17 a 3 y aparece «Faltan 18 de savia» con espacio vertical sobrante. Revisar `_update_offer()` y [atlas_detail.gd](../scripts/atlas_detail.gd) en `place()` y `reset_size()`. Comprobar si se mide antes del ajuste de líneas. Fijar ancho, medir el contenido final y mantener el anclaje al nodo. Repetir al comprar, devolver, cambiar el foco y llegar al máximo a 100 % y 400 %. Solo pueden crecer las líneas que requiere el contenido.
+- [x] **Separadores**. Retirar los puntos centrados Unicode U+2022 y U+00B7 usados para separar datos de interfaz en español e inglés. Usar agrupación, espacio y jerarquía. Mantener la puntuación numérica. Revisar inicio, pausa, ajustes, juego, cartas, resúmenes, diálogos, Atlas, prestigio y final.
 
 ### Prueba de sonido
 
@@ -182,25 +184,25 @@ Con esa prioridad, el salto en el 11 baja de **58 a 29 compras adicionales**. En
 
 ### Indicaciones y Atlas
 
-- [ ] Para los avisos verdes como «Recogé el atado al caer», probar una indicación compacta con icono de atado, contraste y margen fijo. Evitar tapar la mira, el arco o el objeto que debe recoger el jugador. Comprobar que se retira al completar la acción.
-- [ ] En [impact_numbers.gd](../scripts/impact_numbers.gd) quitar «Lluvia» sobre las cifras de daño normal y crítico de los impactos que caen desde arriba. Mantener número, diferenciación visual y nombre de la mejora en el Atlas.
-- [ ] Al completar 143/143, integrar el dibujo del arco al fondo. En [upgrade_map.gd](../scripts/upgrade_map.gd) se pintan explícitamente el rectángulo crema y su borde en el tema Nogal (`draw_rect(mat…)`). Retirar ambos y adaptar el contraste del trazo. Verificar ambos temas, zoom, cambio de tamaño, reapertura y «Ver mejoras».
+- [x] Para los avisos verdes como «Recogé el atado al caer», probar una indicación compacta con icono de atado, contraste y margen fijo. Evitar tapar la mira, el arco o el objeto que debe recoger el jugador. Comprobar que se retira al completar la acción.
+- [x] En [impact_numbers.gd](../scripts/impact_numbers.gd) quitar «Lluvia» sobre las cifras de daño normal y crítico de los impactos que caen desde arriba. Mantener número, diferenciación visual y nombre de la mejora en el Atlas.
+- [x] Al completar 143/143, integrar el dibujo del arco al fondo. En [upgrade_map.gd](../scripts/upgrade_map.gd) se pintan explícitamente el rectángulo crema y su borde en el tema Nogal (`draw_rect(mat…)`). Retirar ambos y adaptar el contraste del trazo. Verificar ambos temas, zoom, cambio de tamaño, reapertura y «Ver mejoras».
 
 ### Semillas aladas
 
 Son tres blancos que caen y dejan flechas al acertarles. La indicación es que se vean mejor, salgan al menos desde la altura del árbol, exploten y dejen atados separados con **diez veces más munición**.
 
-- [ ] En [clearing.gd](../scripts/clearing.gd), probar tamaño ×1,5, contorno oscuro y halo ligero. Hacer coincidir modelo y colisión. Sustituir los 4,05 m iniciales fijos por la altura de la copa actual y comparar con 15 % por encima. Comprobar visibilidad y tiempo para apuntar en árboles bajos y altos.
-- [ ] Dispersar dos o tres atados accesibles por acierto. Repartir el premio entre ellos. Hoy los tres aciertos dan 4 + 4 + 16 contando el bono de pleno. Deben dar **40 + 40 + 160 = 240** en total. Verificar uno, dos y tres aciertos. Con un carcaj de 56, lo que no entra debe seguir en el suelo.
-- [ ] Revisar identificadores, posiciones, recogida parcial y persistencia de `seed_drops` en la partida, el claro y el guardado. Probar continuar con restos previos y durante otra oleada. Medir aparte cuánto sustituye a la producción del taller.
+- [x] En [clearing.gd](../scripts/clearing.gd), probar tamaño ×1,5, contorno oscuro y halo ligero. Hacer coincidir modelo y colisión. Sustituir los 4,05 m iniciales fijos por la altura de la copa actual y comparar con 15 % por encima. Comprobar visibilidad y tiempo para apuntar en árboles bajos y altos.
+- [x] Dispersar dos o tres atados accesibles por acierto. Repartir el premio entre ellos. En 0.21 los tres aciertos daban 4 + 4 + 16 contando el bono de pleno. Deben dar **40 + 40 + 160 = 240** en total. Verificar uno, dos y tres aciertos. Con un carcaj de 56, lo que no entra debe seguir en el suelo.
+- [x] Revisar identificadores, posiciones, recogida parcial y persistencia de `seed_drops` en la partida, el claro y el guardado. Probar continuar con restos previos y durante otra oleada. Medir aparte cuánto sustituye a la producción del taller.
 
 ### Árbol 15, La Horquilla
 
 Las tres bifurcaciones lanzan pares de brotes cada 5,7 s. Acertar un brote transmite el doble del daño de un impacto directo al tronco. Con tres directos y nueve impactos de lluvia de potencia comparable, duplicar uno aporta apenas alrededor del 8 % adicional a esa suelta. En una ráfaga observada se hicieron 838.177 de daño en 23 s, unos **36.442 de daño/s**.
 
-- [ ] Mantener bifurcaciones y trayectorias. Probar borde más claro, pulso breve al salir y destello que recorra la rama al acertar. Revisar [fork_wave.gd](../scripts/fork_wave.gd), el claro y la resolución del impacto.
-- [ ] Probar por brote un premio equivalente a 1 y a 1,5 s de daño sostenido del equipo contra el tronco, con tope de 4 % y 5 % de la vida máxima respectivamente. Estimar con el equipo al salir el brote, excluyendo premios previos y tiempos de ahorro. Evitar que varios proyectiles cobren dos veces el mismo brote.
-- [ ] Comparar apuntar al tronco con desviarse a los brotes usando el mismo equipo y reserva. El acierto tiene que compensar el tiempo de apuntar y ser visible en la barra de vida. Verificar que se pueda superar el jefe concentrándose en el tronco.
+- [x] Mantener bifurcaciones y trayectorias. Probar borde más claro, pulso breve al salir y destello que recorra la rama al acertar. Revisar [fork_wave.gd](../scripts/fork_wave.gd), el claro y la resolución del impacto.
+- [x] Probar por brote un premio equivalente a 1 y a 1,5 s de daño sostenido del equipo contra el tronco, con tope de 4 % y 5 % de la vida máxima respectivamente. Estimar con el equipo al salir el brote, excluyendo premios previos y tiempos de ahorro. Evitar que varios proyectiles cobren dos veces el mismo brote.
+- [x] Comparar apuntar al tronco con desviarse a los brotes usando el mismo equipo y reserva. El acierto tiene que compensar el tiempo de apuntar y ser visible en la barra de vida. Verificar que se pueda superar el jefe concentrándose en el tronco.
 
 ### Cartas de los árboles 5, 10 y 15
 
@@ -212,8 +214,8 @@ En las cuatro primeras elecciones se eligió daño tres veces y cadencia una. Pr
 | 10 | **Carcaj profundo** añade 24 de capacidad. **Hojas imantadas** amplía dos metros la recogida. **Aliento largo** suma dos segundos antes de perder la racha. |
 | 15 | **Corteza viva** aumenta un 20 % el daño directo. **Pulso de liebre** aumenta un 50 % la cadencia. **Ojo de búho** suma 0,5 al multiplicador de daño por acertar la zona vulnerable. |
 
-- [ ] En `prepare_gifts()` garantizar tres elecciones válidas por pantalla. Si falta el taller en el 5, ofrecer Carcaj profundo en lugar de Manantial. En el 10 excluir la elegida en el 5 y Aliento largo si falta el combo. Completar las vacantes con cartas de apoyo que el jugador dejó pasar en el 5, o con Manantial si ya hay taller. Conservar ofertas guardadas, efectos y pictogramas en ambos idiomas.
-- [ ] Repetir los árboles 5 a 11 sin la carta de daño inicial. Medir tiempo hasta el primer prestigio, vaciados, excedentes y cuánto se aprovecha de la nueva cosecha. Probar una sola recompensa por árbol aunque tenga varias partes.
+- [x] En `prepare_gifts()` garantizar tres elecciones válidas por pantalla. Si falta el taller en el 5, ofrecer Carcaj profundo en lugar de Manantial. En el 10 excluir la elegida en el 5 y Aliento largo si falta el combo. Completar las vacantes con cartas de apoyo que el jugador dejó pasar en el 5, o con Manantial si ya hay taller. Conservar ofertas guardadas, efectos y pictogramas en ambos idiomas.
+- [x] Repetir los árboles 5 a 11 sin la carta de daño inicial. Medir tiempo hasta el primer prestigio, vaciados, excedentes y cuánto se aprovecha de la nueva cosecha. Probar una sola recompensa por árbol aunque tenga varias partes.
 
 ## Después de la demo
 

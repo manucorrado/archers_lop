@@ -1,2 +1,3 @@
 scenarios/*.json text eol=lf
 results/comparacion.csv text eol=lf
+results/ajustes-021.csv text eol=lf

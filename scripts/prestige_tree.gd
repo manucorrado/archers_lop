@@ -39,7 +39,7 @@ func build(effects: Dictionary, allocation: Array, available: int, price: int,
 			("Need medals" if english else "Faltan medallas") if locked else ("Available" if english else "Disponible"))
 		if preview:
 			hint = ("Active" if english else "Activa") if active else ("Choose on reset" if english else "Elegí al reiniciar")
-		button.accessibility_name = "%s · %s · %d %s" % [button.text, hint, price, "medals" if english else "medallas"]
+		button.accessibility_name = "%s, %s, %d %s" % [button.text, hint, price, "medals" if english else "medallas"]
 		# The label and price are already visible. Keep long status text for screen readers.
 		if active and not preview:
 			button.tooltip_text = "Refund" if english else "Devolver"

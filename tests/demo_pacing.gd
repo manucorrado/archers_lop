@@ -38,14 +38,18 @@ class ReservePilot extends Pilot:
 		super(route)
 		plan.erase("wheel")
 		plan.insert(2, "wheel")
+		# With offensive cards held until tree 15, earn four shots/s at
+		# tree 9 by buying five 12% rate levels for the 2.5/s recurve.
+		for i in 4:
+			plan.remove_at(plan.rfind("rate"))
+			plan.insert(plan.find("recurve") + 1, "rate")
 		if use_combo:
 			plan.insert(plan.find("crit"), "combo")
 
 	func prepare() -> bool:
 		if not simulate("dano_con_apoyo", 8) or not run.next_knot():
 			return false
-		row = {"route": "dano_con_apoyo", "buys": [], "spent": 0, "walking_s": 0.0,
-			"empty_s": 0.0, "saving_s": 0.0}
+		row = _start_row("dano_con_apoyo")
 		_visit_shop(9)
 		_walk(Clearing.WORKSHOP_LANDINGS[0])
 		return failure.is_empty() and run.rank_of("combo") == int(use_combo)
@@ -150,8 +154,8 @@ func _whole_tree(use_combo: bool) -> int:
 	Input.action_release("shoot")
 	print("N9 combo=%s stock=%d volleys=%d arrows=%d collected=%d max_gap_frames=%d elapsed=%.3fs peak=%.2f" % [
 		use_combo, stock, volleys, run.shots - first, run.collected - collected, max_gap, run.elapsed - start, run.max_combo])
-	var expected_gap := ceili(Engine.physics_ticks_per_second * run.shot_interval())
-	var passed := run.hp == 0 and uninterrupted and max_gap == expected_gap and run.collected > collected
+	var expected_gap := ceili(Engine.physics_ticks_per_second * run.shot_interval() - 0.000001)
+	var passed := run.hp == 0 and uninterrupted and max_gap == expected_gap and max_gap == 15 and run.collected > collected
 	await TestAudio.drain(game)
 	game.queue_free()
 	await process_frame

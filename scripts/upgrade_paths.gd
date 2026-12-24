@@ -168,6 +168,20 @@ const SEED_NODE := "wheel_step_11"
 # the outer arrow and quiver branches, with smaller relative steps at the rim.
 const OUTER_COSTS := [8_000, 80_000, 800_000, 8_000_000, 24_000_000, 45_000_000, 70_000_000, 95_000_000]
 const GEAR_COSTS := [1_800, 2_600, 3_600, 4_800, 6_200]
+# Trial C only. Leave the automatic connectors used before tree 11 in the
+# four recorded openings at their original prices.
+const TRIAL_COSTS := [200_000, 500_000, 1_300_000, 3_000_000, 6_000_000,
+	13_000_000, 22_000_000, 36_000_000, 52_000_000, 68_800_000]
+const TRIAL_EXCEPTIONS := ["damage_step_03", "damage_step_04", "damage_step_18", "damage_step_19",
+	"rate_step_20", "rate_step_28", "wheel_step_04", "wheel_step_23", "wheel_step_24"]
+# D keeps the whole nine-bearing opening. Ten other connectors near the
+# center were unused in all four recorded openings and can move later.
+const TRIAL_D_INNER := ["damage_step_13", "damage_step_14", "damage_step_15", "damage_step_16",
+	"rate_step_08", "rate_step_11", "rate_step_12", "rate_step_17", "wheel_step_12", "wheel_step_13"]
+# Indexed by depth, starting at one. The outermost point balances the total
+# exactly, including the quarter-price bearings and the protected nodes.
+const TRIAL_D_COSTS := [2_000, 50_000, 500_000, 700_000, 1_100_000, 1_300_000, 1_600_000,
+	2_000_000, 3_800_000, 7_600_000, 14_000_000, 47_000_000, 65_000_000, 78_772_111]
 const COSTS := {
 	"damage": [0, 9, 14, 21, 31, 46, 69, 104, 156, 1600],
 	"rate": [14, 21, 32, 48, 71, 107, 160, 240, 359, 539],
@@ -203,7 +217,22 @@ static func position_of(id: String) -> Vector2:
 	var vertex: Array = VERTICES[id]
 	return Vector2(vertex[0], vertex[1])
 
-static func build_tree() -> Dictionary:
+static func build_tree(trial_prices := false) -> Dictionary:
+	return _build_tree("C" if trial_prices else "B")
+
+static func build_trial_d() -> Dictionary:
+	return _build_tree("D")
+
+static func _uses_trial_price(schedule: String, id: String, level: int) -> bool:
+	if schedule == "B" or id in TRIAL_EXCEPTIONS:
+		return false
+	if schedule == "D":
+		if id in ["wheel_step_06", "wheel_step_07", "wheel_step_08", "wheel_step_09"]:
+			return false
+		return level >= 5 or id in TRIAL_D_INNER
+	return level >= 5
+
+static func _build_tree(schedule: String) -> Dictionary:
 	var tree := {}
 	var depth := {}
 	for id: String in VERTICES:
@@ -213,6 +242,9 @@ static func build_tree() -> Dictionary:
 		var costs: Array
 		if COSTS.has(id):
 			costs = COSTS[id]
+		elif _uses_trial_price(schedule, id, level):
+			var price: int = TRIAL_D_COSTS[level - 1] if schedule == "D" else TRIAL_COSTS[level - 5]
+			costs = [int(price * 0.25) if family(id) == "wheel_step" else price]
 		elif level >= 7:
 			var outer := GEAR_COSTS if family(id) == "wheel_step" else OUTER_COSTS
 			costs = [outer[level - 7]]

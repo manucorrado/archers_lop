@@ -1,6 +1,6 @@
 extends RefCounted
 ## A pair leaves one fork every cycle. The serial prevents an old arrow from
-## claiming a new pair. Only the clock and the two consumed bits need saving.
+## claiming a new pair. Rewards are fixed when each sprout appears.
 const FIRST := 1.25
 const PERIOD := 5.7
 const DELAY := 0.35
@@ -11,6 +11,7 @@ const IDS := ["sprout_left", "sprout_right"]
 
 var time := 0.0
 var taken := 0
+var rewards := [0, 0]
 
 
 func serial() -> int:
@@ -27,6 +28,7 @@ func tick(delta: float) -> void:
 	time += delta
 	if previous != serial():
 		taken = 0
+		rewards.fill(0)
 
 
 func active(index: int) -> bool:
@@ -42,7 +44,7 @@ func hit(id: String, wave: int) -> bool:
 
 
 func save_state() -> Dictionary:
-	return {"time": time, "taken": taken}
+	return {"time": time, "taken": taken, "rewards": rewards.duplicate()}
 
 
 func restore_state(data: Variant) -> bool:
@@ -50,6 +52,13 @@ func restore_state(data: Variant) -> bool:
 		return false
 	if not is_finite(data.time) or data.time < 0 or data.taken < 0 or data.taken > 3:
 		return false
+	var saved = data.get("rewards", [0, 0])
+	if not saved is Array or saved.size() != 2:
+		return false
+	for reward in saved:
+		if not reward is int or reward < 0:
+			return false
+	rewards = saved.duplicate()
 	time = data.time
 	taken = data.taken
 	return true

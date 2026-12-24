@@ -1,6 +1,49 @@
 # Archers Lop · Ritmo hasta el árbol 20
 
-**Decisión posterior a la partida del 21 de diciembre.** El autor acepta la duración de la partida (1 h 06 min 19 s con el juego en foco). Las esperas fueron deliberadas para sostener el ritmo de tiro. El [plan para el próximo desarrollo](plan-ajustes-demo-021.md) propone medir primero el disparo triple, que lanzará tres proyectiles por una flecha, y después los precios. Los ensayos de abajo conservan sus condiciones originales. Las dos horas dejaron de ser un requisito de la demo.
+## Ensayo 0.23.0 · 24 de diciembre de 2026
+
+**Para jugar en el equipo de desarrollo**, abrí [Daño](../tests/windows/Jugar-dano.cmd) y priorizá el arco. Después probá [Producción](../tests/windows/Jugar-produccion.cmd) y priorizá el taller, que fabrica flechas y las reparte por el claro. Los dos perfiles empiezan con las mismas reglas y semilla. Vos elegís las compras. Cerrá el juego antes de cambiar. Para retomar, abrí el mismo acceso y elegí **Continuar**. Cada partida deja un registro privado en `build/ensayo-demo/<perfil>/local/partida.jsonl`. No hace falta copiarlo ni enviarlo.
+
+Importa saber cuándo decidiste esperar, si la compra cambió tu manera de jugar, en qué momento te cansó el sonido y qué hiciste frente al árbol 11. La partida del 21 duró 1 h 06 min 19 s con el juego en foco y el autor aceptó esa duración. Las dos horas dejaron de ser un requisito. Los tiempos siguientes son mediciones de pruebas con Godot 4.7.2 a 60 pasos por segundo.
+
+### Munición y compras
+
+- **El disparo triple** lanza tres proyectiles por una sola flecha desde el desbloqueo. En el árbol 9, con reserva de 310 y cuatro sueltas por segundo, el combate con colisiones reales mantuvo intervalos de hasta 15 cuadros. Hicieron falta 40 sueltas en 9,95 s o 31 en 7,70 s con Buena racha, que aumenta el daño por aciertos consecutivos. [Prueba del árbol 9](../tests/demo_pacing.gd)
+- **Las cartas**, que dan ventajas hasta el próximo reinicio, ofrecen apoyo al romper los árboles 5 y 10 y daño al romper el 15. Al elegir Cosecha abundante en el 5 caen **64 flechas** por cada árbol posterior. Del 5 al 11, la ruta de daño y apoyo pasó de 38 vaciados con la carta de velocidad anterior a 26 con 64 flechas y 23 con 80. Recogió 360 de 424 y 477 de 520 respectivamente. La ruta que prioriza producción recogió solo 8 en ambos casos. Se eligió 64 para el ensayo. [Comparación de cartas y blancos](../tests/compare_rewards.gd)
+- **Precios.** Se mantienen los de 0.21. En las [cuatro comparaciones de E y F](../practice/results/ajustes-021.md#prueba-de-precios-con-las-cartas-de-023), F reduce la mayor tanda de 76 a 39 compras pero alarga el recorrido entre el 3,3 % y el 9,5 %. Si el piloto prioriza producción y espera al siguiente árbol para volver a comprar, puede pasar 13 min 29 s sin una compra útil en el 11. Conviene observar si una persona decide volver a comprar o reiniciar.
+
+### Árbol 11
+
+En la simulación que prioriza producción, volver a comprar durante el combate en cuanto se juntan 9.600 de savia, la moneda de la vuelta, redujo el tiempo del árbol 11 de **13 min 41 s a 3 min 27 s**. Bastó comprar Arco largo, que sube el daño base a 22, y Lluvia de flechas, que suma tres impactos desde arriba por cada proyectil directo. La prueba mantiene idénticos los primeros diez árboles. [Datos y límites de la comparación](../practice/results/ajustes-021.md#prueba-de-precios-con-las-cartas-de-023)
+
+### Árbol 15
+
+Los **brotes móviles** son blancos opcionales que transmiten daño al árbol. En la campaña, acertar uno suma un segundo de daño sostenido del equipo, hasta el 4 % de la vida máxima. Se midió con el mismo equipo, 675 flechas en el puesto 3 y 56 en el carcaj, sin preparación adicional. Desviar la mira cuesta 0,4 s en esta prueba. Ningún intento se quedó sin munición.
+
+| Objetivo y regla | Combate | Brotes acertados / intentados |
+|---|---:|---:|
+| Solo tronco | 91,73 s | Sin intentos |
+| Brotes con impacto doble de 0.22 | 103,62 s | 19 / 37 |
+| Brotes con 1 s de daño, tope 4 % | 80,17 s | 15 / 29 |
+| Brotes con 1,5 s de daño, tope 5 % | 70,67 s | 14 / 26 |
+
+La opción de 1 s ya compensa el desvío y permite ganar apuntando solo al tronco. La barra de vida se actualizó en el primer premio. La alternativa de 1,5 s sigue disponible para comparar. Las vueltas guardadas antes de 0.23 conservan sus reglas de brotes y cartas hasta reiniciar.
+
+### Árbol 20
+
+El **prestigio** permite reiniciar con una ventaja permanente. En la simulación se reinició tras el 10 con Daño del arco +50 %, que potencia cada flecha. Atados abundantes aumenta los envíos del taller de tres a seis y después a nueve flechas. Se pudo comprar el primer nivel al entrar al 12 y el segundo al entrar al 16. [Prueba de abastecimiento](../tests/late_supply_pacing.gd)
+
+| Probar el árbol 20 en Windows | Combate | Caminando | Carcaj vacío | Espera inmóvil por munición |
+|---|---:|---:|---:|---:|
+| [3 por envío](../build/itch/0.23.0/Probar-atados-base.cmd) | 297,67 s | 241,21 s | 116,10 s | 0 s |
+| [6 por envío](../build/itch/0.23.0/Probar-atados-intermedio.cmd) | 75,40 s | 10,33 s | 2,50 s | 0 s |
+| [9 por envío](../build/itch/0.23.0/Probar-atados-comprados.cmd) | 75,92 s | 11,07 s | 2,59 s | 0 s |
+
+El primer nivel elimina casi toda la caminata en esta ruta. El segundo queda opcional. Con ambos niveles, el recorrido simulado hasta el 20, incluida la subida inicial al 10, tarda 32 min 14 s. Los accesos de esta tabla restauran el escenario inicial al abrir. Para conservar el intento usá [Continuar](../build/itch/0.23.0/Continuar/).
+
+## Historial de ensayos
+
+Los ensayos de abajo conservan sus condiciones originales. [Plan de ajustes tras la partida del 21](plan-ajustes-demo-021.md)
 
 ## Ensayo 0.21.0 · Tres tamaños de envío
 

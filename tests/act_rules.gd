@@ -38,6 +38,7 @@ func _expect(condition: bool, description: String) -> void:
 func _test_build_and_combo() -> void:
 	var run := Run.new()
 	for i in 6:
+		run.begin_volley()
 		run.note_shot()
 		run.manual_impact("body", run.damage(), run.damage(true), 0)
 	_expect(run.sap == 6 and run.hp == 100, "Six 10-damage arrows earn six of the first combat budget")
@@ -188,22 +189,24 @@ func _test_encounters() -> void:
 	_expect(run.seeds[0].duration != run.seeds[1].duration and run.seeds[1].duration != run.seeds[2].duration,
 		"The three falls have individual durations")
 	impact = run.manual_impact("seed_0", run.damage(), run.damage(true), run.event_serial)
-	_expect(impact.hit and impact.direct == 0 and run.seed_drops.seed_0 == 4, "A seed drops a physical bundle")
+	_expect(impact.hit and impact.direct == 0 and run.seed_drops == {"seed_0": 20, "seed_0_outer": 20},
+		"A seed scatters forty arrows in two distinct bundles")
 	_expect(not run.manual_impact("seed_0", 10, 15, run.event_serial).hit, "A second hit cannot collect the same reward")
 	run.arrows = run.capacity() - 1
-	_expect(run.collect_seeds("seed_0") == 1 and run.seed_drops.seed_0 == 3, "Partial collection leaves the remainder")
+	_expect(run.collect_seeds("seed_0") == 1 and run.seed_drops.seed_0 == 19, "Partial collection leaves the remainder")
 	var restored := Run.new()
 	_expect(restored.restore_state(run.save_state()), "An active event can be restored")
 	_expect(restored.save_state() == run.save_state(), "RNG, event, combo and drops survive restore")
 	var full := Run.new()
 	full.restore_state(restored.save_state())
 	var token := full.event_serial
-	_expect(full.manual_impact("seed_1", 10, 15, token).hit and full.seed_drops.seed_1 == 4,
-		"The second hit adds its own four arrows")
-	_expect(full.manual_impact("seed_2", 10, 15, token).hit and full.seed_drops.seed_2 == 16
-		and full.snapshot().seed_bonus == 24 and full.seeds.is_empty(), "Three successful hits double all three drops exactly once")
+	_expect(full.manual_impact("seed_1", 10, 15, token).hit and full.seed_drops.seed_1 == 20
+		and full.seed_drops.get("seed_1_outer") == 20, "The second hit adds forty arrows")
+	_expect(full.manual_impact("seed_2", 10, 15, token).hit and full.seed_drops.seed_2 == 80
+		and full.seed_drops.get("seed_2_outer") == 80 and full.snapshot().seed_bonus == 240
+		and full.seeds.is_empty(), "The third hit includes the entire harvest bonus exactly once")
 	_expect(not full.manual_impact("seed_2", 10, 15, token).hit, "A late volley never repeats the completion bonus")
-	_expect(full.collect_seeds("seed_2") == 0 and full.seed_drops.seed_2 == 16, "Even the complete harvest waits for quiver space")
+	_expect(full.collect_seeds("seed_2") == 0 and full.seed_drops.seed_2 == 80, "Even the complete harvest waits for quiver space")
 	var old := restored.save_state()
 	old.erase("seed_hits")
 	old.erase("last_seed_bonus")
@@ -228,12 +231,13 @@ func _test_encounters() -> void:
 	_expect(missed.seeds.size() == 1 and missed.seed_hits == 1 and missed.event_remaining > 0,
 		"The fast seed lands while the slower seed is still hittable")
 	var remaining_id: String = missed.seeds[0].id
-	_expect(missed.manual_impact(remaining_id, 10, 15, token).hit and missed.seed_drops[remaining_id] == 4
-		and missed.snapshot().seed_bonus == 0, "Two hits and a miss pay eight arrows before collection")
+	_expect(missed.manual_impact(remaining_id, 10, 15, token).hit and missed.seed_drops[remaining_id] == 20
+		and missed.seed_drops.get(remaining_id + "_outer") == 20
+		and missed.snapshot().seed_bonus == 0, "Two hits and a miss pay eighty arrows before collection")
 	var refund := Run.new()
 	refund.restore_state(restored.save_state())
 	_expect(refund.buy("refund") and refund.refund(Run.Paths.SEED_NODE) and refund.seeds.is_empty()
-		and refund.seed_drops.seed_0 == 3 and not refund.manual_impact("seed_1", 10, 15, token).hit,
+		and refund.seed_drops.seed_0 == 19 and not refund.manual_impact("seed_1", 10, 15, token).hit,
 		"Refunding closes the active wave and keeps already earned physical drops")
 	run.tick(11)
 	restored.tick(11)
@@ -352,10 +356,12 @@ func _test_empty_return() -> void:
 	run.workshop_stock = 1
 	run.observe_workshop_visit(true)
 	run.collect(true)
+	run.begin_volley()
 	run.note_shot()
 	run.observe_workshop_visit(true)
 	run.workshop_stock = 1
 	run.collect(true)
+	run.begin_volley()
 	run.note_shot()
 	var restored := Run.new()
 	restored.restore_state(run.save_state())
@@ -588,6 +594,7 @@ func _test_precise_and_steady() -> void:
 	_expect(is_equal_approx(run.combo, 1.5) and is_equal_approx(run.combo_grace, 3.5), "An aimed hit with the combo node earns twice the streak gain and longer grace")
 	var saw_critical := false
 	var saw_normal := false
+	run.arrows = 82
 	for i in 80:
 		run.tick(1.0)
 		run.begin_volley()
@@ -660,6 +667,8 @@ func _test_dark_timber_acts() -> void:
 	old.tenth_entry = {"sap": 1200, "ranks": {}, "paid_prices": {}, "bow": "branch", "gift": "D04"}
 	var checkpoint := old.save_state()
 	checkpoint.erase("later_gifts")
+	checkpoint.erase("gift_trial")
+	checkpoint.erase("fork_trial")
 	var run := Run.new()
 	_expect(run.restore_state(checkpoint) and run.at_act_summary() and run.next_knot(),
 		"An existing ten-target ending continues directly to target 11")

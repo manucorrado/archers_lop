@@ -112,6 +112,9 @@ func _resume_play() -> void:
 
 
 func _set_view(next: String) -> void:
+	if next == "brizno" and not run.prestige_introduced():
+		_begin_dialogue()
+		return
 	if next in ["play", "shop"] and not run.gift_offer.is_empty():
 		next = "gift"
 	view = next
@@ -229,11 +232,14 @@ func _equip(id: String) -> void:
 
 
 func _begin_dialogue() -> void:
-	if view != "brizno" or hud.submenu != "prestige":
+	var visiting := view == "brizno" and hud.submenu == "prestige"
+	if not visiting and not (view == "play" and clearing.is_near_brizno(archer.position)):
 		return
 	if dialogue.begin(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked()):
 		_set_view("dialogue")
 		_save_campaign()
+	elif not visiting:
+		hud.notify("Sin relatos por ahora", "No stories right now")
 
 
 func _advance_dialogue() -> void:
@@ -281,7 +287,9 @@ func _physics_process(delta: float) -> void:
 			_next_knot()
 	elif wants_branch and branch_wait <= 0:
 		_strike()
-	elif wants_shot and shot_wait <= 0:
+	# Subtracting fifteen ticks from 0.25 s can leave a fraction of a
+	# nanosecond. Don't charge an extra frame for exact multiples of delta.
+	elif wants_shot and shot_wait <= 1e-9:
 		_shoot()
 	wants_branch = false
 	wants_shot = false
@@ -304,13 +312,12 @@ func _flush_checkpoint() -> void:
 
 
 func _shoot() -> void:
-	if run.arrows == 0:
+	var count := run.begin_volley()
+	if count == 0:
 		shot_wait = 0.5
 		archer.play_cue("empty")
 		return
 	shot_wait = run.shot_interval()
-	run.begin_volley()
-	var count := mini(run.arrows, run.volley_size())
 	# The first arrow's lifetime shot number identifies this release across saves.
 	# Its arrows share a running display total even when they land on different frames.
 	var volley := {"id": run.shots + 1, "amount": 0, "combo_gain": 0.0}
@@ -347,6 +354,7 @@ func _shoot() -> void:
 
 
 func _call_arrow_rain(arrow: Dictionary) -> void:
+	run.secondary_shots += RAIN_OFFSETS.size()
 	var start: Vector3 = arrow.origin.lerp(arrow.end, 0.55)
 	var damage := run.rain_damage()
 	for i in RAIN_OFFSETS.size():
@@ -392,7 +400,7 @@ func _land_arrow_rain(hits: Array[Dictionary]) -> void:
 	if damage > 0:
 		hud.show_sap_earned(run.sap - balance)
 		if run.hp == 0 or milestone != _boss_milestone():
-			_after_damage(milestone, false)
+			_after_damage(milestone)
 
 
 func _land_shot(flight: Dictionary) -> void:
@@ -404,7 +412,7 @@ func _land_shot(flight: Dictionary) -> void:
 			hud.show_sap_earned(run.sap - balance)
 			hud.show_damage(effective, flight.end, "sentinel")
 			clearing.hit_feedback(flight.end)
-			_after_damage(milestone, false)
+			_after_damage(milestone)
 		return
 	var outcome := run.manual_impact(flight.id, flight.damage, flight.weak_damage, flight.serial, flight.get("volley", {}))
 	if not outcome.hit:
@@ -420,7 +428,10 @@ func _land_shot(flight: Dictionary) -> void:
 					drop.end = clearing.target_center("body")
 	hud.hit_marker()
 	hud.show_sap_earned(run.sap - balance)
-	clearing.hit_feedback(flight.end)
+	if flight.id.begins_with("seed_") and not run.legacy_seeds:
+		clearing.seed_burst(flight.id)
+	else:
+		clearing.hit_feedback(flight.end)
 	if outcome.direct > 0:
 		var source := "critical" if flight.get("critical", false) else ("weak" if outcome.weak_spot else "manual")
 		if flight.has("volley"):
@@ -440,7 +451,7 @@ func _land_shot(flight: Dictionary) -> void:
 		clearing.play_spark(clearing.target_center(outcome.spark_target))
 		hud.show_damage(outcome.spark, clearing.target_center(outcome.spark_target), "spark")
 	archer.play_cue("hit" if flight.id.begins_with("seed_") else "arrow_impact")
-	_after_damage(milestone, false)
+	_after_damage(milestone)
 
 
 func _strike() -> void:
@@ -460,6 +471,8 @@ func _strike() -> void:
 	var damage := run.strike_part(4, id)
 	if damage > 0:
 		archer.play_cue("branch_hit")
+		if run.hp > 0:
+			archer.play_cue("branch_wood")
 	hud.show_sap_earned(run.sap - balance)
 	hud.show_damage(damage, point, "branch")
 	clearing.hit_feedback(point)
@@ -475,17 +488,14 @@ func _boss_milestone() -> int:
 	return 2 if run.left_hp == 0 or run.right_hp == 0 else 1
 
 
-func _after_damage(previous_milestone: int, personal_hit := true) -> void:
+func _after_damage(previous_milestone: int) -> void:
 	var milestone := _boss_milestone()
 	if run.hp == 0:
 		break_wait = Clearing.BREAK_DURATION
 		archer.play_cue("break")
 		clearing.break_feedback()
-	else:
-		if personal_hit:
-			archer.play_cue("hit")
-		if run.stage == 10 and floori(milestone / 3.0) != floori(previous_milestone / 3.0):
-			clearing.play_encounter_cue("core_%d" % run.core_phase)
+	elif run.stage == 10 and floori(milestone / 3.0) != floori(previous_milestone / 3.0):
+		clearing.play_encounter_cue("core_%d" % run.core_phase)
 	_sync_piles()
 	if run.hp == 0 or previous_milestone != milestone:
 		# Record the complete step including the other arrows landing on this tick.
@@ -507,7 +517,10 @@ func _next_knot() -> void:
 	if not run.next_knot():
 		return
 	if run.stage == 15 and hud.options.first_steps:
-		hud.notify("Brotes en la copa · Daño ×2", "Sprouts overhead · Damage ×2")
+		if run.fork_trial > 0:
+			hud.notify("Apuntá a los brotes de la copa para hacer daño extra", "Hit the sprouts overhead for bonus damage")
+		else:
+			hud.notify("Brotes en la copa    Daño ×2", "Sprouts overhead    Damage ×2")
 	_sync_piles()
 	checkpoint_due = true
 
@@ -525,7 +538,7 @@ func _continue_act() -> void:
 	_redraw_world()
 	_set_view("play")
 	if run.stage == 6 and hud.options.first_steps:
-		hud.notify("Diana temporal · Más daño", "Timed bullseye · Bonus damage")
+		hud.notify("Diana temporal    Más daño", "Timed bullseye    Bonus damage")
 
 
 func _collect_nearby() -> bool:
@@ -617,12 +630,15 @@ func _change_upgrade(id: String, refund: bool) -> void:
 	if not refund:
 		match id:
 			"combo":
-				hud.notify("Combo · Hasta +50 % de daño", "Combo · Up to +50% damage")
+				hud.notify("Combo    Hasta +50 % de daño", "Combo    Up to +50% damage")
 			"rain":
-				hud.notify("Lluvia · +3 por flecha", "Arrow rain · +3 per arrow")
+				hud.notify("Lluvia    +3 por proyectil", "Arrow rain    +3 per projectile")
 			"damage":
 				if run.volley_size() == 3:
-					hud.notify("Disparo triple", "Triple shot")
+					if run.legacy_volley_cost:
+						hud.notify("Disparo triple    Hasta 3 flechas", "Triple shot    Up to 3 arrows")
+					else:
+						hud.notify("Disparo triple    3 proyectiles por 1 flecha", "Triple shot    3 projectiles for 1 arrow")
 
 
 func _choose_gift(id: String) -> void:
@@ -703,7 +719,7 @@ func _sync() -> void:
 	state.near_dog = clearing.is_near_dog(archer.position)
 	state.guide_to_dog = hud.options.first_steps and run.prestige_perks.is_empty() and run.elapsed < 90.0 and not run.observations.has("buy_damage")
 	state.near_brizno = clearing.is_near_brizno(archer.position)
-	if view == "brizno":
+	if view == "brizno" or (state.near_brizno and not state.prestige_introduced):
 		state.story_status = dialogue.story_status(run.stage, run.workshop, run.split, run.prestige_farewell_unlocked())
 	state.has_save = has_save
 	state.near_sentinel = clearing.sentinel.is_within_reach(archer.position)
@@ -877,7 +893,7 @@ func _load_sentinel() -> void:
 		return
 	clearing.sentinel.receive()
 	_sync()
-	hud.notify("Ballesta · +%d" % amount, "Crossbow · +%d" % amount)
+	hud.notify("Ballesta    +%d" % amount, "Crossbow    +%d" % amount)
 
 
 func _tick_sentinel(delta: float) -> void:

@@ -95,8 +95,8 @@ class SupplyPilot extends Pilot:
 
 	func _shoot() -> void:
 		if run.stage == Run.HEALTH.size():
-			var on_cadence := absf(run.elapsed - next_shot) <= 0.000001
-			var triple := run.volley_size() == 3 and run.arrows >= 3
+			var on_cadence := run.elapsed - run.last_volley <= maxf(0.35, run.shot_interval() * 1.55)
+			var triple := run.volley_size() == 3 and run.arrows > 0
 			if not on_cadence or not triple:
 				triple_chain = 0
 			if triple:
